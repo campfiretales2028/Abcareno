@@ -41,19 +41,19 @@ const FUTURE_BRANCHES := [
 	{
 		"name": "الكيمياء",
 		"name_en": "Chemistry",
-		"icon": "🧪",
+		"icon": "",
 		"norm_pos": Vector2(0.24, 0.53),
 	},
 	{
 		"name": "الرياضيات",
 		"name_en": "Math",
-		"icon": "∑",
+		"icon": "",
 		"norm_pos": Vector2(0.28, 0.31),
 	},
 	{
 		"name": "الفلك",
 		"name_en": "Astronomy",
-		"icon": "✦",
+		"icon": "",
 		"norm_pos": Vector2(0.52, 0.25),
 	},
 ]
@@ -207,7 +207,7 @@ func _build_top_bar() -> void:
 	bar.add_child(hbox)
 
 	# Action buttons on the left (RTL visual end)
-	var btn_settings := _make_button(LocaleManager.tr_pair("⚙ الإعدادات", "⚙ Settings"), Vector2(138, 46), Color(0.14, 0.26, 0.32, 0.92), Color(0.95, 0.78, 0.36, 0.65))
+	var btn_settings := _make_button(LocaleManager.tr_pair("الإعدادات", "Settings"), Vector2(138, 46), Color(0.14, 0.26, 0.32, 0.92), Color(0.95, 0.78, 0.36, 0.65))
 	btn_settings.name = "SettingsButton"
 	btn_settings.pressed.connect(func():
 		if _settings_panel != null:
@@ -295,7 +295,7 @@ func _build_physics_branch() -> void:
 	_physics_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_physics_label.add_theme_stylebox_override("panel", _make_pill_style(Color(0.08, 0.24, 0.20, 0.92), Color("#f4c24d"), 16, 2))
 	var p_lbl := Label.new()
-	p_lbl.text = LocaleManager.tr_pair("⚡ الفيزياء", "⚡ Physics")
+	p_lbl.text = LocaleManager.tr_pair("الفيزياء", "Physics")
 	p_lbl.text_direction = LocaleManager.text_dir()
 	p_lbl.add_theme_font_size_override("font_size", 20)
 	p_lbl.add_theme_color_override("font_color", Color("#fef08a"))
@@ -361,10 +361,10 @@ func _build_physics_branch() -> void:
 		var badge_txt := ""
 		var badge_col := Color("#f4c24d")
 		if status == "completed":
-			badge_txt = "✓"
+			badge_txt = "OK"
 			badge_col = Color("#16a34a")
 		elif status == "locked":
-			badge_txt = "🔒"
+			badge_txt = LocaleManager.tr_pair("مغلق", "Lock")
 			badge_col = Color("#334155")
 		elif status == "current":
 			badge_txt = LocaleManager.tr_pair("ابدأ", "Start") if not (_has_resume and scene_path == _current_scene) else LocaleManager.tr_pair("متابعة", "Resume")
@@ -455,7 +455,7 @@ func _build_future_branches() -> void:
 		var b_name := LocaleManager.tr_pair(String(b["name"]), String(b["name_en"]))
 		var btn := Button.new()
 		btn.name = "Branch_" + String(b["name_en"])
-		btn.text = "%s %s\n%s" % [String(b["icon"]), b_name, LocaleManager.tr_pair("قريبًا", "Coming Soon")]
+		btn.text = "%s\n%s" % [b_name, LocaleManager.tr_pair("قريبًا", "Coming Soon")]
 		btn.custom_minimum_size = Vector2(148, 66)
 		btn.focus_mode = Control.FOCUS_ALL
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -557,7 +557,7 @@ func _build_settings_dialog() -> void:
 	_settings_panel.add_child(vbox)
 
 	var title := Label.new()
-	title.text = LocaleManager.tr_pair("⚙ الإعدادات", "⚙ Settings")
+	title.text = LocaleManager.tr_pair("الإعدادات", "Settings")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.text_direction = LocaleManager.text_dir()
 	title.add_theme_font_size_override("font_size", 22)
