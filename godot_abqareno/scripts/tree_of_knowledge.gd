@@ -11,21 +11,27 @@ const PHYSICS_LEAVES := [
 	{
 		"scene": "res://scenes/level_1.tscn",
 		"title": "وادي الروافع",
+		"title_en": "Lever Valley",
 		"subtitle": "قانون الرافعة والعزم",
+		"subtitle_en": "Levers & Torque",
 		"image": preload("res://assets/bg_meadow.jpg"),
 		"norm_pos": Vector2(0.58, 0.50),
 	},
 	{
 		"scene": "res://scenes/level_2.tscn",
 		"title": "ممرّ الغروب",
+		"title_en": "Sunset Pass",
 		"subtitle": "الطاقة والزخم",
+		"subtitle_en": "Energy & Momentum",
 		"image": preload("res://assets/bg_sunset.jpg"),
 		"norm_pos": Vector2(0.71, 0.42),
 	},
 	{
 		"scene": "res://scenes/level_3.tscn",
 		"title": "معبر الطاحونة",
+		"title_en": "Mill Crossing",
 		"subtitle": "قاعدة أرخميدس والطفو",
+		"subtitle_en": "Archimedes & Buoyancy",
 		"image": preload("res://assets/bg_river.jpg"),
 		"norm_pos": Vector2(0.84, 0.47),
 	},
@@ -34,16 +40,19 @@ const PHYSICS_LEAVES := [
 const FUTURE_BRANCHES := [
 	{
 		"name": "الكيمياء",
+		"name_en": "Chemistry",
 		"icon": "🧪",
 		"norm_pos": Vector2(0.24, 0.53),
 	},
 	{
 		"name": "الرياضيات",
+		"name_en": "Math",
 		"icon": "∑",
 		"norm_pos": Vector2(0.28, 0.31),
 	},
 	{
 		"name": "الفلك",
+		"name_en": "Astronomy",
 		"icon": "✦",
 		"norm_pos": Vector2(0.52, 0.25),
 	},
@@ -60,6 +69,7 @@ var _physics_label: PanelContainer
 var _toast_panel: PanelContainer
 var _toast_label: Label
 var _confirm_panel: PanelContainer
+var _settings_panel: PanelContainer
 var _toast_timer: float = 0.0
 var _time: float = 0.0
 var _loading: bool = false
@@ -80,6 +90,7 @@ func _ready() -> void:
 	_build_future_branches()
 	_build_toast()
 	_build_confirm_dialog()
+	_build_settings_dialog()
 	_layout_elements()
 	resized.connect(_layout_elements)
 
@@ -196,12 +207,20 @@ func _build_top_bar() -> void:
 	bar.add_child(hbox)
 
 	# Action buttons on the left (RTL visual end)
-	var btn_new := _make_button("ابدأ من البداية", Vector2(148, 46), Color(0.15, 0.22, 0.29, 0.92))
+	var btn_settings := _make_button(LocaleManager.tr_pair("⚙ الإعدادات", "⚙ Settings"), Vector2(138, 46), Color(0.14, 0.26, 0.32, 0.92), Color(0.95, 0.78, 0.36, 0.65))
+	btn_settings.name = "SettingsButton"
+	btn_settings.pressed.connect(func():
+		if _settings_panel != null:
+			_settings_panel.visible = not _settings_panel.visible
+	)
+	hbox.add_child(btn_settings)
+
+	var btn_new := _make_button(LocaleManager.tr_pair("ابدأ من البداية", "New Game"), Vector2(148, 46), Color(0.15, 0.22, 0.29, 0.92))
 	btn_new.pressed.connect(_on_new_game_pressed)
 	hbox.add_child(btn_new)
 
 	if _has_resume:
-		var btn_cont := _make_button("متابعة اللعب", Vector2(148, 46), Color("#e69342"), Color("#fef08a"))
+		var btn_cont := _make_button(LocaleManager.tr_pair("متابعة اللعب", "Continue"), Vector2(148, 46), Color("#e69342"), Color("#fef08a"))
 		btn_cont.pressed.connect(_on_continue_pressed)
 		hbox.add_child(btn_cont)
 
@@ -218,17 +237,17 @@ func _build_top_bar() -> void:
 	prog_col.add_child(top_txt)
 
 	var count_lbl := Label.new()
-	count_lbl.text = "%d / %d مكتمل" % [_completed_count, LEVEL_ORDER.size()]
-	count_lbl.text_direction = Control.TEXT_DIRECTION_RTL
+	count_lbl.text = LocaleManager.tr_pair("%d / %d مكتمل", "%d / %d Complete") % [_completed_count, LEVEL_ORDER.size()]
+	count_lbl.text_direction = LocaleManager.text_dir()
 	count_lbl.add_theme_font_size_override("font_size", 16)
 	count_lbl.add_theme_color_override("font_color", Color("#fef08a"))
 	top_txt.add_child(count_lbl)
 
 	var title_lbl := Label.new()
-	title_lbl.text = "شجرة المعرفة • تقدّم علي"
+	title_lbl.text = LocaleManager.tr_pair("شجرة المعرفة • تقدّم علي", "Tree of Knowledge • Ali's Progress")
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_lbl.text_direction = Control.TEXT_DIRECTION_RTL
-	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	title_lbl.text_direction = LocaleManager.text_dir()
+	title_lbl.horizontal_alignment = LocaleManager.text_align_natural()
 	title_lbl.add_theme_font_size_override("font_size", 21)
 	title_lbl.add_theme_color_override("font_color", Color("#fff5dc"))
 	top_txt.add_child(title_lbl)
@@ -276,8 +295,8 @@ func _build_physics_branch() -> void:
 	_physics_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_physics_label.add_theme_stylebox_override("panel", _make_pill_style(Color(0.08, 0.24, 0.20, 0.92), Color("#f4c24d"), 16, 2))
 	var p_lbl := Label.new()
-	p_lbl.text = "⚡ الفيزياء"
-	p_lbl.text_direction = Control.TEXT_DIRECTION_RTL
+	p_lbl.text = LocaleManager.tr_pair("⚡ الفيزياء", "⚡ Physics")
+	p_lbl.text_direction = LocaleManager.text_dir()
 	p_lbl.add_theme_font_size_override("font_size", 20)
 	p_lbl.add_theme_color_override("font_color", Color("#fef08a"))
 	_physics_label.add_child(p_lbl)
@@ -348,7 +367,7 @@ func _build_physics_branch() -> void:
 			badge_txt = "🔒"
 			badge_col = Color("#334155")
 		elif status == "current":
-			badge_txt = "ابدأ" if not (_has_resume and scene_path == _current_scene) else "متابعة"
+			badge_txt = LocaleManager.tr_pair("ابدأ", "Start") if not (_has_resume and scene_path == _current_scene) else LocaleManager.tr_pair("متابعة", "Resume")
 			badge_col = Color("#d97706")
 
 		if badge_txt != "":
@@ -372,13 +391,16 @@ func _build_physics_branch() -> void:
 			badge.position = Vector2(50, 84) if badge_txt.length() > 2 else Vector2(96, 6)
 			holder.add_child(badge)
 
+		var leaf_title := LocaleManager.tr_pair(String(leaf["title"]), String(leaf["title_en"]))
+		var leaf_sub := LocaleManager.tr_pair(String(leaf["subtitle"]), String(leaf["subtitle_en"]))
+
 		# Transparent clickable hit-button covering the circle
 		var hit_btn := Button.new()
 		hit_btn.position = Vector2(18, 0)
 		hit_btn.size = Vector2(112, 112)
 		hit_btn.flat = true
 		hit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		hit_btn.pressed.connect(_on_leaf_pressed.bind(scene_path, status, String(leaf["title"])))
+		hit_btn.pressed.connect(_on_leaf_pressed.bind(scene_path, status, leaf_title))
 		holder.add_child(hit_btn)
 
 		# Name + subtitle pill under circle
@@ -405,17 +427,17 @@ func _build_physics_branch() -> void:
 		name_pill.add_child(n_box)
 
 		var name_lbl := Label.new()
-		name_lbl.text = String(leaf["title"])
+		name_lbl.text = leaf_title
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_lbl.text_direction = Control.TEXT_DIRECTION_RTL
+		name_lbl.text_direction = LocaleManager.text_dir()
 		name_lbl.add_theme_font_size_override("font_size", 16)
 		name_lbl.add_theme_color_override("font_color", Color("#fef08a") if status != "locked" else Color("#cbd5e1"))
 		n_box.add_child(name_lbl)
 
 		var sub_lbl := Label.new()
-		sub_lbl.text = String(leaf["subtitle"])
+		sub_lbl.text = leaf_sub
 		sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		sub_lbl.text_direction = Control.TEXT_DIRECTION_RTL
+		sub_lbl.text_direction = LocaleManager.text_dir()
 		sub_lbl.add_theme_font_size_override("font_size", 12)
 		sub_lbl.add_theme_color_override("font_color", Color("#cbd5e1"))
 		n_box.add_child(sub_lbl)
@@ -430,10 +452,10 @@ func _build_physics_branch() -> void:
 
 func _build_future_branches() -> void:
 	for b in FUTURE_BRANCHES:
-		var b_name: String = String(b["name"])
+		var b_name := LocaleManager.tr_pair(String(b["name"]), String(b["name_en"]))
 		var btn := Button.new()
-		btn.name = "Branch_" + b_name
-		btn.text = "%s %s\nقريبًا" % [String(b["icon"]), b_name]
+		btn.name = "Branch_" + String(b["name_en"])
+		btn.text = "%s %s\n%s" % [String(b["icon"]), b_name, LocaleManager.tr_pair("قريبًا", "Coming Soon")]
 		btn.custom_minimum_size = Vector2(148, 66)
 		btn.focus_mode = Control.FOCUS_ALL
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -446,7 +468,7 @@ func _build_future_branches() -> void:
 		btn.add_theme_stylebox_override("pressed", sb_hi)
 		btn.add_theme_color_override("font_color", Color("#dbe7ea"))
 		btn.pressed.connect(func():
-			_show_toast("فرع %s قريبًا! أكمل مغامرات الفيزياء أولًا." % b_name)
+			_show_toast(LocaleManager.tr_pair("فرع %s قريبًا! أكمل مغامرات الفيزياء أولًا.", "%s branch coming soon! Complete Physics first.") % b_name)
 		)
 		add_child(btn)
 		_branch_pills.append({"node": btn, "norm_pos": b["norm_pos"]})
@@ -468,7 +490,7 @@ func _build_toast() -> void:
 	_toast_label = Label.new()
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_toast_label.text_direction = Control.TEXT_DIRECTION_RTL
+	_toast_label.text_direction = LocaleManager.text_dir()
 	_toast_label.add_theme_font_size_override("font_size", 17)
 	_toast_label.add_theme_color_override("font_color", Color("#fef08a"))
 	_toast_panel.add_child(_toast_label)
@@ -492,9 +514,9 @@ func _build_confirm_dialog() -> void:
 	_confirm_panel.add_child(vbox)
 
 	var lbl := Label.new()
-	lbl.text = "هل تريد مسح التقدّم والبدء من جديد؟"
+	lbl.text = LocaleManager.tr_pair("هل تريد مسح التقدّم والبدء من جديد؟", "Reset your progress and start from the beginning?")
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.text_direction = Control.TEXT_DIRECTION_RTL
+	lbl.text_direction = LocaleManager.text_dir()
 	lbl.add_theme_font_size_override("font_size", 19)
 	lbl.add_theme_color_override("font_color", Color("#fff5dc"))
 	vbox.add_child(lbl)
@@ -504,7 +526,7 @@ func _build_confirm_dialog() -> void:
 	row.add_theme_constant_override("separation", 14)
 	vbox.add_child(row)
 
-	var yes_btn := _make_button("نعم، ابدأ", Vector2(130, 44), Color("#c2410c"), Color("#fed7aa"))
+	var yes_btn := _make_button(LocaleManager.tr_pair("نعم، ابدأ", "Yes, Reset"), Vector2(130, 44), Color("#c2410c"), Color("#fed7aa"))
 	yes_btn.pressed.connect(func():
 		_confirm_panel.visible = false
 		SaveGame.clear_save()
@@ -512,9 +534,72 @@ func _build_confirm_dialog() -> void:
 	)
 	row.add_child(yes_btn)
 
-	var no_btn := _make_button("إلغاء", Vector2(120, 44), Color(0.16, 0.24, 0.30, 0.94))
+	var no_btn := _make_button(LocaleManager.tr_pair("إلغاء", "Cancel"), Vector2(120, 44), Color(0.16, 0.24, 0.30, 0.94))
 	no_btn.pressed.connect(func(): _confirm_panel.visible = false)
 	row.add_child(no_btn)
+
+
+func _build_settings_dialog() -> void:
+	_settings_panel = PanelContainer.new()
+	_settings_panel.name = "SettingsDialog"
+	_settings_panel.visible = false
+	_settings_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_settings_panel.offset_left = -220
+	_settings_panel.offset_top = -108
+	_settings_panel.offset_right = 220
+	_settings_panel.offset_bottom = 108
+	_settings_panel.add_theme_stylebox_override("panel", _make_pill_style(Color(0.06, 0.14, 0.20, 0.97), Color("#f4c24d"), 22, 2))
+	add_child(_settings_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 14)
+	_settings_panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = LocaleManager.tr_pair("⚙ الإعدادات", "⚙ Settings")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text_direction = LocaleManager.text_dir()
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", Color("#fef08a"))
+	vbox.add_child(title)
+
+	var lang_lbl := Label.new()
+	lang_lbl.text = LocaleManager.tr_pair("اللغة • Language", "Language • اللغة")
+	lang_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lang_lbl.add_theme_font_size_override("font_size", 16)
+	lang_lbl.add_theme_color_override("font_color", Color("#dbe7ea"))
+	vbox.add_child(lang_lbl)
+
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 14)
+	vbox.add_child(row)
+
+	var is_en := LocaleManager.is_en()
+	var btn_ar := _make_button("العربية", Vector2(146, 48), Color("#e69342") if not is_en else Color(0.15, 0.22, 0.29, 0.92), Color("#fef08a") if not is_en else Color(1, 1, 1, 0.28))
+	btn_ar.name = "LangArButton"
+	btn_ar.pressed.connect(func(): _on_select_language(LocaleManager.LANG_AR))
+	row.add_child(btn_ar)
+
+	var btn_en := _make_button("English", Vector2(146, 48), Color("#e69342") if is_en else Color(0.15, 0.22, 0.29, 0.92), Color("#fef08a") if is_en else Color(1, 1, 1, 0.28))
+	btn_en.name = "LangEnButton"
+	btn_en.pressed.connect(func(): _on_select_language(LocaleManager.LANG_EN))
+	row.add_child(btn_en)
+
+	var close_btn := _make_button(LocaleManager.tr_pair("إغلاق", "Close"), Vector2(140, 40), Color(0.16, 0.24, 0.30, 0.94))
+	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close_btn.pressed.connect(func(): _settings_panel.visible = false)
+	vbox.add_child(close_btn)
+
+
+func _on_select_language(lang: String) -> void:
+	if LocaleManager.get_lang() == lang:
+		if _settings_panel != null:
+			_settings_panel.visible = false
+		return
+	LocaleManager.set_lang(lang)
+	get_tree().reload_current_scene()
 
 
 func _layout_elements() -> void:
@@ -556,7 +641,7 @@ func _show_toast(msg: String) -> void:
 
 func _on_leaf_pressed(scene_path: String, status: String, title: String) -> void:
 	if status == "locked":
-		_show_toast("أكمل المرحلة السابقة لفتح «%s»." % title)
+		_show_toast(LocaleManager.tr_pair("أكمل المرحلة السابقة لفتح «%s».", "Complete the previous level to unlock \"%s\".") % title)
 		return
 	var resume := _has_resume and scene_path == _current_scene
 	_launch_level(scene_path, resume)
@@ -585,7 +670,7 @@ func _launch_level(scene_path: String, resume: bool) -> void:
 	get_tree().root.add_child(overlay)
 	overlay.failed.connect(func():
 		_loading = false
-		_show_toast("تعذّر تحميل المرحلة، حاول مرة أخرى.")
+		_show_toast(LocaleManager.tr_pair("تعذّر تحميل المرحلة، حاول مرة أخرى.", "Could not load level, please try again."))
 	)
 	overlay.start(scene_path)
 

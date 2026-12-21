@@ -212,7 +212,7 @@ func _sign(center: Vector2, caption: String, width: int, color := PAPER) -> void
 	var tl := center - Vector2(width/2.0,16)
 	draw_rect(Rect2(tl,Vector2(width,32)),INK)
 	draw_rect(Rect2(tl,Vector2(width,32)),Color("#cf8946"),false,1.6)
-	draw_string(ThemeDB.fallback_font,tl+Vector2(0,21),caption,HORIZONTAL_ALIGNMENT_CENTER,width,15,color)
+	draw_string(ThemeDB.fallback_font,tl+Vector2(0,21),LocaleManager.tr_text(caption),HORIZONTAL_ALIGNMENT_CENTER,width,15,color)
 
 func _cliff(poly: PackedVector2Array) -> void:
 	draw_colored_polygon(poly, Color("#673636"))

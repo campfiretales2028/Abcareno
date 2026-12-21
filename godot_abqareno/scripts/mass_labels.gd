@@ -26,7 +26,7 @@ func _process(_delta: float) -> void:
 func momentum_text(body: RigidBody2D) -> String:
 	# Same game units as the barricade threshold.
 	var value: Vector2 = body.momentum() if body.has_method("momentum") else body.mass * body.linear_velocity
-	return "الزخم %d" % roundi(value.length())
+	return LocaleManager.tr_pair("الزخم %d", "Mom. %d") % roundi(value.length())
 
 
 func _draw() -> void:
@@ -60,4 +60,4 @@ func _draw() -> void:
 		draw_circle(top, 2.0, PAPER)
 		draw_style_box(badge, rect)
 		draw_string(font, rect.position + Vector2(0, 15), caption, HORIZONTAL_ALIGNMENT_CENTER, WIDTH, FONT_SIZE, PAPER)
-		draw_string(font, rect.position + Vector2(0, 31), momentum, HORIZONTAL_ALIGNMENT_CENTER, WIDTH, FONT_SIZE, GOLD, TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+		draw_string(font, rect.position + Vector2(0, 31), momentum, HORIZONTAL_ALIGNMENT_CENTER, WIDTH, FONT_SIZE, GOLD, TextServer.JUSTIFICATION_NONE, LocaleManager.draw_dir())

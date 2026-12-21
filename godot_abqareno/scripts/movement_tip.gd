@@ -39,7 +39,8 @@ func _ready() -> void:
 	instruction.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	instruction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	instruction.add_theme_font_size_override("font_size", 26)
-	instruction.text = LESSONS[step]
+	instruction.text_direction = LocaleManager.text_dir()
+	instruction.text = LocaleManager.tr_text(LESSONS[step])
 	row.add_child(instruction)
 
 func practice(player: AbqarenoPlayer, delta: float) -> void:
@@ -66,7 +67,7 @@ func practice(player: AbqarenoPlayer, delta: float) -> void:
 		return
 	waiting_for_landing = direction.y < 0
 	elapsed = 0.0
-	instruction.text = LESSONS[step]
+	instruction.text = LocaleManager.tr_text(LESSONS[step])
 
 func _process(delta: float) -> void:
 	elapsed = fmod(elapsed + delta, 2.0)

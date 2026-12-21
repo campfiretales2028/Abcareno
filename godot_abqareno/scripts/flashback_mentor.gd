@@ -154,7 +154,7 @@ func _build_ui() -> void:
 
 	var header_row := HBoxContainer.new()
 	header_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	header_row.alignment = BoxContainer.ALIGNMENT_END
+	header_row.alignment = BoxContainer.ALIGNMENT_BEGIN if LocaleManager.is_en() else BoxContainer.ALIGNMENT_END
 	header_row.add_theme_constant_override("separation", 8)
 	text_col.add_child(header_row)
 
@@ -169,15 +169,15 @@ func _build_ui() -> void:
 	_title_label = Label.new()
 	_title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title_label.text_direction = Control.TEXT_DIRECTION_RTL
-	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_title_label.text_direction = LocaleManager.text_dir()
+	_title_label.horizontal_alignment = LocaleManager.text_align_natural()
 	_title_label.add_theme_font_size_override("font_size", 15)
 	_title_label.add_theme_color_override("font_color", Color("#8a4b08"))
 	header_row.add_child(_title_label)
 
 	_formula_pill = PanelContainer.new()
 	_formula_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_formula_pill.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_formula_pill.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if LocaleManager.is_en() else Control.SIZE_SHRINK_END
 	var f_sb := StyleBoxFlat.new()
 	f_sb.bg_color = Color("#1f303a")
 	f_sb.corner_radius_top_left = 9
@@ -198,8 +198,8 @@ func _build_ui() -> void:
 
 	_formula_label = Label.new()
 	_formula_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_formula_label.text_direction = Control.TEXT_DIRECTION_RTL
-	_formula_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_formula_label.text_direction = LocaleManager.text_dir()
+	_formula_label.horizontal_alignment = LocaleManager.text_align_natural()
 	_formula_label.add_theme_font_size_override("font_size", 13)
 	_formula_label.add_theme_color_override("font_color", Color("#fef08a"))
 	_formula_pill.add_child(_formula_label)
@@ -208,8 +208,8 @@ func _build_ui() -> void:
 	_body_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body_label.custom_minimum_size = Vector2(304.0, 0.0)
 	_body_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_body_label.text_direction = Control.TEXT_DIRECTION_RTL
-	_body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_body_label.text_direction = LocaleManager.text_dir()
+	_body_label.horizontal_alignment = LocaleManager.text_align_natural()
 	_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body_label.add_theme_font_size_override("font_size", 14)
 	_body_label.add_theme_color_override("font_color", Color("#2a1d10"))
@@ -268,23 +268,50 @@ func show_flashback(law_title: String, formula: String, arabic_text: String, voi
 	_current_voice = voice_stream
 	_current_captions = captions
 	_current_caption_times = caption_times
-	_active_caption_idx = 0 if captions.size() > 0 else -1
+
+	# Swap voice, captions, title, and formula to English when LocaleManager is set to "en"
+	var display_title := LocaleManager.tr_text(law_title) if law_title != "" else LocaleManager.tr_pair("ذكرى الجد حكيم", "Grandpa Hakim's Memory")
+	var display_formula := LocaleManager.tr_text(formula)
+	var display_text := arabic_text
+	var play_voice := voice_stream
+	var use_captions := captions
+	var use_times := caption_times
+	if LocaleManager.is_en():
+		var vkey := LocaleManager.get_voice_key(voice_stream)
+		if vkey != "":
+			play_voice = LocaleManager.get_voice_stream(voice_stream, vkey)
+			var en_caps := LocaleManager.get_en_captions(vkey)
+			if en_caps.size() > 0:
+				use_captions = en_caps
+				use_times = LocaleManager.get_en_caption_times(vkey)
+				display_text = " ".join(en_caps)
+
+	_current_captions = use_captions
+	_current_caption_times = use_times
+	_active_caption_idx = 0 if use_captions.size() > 0 else -1
 	_caption_fade_time = 1.0
 
-	_title_label.text = law_title if law_title != "" else "ذكرى الجد حكيم"
-	if captions.size() > 0:
-		_body_label.text = captions[0]
-		if captions.size() > 1:
-			_step_label.text = "1 / " + str(captions.size())
+	_title_label.text = display_title
+	_title_label.text_direction = LocaleManager.text_dir()
+	_title_label.horizontal_alignment = LocaleManager.text_align_natural()
+	_formula_label.text_direction = LocaleManager.text_dir()
+	_formula_label.horizontal_alignment = LocaleManager.text_align_natural()
+	_body_label.text_direction = LocaleManager.text_dir()
+	_body_label.horizontal_alignment = LocaleManager.text_align_natural()
+
+	if use_captions.size() > 0:
+		_body_label.text = use_captions[0]
+		if use_captions.size() > 1:
+			_step_label.text = "1 / " + str(use_captions.size())
 			_step_label.visible = true
 		else:
 			_step_label.visible = false
 	else:
-		_body_label.text = arabic_text
+		_body_label.text = display_text
 		_step_label.visible = false
 	_body_label.modulate = Color.WHITE
-	_formula_label.text = formula
-	_formula_pill.visible = formula != ""
+	_formula_label.text = display_formula
+	_formula_pill.visible = display_formula != ""
 	_cloud_panel.reset_size()
 
 	_state = State.ENTERING
@@ -305,7 +332,7 @@ func show_flashback(law_title: String, formula: String, arabic_text: String, voi
 		if sfx.has_method("play"):
 			sfx.play("flashback_in", -10.5, 1.0)
 		if sfx.has_method("play_voice"):
-			sfx.play_voice(voice_stream, 0.0)
+			sfx.play_voice(play_voice, 0.0)
 
 	set_process(true)
 	flashback_started.emit(law_title)

@@ -1,0 +1,92 @@
+{
+  "voice_l1_lever": {
+    "engine": "elevenlabs",
+    "voice": "NOpBlnGInO9m6vDvFkFC",
+    "language": "en",
+    "duration_sec": 38.77,
+    "caption_times": [
+      0.08,
+      10.39,
+      20.97,
+      29.04
+    ],
+    "captions": [
+      "Hello, Ali... remember when we tried to lift that heavy stone in the workshop with a small wooden stick?",
+      "That day I taught you the law of levers and torque... torque equals force multiplied by distance from the pivot.",
+      "So the farther you place the weight from the rock, the more your strength multiplies without extra effort.",
+      "Now push the wooden crate onto the left end of the log, so it presses down and lifts the other side to cross the valley."
+    ]
+  },
+  "voice_l1_climb": {
+    "engine": "elevenlabs",
+    "voice": "NOpBlnGInO9m6vDvFkFC",
+    "language": "en",
+    "duration_sec": 41.61,
+    "caption_times": [
+      0.08,
+      9.1,
+      21.74,
+      31.44
+    ],
+    "captions": [
+      "Well done, Ali... you reached the high ledge, but a single jump will not carry you up to the top.",
+      "In physics, to overcome gravity and climb higher, you must do work and store potential energy step by step.",
+      "When you break a tall climb into smaller steps, your body lifts itself easily without wearing out.",
+      "Push the wooden crate next to the cliff to use it as a step, then grab the hanging vines and climb to the plateau."
+    ]
+  },
+  "voice_l1_momentum": {
+    "engine": "elevenlabs",
+    "voice": "NOpBlnGInO9m6vDvFkFC",
+    "language": "en",
+    "duration_sec": 36.95,
+    "caption_times": [
+      0.08,
+      7.88,
+      17.14,
+      26.81
+    ],
+    "captions": [
+      "Hold on, Ali, and look closely at that large boulder resting at the top of the hill.",
+      "While it sits up high, it stores a huge amount of potential energy from its height and heavy mass.",
+      "The moment you let it roll down the slope, gravity turns that potential energy into speed and powerful momentum.",
+      "Push the small wooden stopper out of its way, and let the boulder smash through the old timber dam to clear your path."
+    ]
+  },
+  "voice_l2_momentum": {
+    "engine": "elevenlabs",
+    "voice": "NOpBlnGInO9m6vDvFkFC",
+    "language": "en",
+    "duration_sec": 44.91,
+    "caption_times": [
+      0.08,
+      12.05,
+      24.16,
+      35.04
+    ],
+    "captions": [
+      "This pass reminds me of our heavy-ball experiment... here we will use the conservation of energy and momentum.",
+      "Momentum equals mass multiplied by velocity, so the heavier and faster an object moves, the stronger its impact.",
+      "You cannot break the barrier by yourself because you are light... but the heavy boulder above the slope has energy waiting.",
+      "Jump carefully behind the boulder and push the wooden stopper forward, so it rolls down with enough momentum to shatter the wall."
+    ]
+  },
+  "voice_l3_buoyancy": {
+    "engine": "elevenlabs",
+    "voice": "NOpBlnGInO9m6vDvFkFC",
+    "language": "en",
+    "duration_sec": 45.04,
+    "caption_times": [
+      0.08,
+      12.77,
+      24.16,
+      33.68
+    ],
+    "captions": [
+      "Careful ahead—there is a deep basin of water and a locked gate... it is time for Archimedes' principle of buoyancy!",
+      "Water always pushes upward on any submerged object... yet whether it sinks or floats depends on its density compared to water.",
+      "Iron is much denser than water so it sinks to the bottom... while wood is less dense, so it floats on the surface.",
+      "Drop the iron weight into the water so it sinks and trips the gate, then push the wooden raft and hop across to the far bank."
+    ]
+  }
+}

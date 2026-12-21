@@ -4,6 +4,8 @@ const FIRST_LEVEL := "res://scenes/level_1.tscn"
 const HUB_SCENE := "res://scenes/tree_of_knowledge.tscn"
 
 @export var version_check_url: String = ""
+## Disabled on the Steam branch: SteamPipe delivers updates automatically before launch.
+@export var check_external_updates: bool = false
 
 @onready var retry: Button = $Center/Retry
 
@@ -15,6 +17,9 @@ var _saved_data: Dictionary = {}
 
 func _ready() -> void:
 	retry.pressed.connect(func(): _launch(_target_scene))
+	if not check_external_updates or OS.has_feature("steam"):
+		_proceed_after_check()
+		return
 	var checker := UpdateChecker.new()
 	add_child(checker)
 	checker.finished.connect(_on_update_checked)
@@ -65,14 +70,16 @@ func _show_update_panel(info: Dictionary, forced: bool) -> void:
 	_update_panel.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "تحديث إجباري" if forced else "يتوفر تحديث جديد"
+	title.text = LocaleManager.tr_pair("تحديث إجباري", "Update Required") if forced else LocaleManager.tr_pair("يتوفر تحديث جديد", "Update Available")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", Color("#fef08a"))
 	vbox.add_child(title)
 
 	var msg := Label.new()
-	msg.text = String(info.get("message_ar", "يتوفر تحديث جديد للعبة، يرجى التحديث للمتابعة."))
+	var msg_ar := String(info.get("message_ar", "يتوفر تحديث جديد للعبة، يرجى التحديث للمتابعة."))
+	var msg_en := String(info.get("message_en", "A new game update is available. Please update to continue."))
+	msg.text = LocaleManager.tr_pair(msg_ar, msg_en)
 	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg.add_theme_font_size_override("font_size", 18)
@@ -80,7 +87,7 @@ func _show_update_panel(info: Dictionary, forced: bool) -> void:
 	vbox.add_child(msg)
 
 	var url := String(info.get("update_url", ""))
-	var btn_update := _make_button("تحديث الآن", Color("#f4a261"))
+	var btn_update := _make_button(LocaleManager.tr_pair("تحديث الآن", "Update Now"), Color("#f4a261"))
 	btn_update.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn_update.pressed.connect(func():
 		if url != "":
@@ -90,7 +97,7 @@ func _show_update_panel(info: Dictionary, forced: bool) -> void:
 	btn_update.grab_focus()
 
 	if not forced:
-		var btn_later := _make_button("لاحقًا", Color(0.16, 0.22, 0.30, 0.92))
+		var btn_later := _make_button(LocaleManager.tr_pair("لاحقًا", "Later"), Color(0.16, 0.22, 0.30, 0.92))
 		btn_later.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		btn_later.pressed.connect(_proceed_after_check)
 		vbox.add_child(btn_later)
@@ -148,7 +155,7 @@ func _build_menu() -> void:
 	_menu_panel.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "عبقرينو"
+	title.text = LocaleManager.tr_pair("عبقرينو", "Abqareno")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 36)
 	title.add_theme_color_override("font_color", Color("#fef08a"))
@@ -157,19 +164,19 @@ func _build_menu() -> void:
 	var subtitle_text: String = String(_saved_data.get("section_title", ""))
 	if subtitle_text != "":
 		var sub := Label.new()
-		sub.text = subtitle_text
+		sub.text = LocaleManager.tr_text(subtitle_text)
 		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		sub.add_theme_font_size_override("font_size", 17)
 		sub.add_theme_color_override("font_color", Color("#e2e8f0"))
 		vbox.add_child(sub)
 
-	var btn_continue := _make_button("متابعة اللعب", Color("#f4a261"))
+	var btn_continue := _make_button(LocaleManager.tr_pair("متابعة اللعب", "Continue"), Color("#f4a261"))
 	btn_continue.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn_continue.pressed.connect(_continue_game)
 	vbox.add_child(btn_continue)
 
-	var btn_new := _make_button("ابدأ من البداية", Color(0.16, 0.22, 0.30, 0.92))
+	var btn_new := _make_button(LocaleManager.tr_pair("ابدأ من البداية", "New Game"), Color(0.16, 0.22, 0.30, 0.92))
 	btn_new.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn_new.pressed.connect(_new_game)
 	vbox.add_child(btn_new)

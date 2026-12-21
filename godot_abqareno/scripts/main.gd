@@ -156,13 +156,17 @@ func _build_hud() -> void:
 	top_panel.add_child(top_box)
 
 	var title_lbl := Label.new()
-	title_lbl.text = level_title
+	title_lbl.text = LocaleManager.tr_text(level_title)
+	title_lbl.text_direction = LocaleManager.text_dir()
+	title_lbl.horizontal_alignment = LocaleManager.text_align_natural()
 	title_lbl.add_theme_font_size_override("font_size", 22)
 	title_lbl.add_theme_color_override("font_color", Color("#fef08a"))
 	top_box.add_child(title_lbl)
 
 	var hint_lbl := Label.new()
-	hint_lbl.text = level_hint
+	hint_lbl.text = LocaleManager.tr_text(level_hint)
+	hint_lbl.text_direction = LocaleManager.text_dir()
+	hint_lbl.horizontal_alignment = LocaleManager.text_align_natural()
 	hint_lbl.add_theme_font_size_override("font_size", 15)
 	hint_lbl.add_theme_color_override("font_color", Color("#e2e8f0"))
 	top_box.add_child(hint_lbl)
@@ -185,19 +189,19 @@ func _build_hud() -> void:
 	util_box.add_theme_constant_override("separation", 10)
 	root.add_child(util_box)
 
-	var btn_tree := _make_touch_button("🌳 الشجرة", Vector2(106, 46), Color(0.14, 0.36, 0.28, 0.86))
+	var btn_tree := _make_touch_button(LocaleManager.tr_pair("🌳 الشجرة", "🌳 Tree"), Vector2(106, 46), Color(0.14, 0.36, 0.28, 0.86))
 	btn_tree.pressed.connect(func(): _load_level("res://scenes/tree_of_knowledge.tscn"))
 	util_box.add_child(btn_tree)
 
 	if mentor != null:
-		var btn_mentor := _make_touch_button("💡 الجد", Vector2(96, 46), Color(0.55, 0.36, 0.10, 0.86))
+		var btn_mentor := _make_touch_button(LocaleManager.tr_pair("💡 الجد", "💡 Hint"), Vector2(96, 46), Color(0.55, 0.36, 0.10, 0.86))
 		btn_mentor.pressed.connect(func():
 			if mentor != null and mentor.has_method("toggle_or_replay"):
 				mentor.toggle_or_replay()
 		)
 		util_box.add_child(btn_mentor)
 
-	var btn_restart := _make_touch_button("إعادة ↻", Vector2(110, 46), Color(0.12, 0.16, 0.24, 0.78))
+	var btn_restart := _make_touch_button(LocaleManager.tr_pair("إعادة ↻", "Retry ↻"), Vector2(110, 46), Color(0.12, 0.16, 0.24, 0.78))
 	btn_restart.pressed.connect(_restart_scene)
 	util_box.add_child(btn_restart)
 
@@ -242,18 +246,18 @@ func _build_hud() -> void:
 
 	var has_next := next_level_scene != ""
 	var win_lbl := Label.new()
-	win_lbl.text = "✨ أحسنت يا علي! أكملت المرحلة!" if has_next else "🎉 مبروك يا علي! أنهيت جميع المراحل!"
+	win_lbl.text = LocaleManager.tr_pair("✨ أحسنت يا علي! أكملت المرحلة!", "✨ Well done, Ali! Level Complete!") if has_next else LocaleManager.tr_pair("🎉 مبروك يا علي! أنهيت جميع المراحل!", "🎉 Congrats, Ali! All Levels Complete!")
 	win_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	win_lbl.add_theme_font_size_override("font_size", 24)
 	win_vbox.add_child(win_lbl)
 
-	var next_btn := _make_touch_button("المرحلة التالية ←" if has_next else "العب من البداية ↻", Vector2(220, 52), Color("#f4a261"))
+	var next_btn := _make_touch_button(LocaleManager.tr_pair("المرحلة التالية ←", "Next Level →") if has_next else LocaleManager.tr_pair("العب من البداية ↻", "Play Again ↻"), Vector2(220, 52), Color("#f4a261"))
 	next_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_next_button = next_btn
 	next_btn.pressed.connect(_continue_level)
 	win_vbox.add_child(next_btn)
 
-	var tree_win_btn := _make_touch_button("🌳 شجرة المعرفة", Vector2(220, 44), Color(0.14, 0.36, 0.28, 0.90))
+	var tree_win_btn := _make_touch_button(LocaleManager.tr_pair("🌳 شجرة المعرفة", "🌳 Tree of Knowledge"), Vector2(220, 44), Color(0.14, 0.36, 0.28, 0.90))
 	tree_win_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tree_win_btn.pressed.connect(func():
 		get_tree().paused = false
@@ -278,12 +282,12 @@ func _build_hud() -> void:
 	_retry_panel.add_child(retry_vbox)
 
 	var retry_lbl := Label.new()
-	retry_lbl.text = "لم تنجح المحاولة • أعد من جديد"
+	retry_lbl.text = LocaleManager.tr_pair("لم تنجح المحاولة • أعد من جديد", "Attempt failed • Try again")
 	retry_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	retry_lbl.add_theme_font_size_override("font_size", 20)
 	retry_vbox.add_child(retry_lbl)
 
-	var retry_btn := _make_touch_button("إعادة ↻", Vector2(160, 48), Color("#f4a261"))
+	var retry_btn := _make_touch_button(LocaleManager.tr_pair("إعادة ↻", "Retry ↻"), Vector2(160, 48), Color("#f4a261"))
 	retry_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	retry_btn.pressed.connect(_restart_scene)
 	retry_vbox.add_child(retry_btn)
@@ -346,7 +350,7 @@ func _on_checkpoint_activated(spawn_pos: Vector2, hint_text: String) -> void:
 	if scene_file_path != "":
 		SaveGame.save_progress(scene_file_path, spawn_pos, true, level_title)
 	if hint_text != "" and _hint_label != null:
-		_hint_label.text = hint_text
+		_hint_label.text = LocaleManager.tr_text(hint_text)
 
 
 func _on_checkpoint_flashback(law_title: String, formula: String, arabic_text: String, voice_stream: AudioStream, captions: PackedStringArray = PackedStringArray(), caption_times: PackedFloat32Array = PackedFloat32Array()) -> void:
@@ -356,7 +360,7 @@ func _on_checkpoint_flashback(law_title: String, formula: String, arabic_text: S
 
 func _show_retry_prompt() -> void:
 	if _hint_label != null:
-		_hint_label.text = "اضغط «إعادة ↻» للمحاولة من جديد"
+		_hint_label.text = LocaleManager.tr_pair("اضغط «إعادة ↻» للمحاولة من جديد", "Press \"Retry ↻\" to try again")
 	if _retry_panel != null:
 		_retry_panel.visible = true
 
