@@ -83,7 +83,7 @@ radius = 46.0
 
 [node name="Level2_Momentum" type="Node2D" unique_id=1987812982]
 script = ExtResource("1_main")
-level_title = "المرحلة 2 / 3 • ⚡ الطاقة والزخم (الزخم = الكتلة × السرعة)"
+level_title = "المرحلة 2 / 3 • الطاقة والزخم (الزخم = الكتلة × السرعة)"
 level_hint = "اقفز فوق الصخرة وادفع الصندوق حتى يقترب من الحاجز. ارجع وادفع الصخرة لتكتسب زخمًا كافيًا لكسره!"
 next_level_scene = "res://scenes/level_3.tscn"
 world_height = 760.0

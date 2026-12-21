@@ -36,6 +36,10 @@ project/assembly_name="عبقرينو - Abqareno"
 
 enabled=PackedStringArray("res://addons/agy_editor_bridge/plugin.cfg", "res://addons/godot_ai/plugin.cfg")
 
+[gui]
+
+theme/custom_font="res://assets/fonts/Cairo.ttf"
+
 [input]
 
 move_left={

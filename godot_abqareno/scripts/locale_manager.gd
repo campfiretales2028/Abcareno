@@ -10,19 +10,19 @@ const EN_VOICE_DIR := "res://assets/sfx/voice/en/"
 const EN_TIMINGS_PATH := "res://assets/sfx/voice/en/voice_timings_en.json"
 
 static var _loaded: bool = false
-static var _lang: String = LANG_AR
+static var _lang: String = LANG_EN
 static var _en_timings_loaded: bool = false
 static var _en_timings: Dictionary = {}
 
 const AR_TO_EN := {
 	# Level titles & hints (level_1, level_2, level_3)
-	"الفصل 1 • 🌿 رحلة الوادي الأخضر": "Chapter 1 • 🌿 Green Valley Journey",
+	"الفصل 1 • رحلة الوادي الأخضر": "Chapter 1 • Green Valley Journey",
 	"ادفع الصندوق على جذع الشجرة المرتكز فوق الصخرة لترفع الطرف الآخر وتبدأ رحلتك في الوادي!": "Push the crate onto the log resting on the boulder to lift the other end and begin your journey!",
-	"المرحلة 2 / 3 • ⚡ الطاقة والزخم (الزخم = الكتلة × السرعة)": "Level 2 / 3 • ⚡ Energy & Momentum (Momentum = Mass × Velocity)",
+	"المرحلة 2 / 3 • الطاقة والزخم (الزخم = الكتلة × السرعة)": "Level 2 / 3 • Energy & Momentum (Momentum = Mass x Velocity)",
 	"اقفز فوق الصخرة وادفع الصندوق حتى يقترب من الحاجز. ارجع وادفع الصخرة لتكتسب زخمًا كافيًا لكسره!": "Jump onto the boulder and push the crate closer to the barrier. Go back and push the boulder to build enough momentum to smash it!",
-	"المرحلة 3 / 3 • 💧 الطفو والغوص (قوة الطفو = الكثافة × الحجم × الجاذبية)": "Level 3 / 3 • 💧 Buoyancy & Sinking (Buoyant Force = Density × Volume × Gravity)",
+	"المرحلة 3 / 3 • الطفو والغوص (قوة الطفو = الكثافة × الحجم × الجاذبية)": "Level 3 / 3 • Buoyancy & Sinking (Buoyant Force = Density x Volume x Gravity)",
 	"ادفع الطوف والثقل إلى الماء. اقفز على الطوف واسحب لأسفل باستمرار لتشدّ الحبل حتى الضفة الأخرى.": "Push the raft and weight into the water. Hop onto the raft and pull down continuously to draw the rope to the far bank.",
-	"المرحلة 1 • قانون الرافعة (العزم = القوة × المسافة)": "Level 1 • Law of Levers (Torque = Force × Distance)",
+	"المرحلة 1 • قانون الرافعة (العزم = القوة × المسافة)": "Level 1 • Law of Levers (Torque = Force x Distance)",
 	"ادفع الصندوق على الطرف الأيسر للرافعة لترفع الطرف الأيمن وتقفز نحو المخرج.": "Push the crate onto the left end of the lever to lift the right end and jump to the exit.",
 
 	# Flashback Mentor titles & formulas
@@ -56,8 +56,8 @@ const AR_TO_EN := {
 	"انفتح الطريق": "Path cleared!",
 	"الزخم غير كافٍ": "Not enough momentum",
 	"توقّفت الحركة": "Movement stopped",
-	"اضغط «إعادة ↻» للمحاولة": "Press \"Retry ↻\" to try again",
-	"اضغط «إعادة ↻» للمحاولة من جديد": "Press \"Retry ↻\" to try again",
+	"اضغط «إعادة ↻» للمحاولة": "Press \"Retry\" to try again",
+	"اضغط «إعادة ↻» للمحاولة من جديد": "Press \"Retry\" to try again",
 
 	# River reach (level_3)
 	"جسر الجذوع": "Log Bridge",
@@ -101,10 +101,10 @@ static func _ensure_loaded() -> void:
 	_loaded = true
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) == OK:
-		var saved := String(cfg.get_value(SECTION, KEY_LANGUAGE, LANG_AR))
-		_lang = LANG_EN if saved == LANG_EN else LANG_AR
+		var saved := String(cfg.get_value(SECTION, KEY_LANGUAGE, LANG_EN))
+		_lang = LANG_AR if saved == LANG_AR else LANG_EN
 	else:
-		_lang = LANG_AR
+		_lang = LANG_EN
 
 
 static func get_lang() -> String:
@@ -118,7 +118,7 @@ static func is_en() -> bool:
 
 static func set_lang(lang: String) -> void:
 	_ensure_loaded()
-	_lang = LANG_EN if lang == LANG_EN else LANG_AR
+	_lang = LANG_AR if lang == LANG_AR else LANG_EN
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS_PATH)
 	cfg.set_value(SECTION, KEY_LANGUAGE, _lang)

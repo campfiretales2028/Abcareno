@@ -130,7 +130,7 @@ radius = 46.0
 
 [node name="Level1_Lever" type="Node2D" unique_id=2122793720]
 script = ExtResource("1_main")
-level_title = "الفصل 1 • 🌿 رحلة الوادي الأخضر"
+level_title = "الفصل 1 • رحلة الوادي الأخضر"
 level_hint = "ادفع الصندوق على جذع الشجرة المرتكز فوق الصخرة لترفع الطرف الآخر وتبدأ رحلتك في الوادي!"
 next_level_scene = "res://scenes/level_2.tscn"
 world_height = 760.0
