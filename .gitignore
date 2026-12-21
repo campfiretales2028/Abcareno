@@ -20,8 +20,10 @@ mono_crash.*.json
 bin/
 obj/
 
-# Android builds & signing keys
+# Android & desktop/web builds & signing keys
 android_build/
+builds/
+*.zip
 *.apk
 *.aab
 *.idsig
