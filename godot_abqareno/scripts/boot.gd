@@ -4,7 +4,7 @@ const FIRST_LEVEL := "res://scenes/level_1.tscn"
 const HUB_SCENE := "res://scenes/tree_of_knowledge.tscn"
 
 @export var version_check_url: String = ""
-## Disabled on the Steam branch: SteamPipe delivers updates automatically before launch.
+## Disabled on store branches (Steam/itch): SteamPipe and itch butler deliver updates automatically.
 @export var check_external_updates: bool = false
 
 @onready var retry: Button = $Center/Retry
@@ -17,7 +17,7 @@ var _saved_data: Dictionary = {}
 
 func _ready() -> void:
 	retry.pressed.connect(func(): _launch(_target_scene))
-	if not check_external_updates or OS.has_feature("steam"):
+	if not check_external_updates or OS.has_feature("steam") or OS.has_feature("web"):
 		_proceed_after_check()
 		return
 	var checker := UpdateChecker.new()
