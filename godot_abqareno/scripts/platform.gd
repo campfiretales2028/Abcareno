@@ -22,7 +22,7 @@ var _cam: Camera2D = null
 
 
 func get_platform_size() -> Vector2:
-	if not Engine.is_editor_hint() and _cached_size != Vector2.ZERO:
+	if not Engine.is_editor_hint() and _last_size != Vector2.ZERO:
 		return _cached_size
 	for child in get_children():
 		if child is CollisionShape2D and child.shape is RectangleShape2D:

@@ -1,0 +1,208 @@
+extends ColorRect
+
+const FIRST_LEVEL := "res://scenes/level_1.tscn"
+const HUB_SCENE := "res://scenes/tree_of_knowledge.tscn"
+
+@export var version_check_url: String = ""
+
+@onready var retry: Button = $Center/Retry
+
+var _menu_panel: PanelContainer
+var _update_panel: PanelContainer
+var _target_scene: String = FIRST_LEVEL
+var _saved_data: Dictionary = {}
+
+
+func _ready() -> void:
+	retry.pressed.connect(func(): _launch(_target_scene))
+	var checker := UpdateChecker.new()
+	add_child(checker)
+	checker.finished.connect(_on_update_checked)
+	checker.start_check(version_check_url)
+
+
+func _on_update_checked(info: Dictionary) -> void:
+	var status := String(info.get("status", "ok"))
+	if status == "forced" or status == "optional":
+		_show_update_panel(info, status == "forced")
+		return
+	_proceed_after_check()
+
+
+func _proceed_after_check() -> void:
+	if _update_panel != null:
+		_update_panel.queue_free()
+		_update_panel = null
+	SaveGame.pending_continue = false
+	_target_scene = HUB_SCENE
+	_launch.call_deferred(HUB_SCENE)
+
+
+func _show_update_panel(info: Dictionary, forced: bool) -> void:
+	_update_panel = PanelContainer.new()
+	_update_panel.custom_minimum_size = Vector2(460, 260)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.14, 0.20, 0.96)
+	sb.corner_radius_top_left = 22
+	sb.corner_radius_top_right = 22
+	sb.corner_radius_bottom_left = 22
+	sb.corner_radius_bottom_right = 22
+	sb.border_width_left = 2
+	sb.border_width_right = 2
+	sb.border_width_top = 2
+	sb.border_width_bottom = 2
+	sb.border_color = Color("#f87171") if forced else Color("#fef08a")
+	sb.content_margin_left = 28
+	sb.content_margin_right = 28
+	sb.content_margin_top = 24
+	sb.content_margin_bottom = 24
+	_update_panel.add_theme_stylebox_override("panel", sb)
+	$Center.add_child(_update_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 14)
+	_update_panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "تحديث إجباري" if forced else "يتوفر تحديث جديد"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", Color("#fef08a"))
+	vbox.add_child(title)
+
+	var msg := Label.new()
+	msg.text = String(info.get("message_ar", "يتوفر تحديث جديد للعبة، يرجى التحديث للمتابعة."))
+	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	msg.add_theme_font_size_override("font_size", 18)
+	msg.add_theme_color_override("font_color", Color("#e2e8f0"))
+	vbox.add_child(msg)
+
+	var url := String(info.get("update_url", ""))
+	var btn_update := _make_button("تحديث الآن", Color("#f4a261"))
+	btn_update.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	btn_update.pressed.connect(func():
+		if url != "":
+			OS.shell_open(url)
+	)
+	vbox.add_child(btn_update)
+	btn_update.grab_focus()
+
+	if not forced:
+		var btn_later := _make_button("لاحقًا", Color(0.16, 0.22, 0.30, 0.92))
+		btn_later.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		btn_later.pressed.connect(_proceed_after_check)
+		vbox.add_child(btn_later)
+
+
+func _make_button(label_text: String, bg_color: Color) -> Button:
+	var btn := Button.new()
+	btn.text = label_text
+	btn.custom_minimum_size = Vector2(260, 56)
+	btn.focus_mode = Control.FOCUS_ALL
+	btn.add_theme_font_size_override("font_size", 22)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg_color
+	sb.corner_radius_top_left = 16
+	sb.corner_radius_top_right = 16
+	sb.corner_radius_bottom_left = 16
+	sb.corner_radius_bottom_right = 16
+	sb.border_width_left = 2
+	sb.border_width_right = 2
+	sb.border_width_top = 2
+	sb.border_width_bottom = 2
+	sb.border_color = Color(1, 1, 1, 0.30)
+	btn.add_theme_stylebox_override("normal", sb)
+	var sb_hover := sb.duplicate()
+	sb_hover.bg_color = bg_color.lightened(0.16)
+	btn.add_theme_stylebox_override("hover", sb_hover)
+	btn.add_theme_stylebox_override("pressed", sb_hover)
+	return btn
+
+
+func _build_menu() -> void:
+	_menu_panel = PanelContainer.new()
+	_menu_panel.custom_minimum_size = Vector2(440, 260)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.14, 0.20, 0.92)
+	sb.corner_radius_top_left = 22
+	sb.corner_radius_top_right = 22
+	sb.corner_radius_bottom_left = 22
+	sb.corner_radius_bottom_right = 22
+	sb.border_width_left = 2
+	sb.border_width_right = 2
+	sb.border_width_top = 2
+	sb.border_width_bottom = 2
+	sb.border_color = Color("#fef08a")
+	sb.content_margin_left = 28
+	sb.content_margin_right = 28
+	sb.content_margin_top = 24
+	sb.content_margin_bottom = 24
+	_menu_panel.add_theme_stylebox_override("panel", sb)
+	$Center.add_child(_menu_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 14)
+	_menu_panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "عبقرينو"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 36)
+	title.add_theme_color_override("font_color", Color("#fef08a"))
+	vbox.add_child(title)
+
+	var subtitle_text: String = String(_saved_data.get("section_title", ""))
+	if subtitle_text != "":
+		var sub := Label.new()
+		sub.text = subtitle_text
+		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sub.add_theme_font_size_override("font_size", 17)
+		sub.add_theme_color_override("font_color", Color("#e2e8f0"))
+		vbox.add_child(sub)
+
+	var btn_continue := _make_button("متابعة اللعب", Color("#f4a261"))
+	btn_continue.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	btn_continue.pressed.connect(_continue_game)
+	vbox.add_child(btn_continue)
+
+	var btn_new := _make_button("ابدأ من البداية", Color(0.16, 0.22, 0.30, 0.92))
+	btn_new.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	btn_new.pressed.connect(_new_game)
+	vbox.add_child(btn_new)
+
+	btn_continue.grab_focus()
+
+
+func _continue_game() -> void:
+	var saved_scene: String = String(_saved_data.get("scene_path", FIRST_LEVEL))
+	SaveGame.pending_continue = true
+	_target_scene = saved_scene
+	if _menu_panel != null:
+		_menu_panel.hide()
+	_launch(saved_scene)
+
+
+func _new_game() -> void:
+	SaveGame.clear_save()
+	_target_scene = FIRST_LEVEL
+	if _menu_panel != null:
+		_menu_panel.hide()
+	_launch(FIRST_LEVEL)
+
+
+func _launch(path: String) -> void:
+	retry.hide()
+	var overlay := preload("res://scripts/level_loader.gd").new()
+	get_tree().root.add_child(overlay)
+	overlay.failed.connect(_on_failed)
+	overlay.start(path)
+
+
+func _on_failed() -> void:
+	get_tree().paused = false
+	retry.show()
+	retry.grab_focus()

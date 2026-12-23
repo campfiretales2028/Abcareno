@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/boot.gd" id="boot"]
+
+[node name="Boot" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0627451, 0.180392, 0.207843, 1)
+script = ExtResource("boot")
+version_check_url = "https://raw.githubusercontent.com/AhmedSayedMohammed/Abcareno/main/version.json"
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Retry" type="Button" parent="Center"]
+visible = false
+custom_minimum_size = Vector2(220, 60)
+theme_override_font_sizes/font_size = 24
+text = "إعادة المحاولة"

@@ -1,0 +1,309 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/sfx_manager.gd" id="2_sfx"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="3_player"]
+[ext_resource type="Script" path="res://scripts/platform.gd" id="4_platform"]
+[ext_resource type="Script" path="res://scripts/portal.gd" id="5_portal"]
+[ext_resource type="Script" path="res://scripts/cinematic_camera.gd" id="6_cam"]
+[ext_resource type="Script" path="res://scripts/checkpoint.gd" id="7_cp"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/kid_sprite_frames.tres" id="8_frames"]
+[ext_resource type="PackedScene" path="res://scenes/flashback_mentor.tscn" id="9_mentor"]
+[ext_resource type="Script" path="res://scripts/chem_bg.gd" id="10_bg"]
+[ext_resource type="Script" path="res://scripts/chem_vessel.gd" id="11_vessel"]
+[ext_resource type="Script" path="res://scripts/heat_source.gd" id="12_heat"]
+[ext_resource type="Script" path="res://scripts/condenser_plate.gd" id="13_condenser"]
+[ext_resource type="Script" path="res://scripts/chem_basin_gate.gd" id="14_basin"]
+[ext_resource type="Script" path="res://scripts/chem_dispenser.gd" id="15_dispenser"]
+[ext_resource type="Script" path="res://scripts/chem_guide.gd" id="16_guide"]
+[ext_resource type="Script" path="res://scripts/grandpa_post.gd" id="17_grandpa"]
+[ext_resource type="Texture2D" path="res://assets/bg_meadow.jpg" id="18_bg_tex"]
+[ext_resource type="Texture2D" path="res://assets/river_rock.jpg" id="19_rock_tex"]
+
+[sub_resource type="CapsuleShape2D" id="Capsule_player"]
+radius = 13.0
+height = 54.0
+
+[sub_resource type="CapsuleShape2D" id="Capsule_crouch"]
+radius = 13.0
+height = 32.0
+
+[sub_resource type="RectangleShape2D" id="Rect_floor"]
+size = Vector2(2600, 260)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall"]
+size = Vector2(60, 820)
+
+[sub_resource type="RectangleShape2D" id="Rect_overhang"]
+size = Vector2(56, 224)
+
+[sub_resource type="RectangleShape2D" id="Rect_vessel"]
+size = Vector2(54, 54)
+
+[sub_resource type="RectangleShape2D" id="Rect_heat"]
+size = Vector2(140, 72)
+
+[sub_resource type="RectangleShape2D" id="Rect_gate"]
+size = Vector2(28, 196)
+
+[sub_resource type="RectangleShape2D" id="Rect_basin_in"]
+size = Vector2(118, 60)
+
+[sub_resource type="RectangleShape2D" id="Rect_cp"]
+size = Vector2(48, 76)
+
+[sub_resource type="CircleShape2D" id="Circle_portal"]
+radius = 44.0
+
+[sub_resource type="PhysicsMaterial" id="Mat_vessel"]
+friction = 0.42
+bounce = 0.02
+
+[node name="ChemLevel1" type="Node2D"]
+script = ExtResource("1_main")
+level_title = "الكيمياء 1 • قبة البخار (حالات المادة)"
+level_hint = "ادفع قالب الجليد فوق الموقد النحاسي ليتحول إلى ماء ثم بخار يتكثف في الحوض!"
+next_level_scene = "res://scenes/chem_2.tscn"
+world_height = 760.0
+auto_explain_law = false
+
+[node name="ChemBg" type="CanvasLayer" parent="."]
+script = ExtResource("10_bg")
+bg_texture = ExtResource("18_bg_tex")
+warm_tint = Color(0.95, 0.96, 0.88, 1)
+
+[node name="SfxManager" type="Node" parent="."]
+script = ExtResource("2_sfx")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+limit_left = -20
+limit_top = 80
+limit_right = 2480
+limit_bottom = 720
+script = ExtResource("6_cam")
+base_zoom = Vector2(1.22, 1.22)
+
+[node name="Player" type="CharacterBody2D" parent="." groups=["player"]]
+position = Vector2(180, 508)
+collision_layer = 2
+collision_mask = 13
+script = ExtResource("3_player")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player"]
+position = Vector2(0, -9)
+scale = Vector2(0.31, 0.31)
+sprite_frames = ExtResource("8_frames")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+shape = SubResource("Capsule_player")
+
+[node name="CrouchCollisionShape2D" type="CollisionShape2D" parent="Player"]
+position = Vector2(0, 11)
+shape = SubResource("Capsule_crouch")
+disabled = true
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(1240, 670)
+collision_mask = 0
+script = ExtResource("4_platform")
+ground_texture = ExtResource("19_rock_tex")
+tint = Color(0.92, 0.84, 0.72, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("Rect_floor")
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-30, 380)
+collision_mask = 0
+script = ExtResource("4_platform")
+is_stone_wall = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("Rect_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(2490, 380)
+collision_mask = 0
+script = ExtResource("4_platform")
+is_stone_wall = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("Rect_wall")
+
+[node name="Overhang1" type="StaticBody2D" parent="."]
+position = Vector2(930, 232)
+collision_mask = 0
+script = ExtResource("4_platform")
+is_stone_wall = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Overhang1"]
+shape = SubResource("Rect_overhang")
+
+[node name="Overhang2" type="StaticBody2D" parent="."]
+position = Vector2(2070, 232)
+collision_mask = 0
+script = ExtResource("4_platform")
+is_stone_wall = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Overhang2"]
+shape = SubResource("Rect_overhang")
+
+[node name="IceDispenser1" type="Node2D" parent="."]
+position = Vector2(340, 534)
+script = ExtResource("15_dispenser")
+vessel_path = NodePath("../IceBlock1")
+
+[node name="IceBlock1" type="RigidBody2D" parent="."]
+position = Vector2(340, 502)
+collision_layer = 4
+collision_mask = 13
+mass = 2.4
+physics_material_override = SubResource("Mat_vessel")
+lock_rotation = true
+script = ExtResource("11_vessel")
+kind = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="IceBlock1"]
+shape = SubResource("Rect_vessel")
+
+[node name="Hearth1" type="Area2D" parent="."]
+position = Vector2(560, 532)
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("12_heat")
+heat_rate = 68.0
+width = 140.0
+condenser_path = NodePath("../Condenser1")
+label_text = "موقد شمسي 1"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hearth1"]
+position = Vector2(0, -28)
+shape = SubResource("Rect_heat")
+
+[node name="Condenser1" type="Node2D" parent="."]
+position = Vector2(590, 378)
+script = ExtResource("13_condenser")
+target_basin_path = NodePath("../SteamGate1")
+
+[node name="SteamGate1" type="Node2D" parent="."]
+position = Vector2(770, 512)
+script = ExtResource("14_basin")
+mode = 0
+target_amount = 0.85
+
+[node name="InputArea" type="Area2D" parent="SteamGate1"]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SteamGate1/InputArea"]
+shape = SubResource("Rect_basin_in")
+
+[node name="GateBody" type="AnimatableBody2D" parent="SteamGate1"]
+position = Vector2(160, -70)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SteamGate1/GateBody"]
+shape = SubResource("Rect_gate")
+
+[node name="Checkpoint1" type="Area2D" parent="."]
+position = Vector2(1260, 514)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("7_cp")
+beat_hint = "الماء لم يختفِ! أذب وُبخّر قالبَي جليد متتاليَين ليمتلئ الحوض الثاني."
+flashback_law_title = "حفظ الكتلة وتغيّر الحالة"
+flashback_formula = "جليد (صلب) ⇄ ماء (سائل) ⇄ بخار (غاز)"
+flashback_text = "الماء لا يختفي عندما يغلي يا علي! يتحول إلى بخار، وعندما يبرد على النحاس يعود قطرات ماء بنفس المقدار."
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Checkpoint1"]
+shape = SubResource("Rect_cp")
+
+[node name="IceDispenser2" type="Node2D" parent="."]
+position = Vector2(1460, 534)
+script = ExtResource("15_dispenser")
+vessel_path = NodePath("../IceBlock2")
+
+[node name="IceBlock2" type="RigidBody2D" parent="."]
+position = Vector2(1460, 502)
+collision_layer = 4
+collision_mask = 13
+mass = 2.4
+physics_material_override = SubResource("Mat_vessel")
+lock_rotation = true
+script = ExtResource("11_vessel")
+kind = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="IceBlock2"]
+shape = SubResource("Rect_vessel")
+
+[node name="Hearth2" type="Area2D" parent="."]
+position = Vector2(1700, 532)
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("12_heat")
+heat_rate = 72.0
+width = 140.0
+condenser_path = NodePath("../Condenser2")
+label_text = "موقد شمسي 2"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hearth2"]
+position = Vector2(0, -28)
+shape = SubResource("Rect_heat")
+
+[node name="Condenser2" type="Node2D" parent="."]
+position = Vector2(1780, 330)
+script = ExtResource("13_condenser")
+target_basin_path = NodePath("../SteamGate2")
+
+[node name="SteamGate2" type="Node2D" parent="."]
+position = Vector2(1880, 512)
+script = ExtResource("14_basin")
+mode = 0
+target_amount = 1.6
+
+[node name="InputArea" type="Area2D" parent="SteamGate2"]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SteamGate2/InputArea"]
+shape = SubResource("Rect_basin_in")
+
+[node name="GateBody" type="AnimatableBody2D" parent="SteamGate2"]
+position = Vector2(190, -70)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SteamGate2/GateBody"]
+shape = SubResource("Rect_gate")
+
+[node name="ExitPortal" type="Area2D" parent="."]
+position = Vector2(2290, 492)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("5_portal")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitPortal"]
+shape = SubResource("Circle_portal")
+
+[node name="GrandpaPost" type="Area2D" parent="."]
+position = Vector2(96, 514)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("17_grandpa")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GrandpaPost"]
+shape = SubResource("Rect_cp")
+
+[node name="ChemGuide" type="Node2D" parent="."]
+script = ExtResource("16_guide")
+level_mode = 0
+
+[node name="FlashbackMentor" parent="." instance=ExtResource("9_mentor")]
+opening_law_title = "حالات المادة والتكثيف"
+opening_formula = "تسخين: صلب ← سائل ← غاز • تبريد: غاز ← سائل"
+opening_arabic_text = "يا علي! ادفع قالب الجليد فوق الموقد النحاسي. الحرارة تصهره ثم تبخّره، والمكثّف البارد يعيد البخار قطرات ماء."
+auto_play_on_start = true
+auto_play_delay = 0.25
+muted_read_sec = 9.0
+
+[node name="HUD" type="CanvasLayer" parent="."]

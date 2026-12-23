@@ -1,0 +1,250 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/climb_1.png" id="1_4kuyn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/climb_2.png" id="2_jaxor"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/climb_3.png" id="3_ia7j0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/climb_4.png" id="4_a1jwn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/crouch_idle.png" id="5_giiy4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/crouch_slide_1.png" id="6_bmp4j"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/crouch_slide_2.png" id="7_l4jod"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/crouch_walk_1.png" id="8_3t8ru"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/crouch_walk_2.png" id="9_anqgl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/crouch_walk_3.png" id="10_ev4ew"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/crouch_walk_4.png" id="11_uya0d"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/jump_fall.png" id="12_65jkh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/idle_1.png" id="13_d2uef"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/jump_air.png" id="14_70teo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/jump_takeoff.png" id="15_51djy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/jump_land.png" id="16_h62wl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/mantle_1.png" id="17_6odcc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/mantle_2.png" id="18_62lcx"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/mantle_3.png" id="19_smikk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/mantle_4.png" id="20_yrdmw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/push_1.png" id="21_piv14"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/push_2.png" id="22_stcap"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/push_3.png" id="23_dvj0b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/push_4.png" id="24_v8esj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/run_1.png" id="25_jetqm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/run_2.png" id="26_tbpwn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/run_3.png" id="27_btfcb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/run_4.png" id="28_470bg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/run_5.png" id="29_4drvu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/run_6.png" id="30_ixdbv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/walk_1.png" id="31_0ehk6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/walk_2.png" id="32_j2qc7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/walk_3.png" id="33_su4ls"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/walk_4.png" id="34_ljm6x"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/walk_5.png" id="35_ewmku"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/walk_6.png" id="36_8rlof"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/walk_7.png" id="37_18dm5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kid/walk_8.png" id="38_lgh72"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_65jkh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_4kuyn")
+}, {
+"duration": 1.6,
+"texture": ExtResource("17_6odcc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_4kuyn")
+}, {
+"duration": 2.4,
+"texture": ExtResource("12_65jkh")
+}],
+"loop": false,
+"name": &"sink",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_4kuyn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_jaxor")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_ia7j0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_a1jwn")
+}],
+"loop": 1,
+"name": &"climb",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_giiy4")
+}],
+"loop": 1,
+"name": &"crouch_idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_bmp4j")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_l4jod")
+}],
+"loop": 0,
+"name": &"crouch_slide",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_3t8ru")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_anqgl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_ev4ew")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_uya0d")
+}],
+"loop": 1,
+"name": &"crouch_walk",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_65jkh")
+}],
+"loop": 0,
+"name": &"fall",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_d2uef")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("14_70teo")
+}],
+"loop": 0,
+"name": &"jump_air",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("15_51djy")
+}],
+"loop": 0,
+"name": &"jump_takeoff",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_h62wl")
+}],
+"loop": 0,
+"name": &"land",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("17_6odcc")
+}],
+"loop": 0,
+"name": &"ledge_grab",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("17_6odcc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_62lcx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_smikk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_yrdmw")
+}],
+"loop": 0,
+"name": &"ledge_mantle",
+"speed": 11.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("21_piv14")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_stcap")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_dvj0b")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_v8esj")
+}],
+"loop": 1,
+"name": &"push",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("25_jetqm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_tbpwn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_btfcb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28_470bg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_4drvu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_ixdbv")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("31_0ehk6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_j2qc7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_su4ls")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_ljm6x")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_ewmku")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36_8rlof")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37_18dm5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38_lgh72")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 10.0
+}]

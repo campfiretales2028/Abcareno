@@ -39,12 +39,37 @@ const PHYSICS_LEAVES := [
 	},
 ]
 
-const FUTURE_BRANCHES := [
+const CHEM_ORDER: Array[String] = [
+	"res://scenes/chem_1.tscn",
+	"res://scenes/chem_2.tscn",
+	"res://scenes/chem_3.tscn",
+]
+
+const CHEMISTRY_LEAVES := [
 	{
-		"name": "الكيمياء",
-		"icon": "🧪",
-		"norm_pos": Vector2(0.24, 0.53),
+		"scene": "res://scenes/chem_1.tscn",
+		"title": "قبة البخار",
+		"subtitle": "حالات المادة والتكثيف",
+		"image": preload("res://assets/bg_meadow.jpg"),
+		"norm_pos": Vector2(0.30, 0.55),
 	},
+	{
+		"scene": "res://scenes/chem_2.tscn",
+		"title": "البيت المتعادل",
+		"subtitle": "الأحماض والقواعد",
+		"image": preload("res://assets/bg_sunset.jpg"),
+		"norm_pos": Vector2(0.20, 0.48),
+	},
+	{
+		"scene": "res://scenes/chem_3.tscn",
+		"title": "مصفاة النبع",
+		"subtitle": "المخاليط والفصل",
+		"image": preload("res://assets/bg_river.jpg"),
+		"norm_pos": Vector2(0.11, 0.58),
+	},
+]
+
+const FUTURE_BRANCHES := [
 	{
 		"name": "الفلك",
 		"icon": "✦",
@@ -55,11 +80,14 @@ const FUTURE_BRANCHES := [
 const ALI_PORTRAIT := preload("res://assets/sprites/kid/idle_1.png")
 
 @export var physics_branch_anchor: Vector2 = Vector2(0.49, 0.61)
+@export var chemistry_branch_anchor: Vector2 = Vector2(0.40, 0.60)
 
 var _overlay: Control
 var _leaf_nodes: Array[Dictionary] = []
+var _chem_leaf_nodes: Array[Dictionary] = []
 var _branch_pills: Array[Dictionary] = []
 var _physics_label: PanelContainer
+var _chem_label: PanelContainer
 var _toast_panel: PanelContainer
 var _toast_label: Label
 var _confirm_panel: PanelContainer
@@ -80,6 +108,7 @@ func _ready() -> void:
 	_build_overlay()
 	_build_top_bar()
 	_build_physics_branch()
+	_build_chemistry_branch()
 	_build_future_branches()
 	_build_toast()
 	_build_confirm_dialog()
@@ -90,6 +119,9 @@ func _ready() -> void:
 func _load_state() -> void:
 	_completed_count = 0
 	for path in LEVEL_ORDER:
+		if SaveGame.is_level_completed(path):
+			_completed_count += 1
+	for path in CHEM_ORDER:
 		if SaveGame.is_level_completed(path):
 			_completed_count += 1
 	_has_resume = SaveGame.has_resumable_save()
@@ -135,6 +167,15 @@ func _on_overlay_draw() -> void:
 		_overlay.draw_line(prev_pt, pt, Color(0.98, 0.84, 0.42, 0.55), 2.5, true)
 		prev_pt = pt
 
+	# Subtle teal/copper branch stems connecting the Chemistry trunk anchor across its 3 leaves
+	var prev_chem := chemistry_branch_anchor * vp
+	for entry in _chem_leaf_nodes:
+		var cnp: Vector2 = entry["norm_pos"]
+		var cpt := cnp * vp
+		_overlay.draw_line(prev_chem, cpt, Color(0.16, 0.22, 0.22, 0.45), 6.0, true)
+		_overlay.draw_line(prev_chem, cpt, Color(0.47, 0.88, 0.74, 0.62), 2.5, true)
+		prev_chem = cpt
+
 	# Soft pulsing golden halo behind the active/current leaf
 	for entry in _leaf_nodes:
 		if String(entry["status"]) == "current":
@@ -142,6 +183,12 @@ func _on_overlay_draw() -> void:
 			var pulse := 1.0 + sin(_time * 2.8) * 0.08
 			_overlay.draw_circle(pt, 68.0 * pulse, Color(1.0, 0.86, 0.38, 0.18))
 			_overlay.draw_circle(pt, 59.0 * pulse, Color(1.0, 0.90, 0.50, 0.24))
+	for entry in _chem_leaf_nodes:
+		if String(entry["status"]) == "current":
+			var pt := (entry["norm_pos"] as Vector2) * vp
+			var pulse := 1.0 + sin(_time * 2.8) * 0.08
+			_overlay.draw_circle(pt, 68.0 * pulse, Color(0.47, 0.88, 0.74, 0.20))
+			_overlay.draw_circle(pt, 59.0 * pulse, Color(0.62, 0.95, 0.84, 0.26))
 
 	# Gentle drifting sunlit pollen motes
 	for m in _motes:
@@ -221,7 +268,7 @@ func _build_top_bar() -> void:
 	prog_col.add_child(top_txt)
 
 	var count_lbl := Label.new()
-	count_lbl.text = "%d / %d مكتمل" % [_completed_count, LEVEL_ORDER.size()]
+	count_lbl.text = "%d / %d مكتمل" % [_completed_count, LEVEL_ORDER.size() + CHEM_ORDER.size()]
 	count_lbl.text_direction = Control.TEXT_DIRECTION_RTL
 	count_lbl.add_theme_font_size_override("font_size", 16)
 	count_lbl.add_theme_color_override("font_color", Color("#fef08a"))
@@ -238,7 +285,7 @@ func _build_top_bar() -> void:
 
 	var pb := ProgressBar.new()
 	pb.min_value = 0.0
-	pb.max_value = float(LEVEL_ORDER.size())
+	pb.max_value = float(LEVEL_ORDER.size() + CHEM_ORDER.size())
 	pb.value = float(_completed_count)
 	pb.show_percentage = false
 	pb.custom_minimum_size = Vector2(180, 12)
@@ -431,6 +478,158 @@ func _build_physics_branch() -> void:
 		})
 
 
+func _build_chemistry_branch() -> void:
+	_chem_label = PanelContainer.new()
+	_chem_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chem_label.add_theme_stylebox_override("panel", _make_pill_style(Color(0.08, 0.24, 0.22, 0.92), Color("#78e2bd"), 16, 2))
+	var c_lbl := Label.new()
+	c_lbl.text = "🧪 الكيمياء"
+	c_lbl.text_direction = Control.TEXT_DIRECTION_RTL
+	c_lbl.add_theme_font_size_override("font_size", 20)
+	c_lbl.add_theme_color_override("font_color", Color("#b8f5e0"))
+	_chem_label.add_child(c_lbl)
+	add_child(_chem_label)
+
+	var first_incomplete := ""
+	for path in CHEM_ORDER:
+		if not SaveGame.is_level_completed(path):
+			first_incomplete = path
+			break
+
+	for leaf in CHEMISTRY_LEAVES:
+		var scene_path: String = String(leaf["scene"])
+		var completed := SaveGame.is_level_completed(scene_path)
+		var unlocked := SaveGame.is_level_unlocked(scene_path, CHEM_ORDER)
+		var status := "locked"
+		if completed:
+			status = "completed"
+		elif unlocked and (scene_path == _current_scene or scene_path == first_incomplete):
+			status = "current"
+		elif unlocked:
+			status = "unlocked"
+
+		var holder := Control.new()
+		holder.name = "Leaf_" + scene_path.get_file().get_basename()
+		holder.size = Vector2(148, 178)
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(holder)
+
+		var border_col := Color("#64748b")
+		if status == "completed":
+			border_col = Color("#4ade80")
+		elif status == "current":
+			border_col = Color("#78e2bd")
+		elif status == "unlocked":
+			border_col = Color("#e8a848")
+
+		var circle := PanelContainer.new()
+		circle.position = Vector2(22, 0)
+		circle.size = Vector2(104, 104)
+		circle.custom_minimum_size = Vector2(104, 104)
+		circle.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+		var c_sb := StyleBoxFlat.new()
+		c_sb.bg_color = Color("#1e293b")
+		c_sb.set_corner_radius_all(52)
+		c_sb.set_border_width_all(4)
+		c_sb.border_color = border_col
+		circle.add_theme_stylebox_override("panel", c_sb)
+		holder.add_child(circle)
+
+		var img := TextureRect.new()
+		img.texture = leaf["image"]
+		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		img.custom_minimum_size = Vector2(96, 96)
+		img.modulate = Color(0.55, 0.58, 0.62, 0.78) if status == "locked" else Color(0.84, 0.98, 0.95, 1.0)
+		circle.add_child(img)
+
+		var badge_txt := ""
+		var badge_col := Color("#3ca59d")
+		if status == "completed":
+			badge_txt = "✓"
+			badge_col = Color("#16a34a")
+		elif status == "locked":
+			badge_txt = "🔒"
+			badge_col = Color("#334155")
+		elif status == "current":
+			badge_txt = "ابدأ" if not (_has_resume and scene_path == _current_scene) else "متابعة"
+			badge_col = Color("#0f766e")
+
+		if badge_txt != "":
+			var badge := PanelContainer.new()
+			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var b_sb := StyleBoxFlat.new()
+			b_sb.bg_color = badge_col
+			b_sb.border_color = Color("#fff5dc")
+			b_sb.set_border_width_all(2)
+			b_sb.set_corner_radius_all(12)
+			b_sb.content_margin_left = 8
+			b_sb.content_margin_right = 8
+			b_sb.content_margin_top = 1
+			b_sb.content_margin_bottom = 1
+			badge.add_theme_stylebox_override("panel", b_sb)
+			var bl := Label.new()
+			bl.text = badge_txt
+			bl.add_theme_font_size_override("font_size", 13)
+			bl.add_theme_color_override("font_color", Color.WHITE)
+			badge.add_child(bl)
+			badge.position = Vector2(50, 84) if badge_txt.length() > 2 else Vector2(96, 6)
+			holder.add_child(badge)
+
+		var hit_btn := Button.new()
+		hit_btn.position = Vector2(18, 0)
+		hit_btn.size = Vector2(112, 112)
+		hit_btn.flat = true
+		hit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		hit_btn.pressed.connect(_on_leaf_pressed.bind(scene_path, status, String(leaf["title"])))
+		holder.add_child(hit_btn)
+
+		var name_pill := PanelContainer.new()
+		name_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		name_pill.position = Vector2(-6, 110)
+		name_pill.custom_minimum_size = Vector2(160, 0)
+		var n_sb := _make_pill_style(
+			Color(0.08, 0.18, 0.20, 0.88),
+			Color("#78e2bd") if status != "locked" else Color(0.45, 0.52, 0.58, 0.65),
+			14,
+			2
+		)
+		n_sb.content_margin_left = 8
+		n_sb.content_margin_right = 8
+		n_sb.content_margin_top = 5
+		n_sb.content_margin_bottom = 5
+		name_pill.add_theme_stylebox_override("panel", n_sb)
+		holder.add_child(name_pill)
+
+		var n_box := VBoxContainer.new()
+		n_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		n_box.add_theme_constant_override("separation", 1)
+		name_pill.add_child(n_box)
+
+		var name_lbl := Label.new()
+		name_lbl.text = String(leaf["title"])
+		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_lbl.text_direction = Control.TEXT_DIRECTION_RTL
+		name_lbl.add_theme_font_size_override("font_size", 16)
+		name_lbl.add_theme_color_override("font_color", Color("#b8f5e0") if status != "locked" else Color("#cbd5e1"))
+		n_box.add_child(name_lbl)
+
+		var sub_lbl := Label.new()
+		sub_lbl.text = String(leaf["subtitle"])
+		sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sub_lbl.text_direction = Control.TEXT_DIRECTION_RTL
+		sub_lbl.add_theme_font_size_override("font_size", 12)
+		sub_lbl.add_theme_color_override("font_color", Color("#cbd5e1"))
+		n_box.add_child(sub_lbl)
+
+		_chem_leaf_nodes.append({
+			"node": holder,
+			"norm_pos": leaf["norm_pos"],
+			"status": status,
+			"scene": scene_path,
+		})
+
+
 func _build_future_branches() -> void:
 	for b in FUTURE_BRANCHES:
 		var b_name: String = String(b["name"])
@@ -527,7 +726,14 @@ func _layout_elements() -> void:
 	if _physics_label != null:
 		var anchor := physics_branch_anchor * vp
 		_physics_label.position = anchor - Vector2(72, 22)
+	if _chem_label != null:
+		var canchor := chemistry_branch_anchor * vp
+		_chem_label.position = canchor - Vector2(72, 22)
 	for entry in _leaf_nodes:
+		var node: Control = entry["node"]
+		var pt := (entry["norm_pos"] as Vector2) * vp
+		node.position = pt - Vector2(74, 52)
+	for entry in _chem_leaf_nodes:
 		var node: Control = entry["node"]
 		var pt := (entry["norm_pos"] as Vector2) * vp
 		node.position = pt - Vector2(74, 52)
@@ -596,5 +802,7 @@ func _launch_level(scene_path: String, resume: bool) -> void:
 func get_leaf_statuses() -> Dictionary:
 	var out := {}
 	for entry in _leaf_nodes:
+		out[String(entry["scene"])] = String(entry["status"])
+	for entry in _chem_leaf_nodes:
 		out[String(entry["scene"])] = String(entry["status"])
 	return out

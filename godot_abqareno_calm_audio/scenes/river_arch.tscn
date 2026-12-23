@@ -1,0 +1,166 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/river_reach.gd" id="area"]
+[ext_resource type="Script" path="res://scripts/river_raft.gd" id="raft"]
+[ext_resource type="Script" path="res://scripts/crate.gd" id="crate"]
+[ext_resource type="Script" path="res://scripts/water_zone.gd" id="water"]
+[ext_resource type="Script" path="res://scripts/river_bank.gd" id="bank"]
+
+[sub_resource type="PhysicsMaterial" id="friction"]
+friction = 0.28
+
+[sub_resource type="RectangleShape2D" id="s0"]
+size = Vector2(300, 352)
+
+[sub_resource type="RectangleShape2D" id="s1"]
+size = Vector2(1190, 86)
+
+[sub_resource type="RectangleShape2D" id="s2"]
+size = Vector2(320, 352)
+
+[sub_resource type="RectangleShape2D" id="s3"]
+size = Vector2(230, 80)
+
+[sub_resource type="RectangleShape2D" id="s4"]
+size = Vector2(48, 22)
+
+[sub_resource type="RectangleShape2D" id="s5"]
+size = Vector2(174, 184)
+
+[sub_resource type="RectangleShape2D" id="s6"]
+size = Vector2(282, 18)
+
+[sub_resource type="RectangleShape2D" id="s7"]
+size = Vector2(1190, 198)
+
+[node name="arch" type="Node2D"]
+script = ExtResource("area")
+kind = 3
+
+[node name="Bank" type="StaticBody2D" parent="."]
+position = Vector2(150, 624)
+collision_mask = 0
+script = ExtResource("bank")
+grassy_edge = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Bank"]
+shape = SubResource("s0")
+
+[node name="Bed" type="StaticBody2D" parent="."]
+position = Vector2(895, 753)
+collision_mask = 0
+script = ExtResource("bank")
+
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Bed"]
+shape = SubResource("s1")
+
+[node name="Shore" type="StaticBody2D" parent="."]
+position = Vector2(1650, 624)
+collision_mask = 0
+script = ExtResource("bank")
+grassy_edge = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Shore"]
+shape = SubResource("s2")
+
+[node name="Raft" type="RigidBody2D" parent="."]
+position = Vector2(423, 486)
+script = ExtResource("raft")
+collision_layer = 4
+collision_mask = 5
+mass = 5.6
+physics_material_override = SubResource("friction")
+lock_rotation = true
+continuous_cd = 2
+contact_monitor = true
+max_contacts_reported = 6
+linear_damp = 0.1
+crate_kind = "raft"
+density = 0.28
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Raft"]
+shape = SubResource("s3")
+
+[node name="Lead" type="RigidBody2D" parent="."]
+freeze = true
+collision_mask = 0
+position = Vector2(150, 318)
+script = ExtResource("crate")
+collision_layer = 0
+mass = 10.8
+physics_material_override = SubResource("friction")
+lock_rotation = true
+continuous_cd = 2
+contact_monitor = true
+max_contacts_reported = 6
+linear_damp = 0.1
+crate_kind = "iron"
+density = 4.5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lead"]
+shape = SubResource("s4")
+
+[node name="Light" type="RigidBody2D" parent="."]
+freeze = true
+collision_mask = 0
+position = Vector2(244, 318)
+script = ExtResource("crate")
+collision_layer = 0
+mass = 2.4
+physics_material_override = SubResource("friction")
+lock_rotation = true
+continuous_cd = 2
+contact_monitor = true
+max_contacts_reported = 6
+linear_damp = 0.1
+crate_kind = "iron"
+density = 1.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Light"]
+shape = SubResource("s4")
+
+[node name="Ballast" type="RigidBody2D" parent="."]
+freeze = true
+collision_mask = 0
+position = Vector2(56, 318)
+script = ExtResource("crate")
+collision_layer = 0
+mass = 6.5
+physics_material_override = SubResource("friction")
+lock_rotation = true
+continuous_cd = 2
+contact_monitor = true
+max_contacts_reported = 6
+linear_damp = 0.1
+crate_kind = "iron"
+density = 2.7
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ballast"]
+shape = SubResource("s4")
+
+[node name="Arch" type="StaticBody2D" parent="."]
+position = Vector2(667, 346)
+collision_mask = 0
+
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Arch"]
+shape = SubResource("s5")
+
+[node name="Gangway" type="AnimatableBody2D" parent="."]
+position = Vector2(1481, 307)
+rotation = 1.5707963
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Gangway"]
+shape = SubResource("s6")
+
+[node name="River" type="Area2D" parent="."]
+position = Vector2(895, 611)
+script = ExtResource("water")
+collision_layer = 0
+collision_mask = 6
+z_index = 2
+damp_waves = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="River"]
+shape = SubResource("s7")

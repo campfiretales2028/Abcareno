@@ -1,0 +1,308 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/sfx_manager.gd" id="2_sfx"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="3_player"]
+[ext_resource type="Script" path="res://scripts/platform.gd" id="4_platform"]
+[ext_resource type="Script" path="res://scripts/portal.gd" id="5_portal"]
+[ext_resource type="Script" path="res://scripts/cinematic_camera.gd" id="6_cam"]
+[ext_resource type="Script" path="res://scripts/checkpoint.gd" id="7_cp"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/kid_sprite_frames.tres" id="8_frames"]
+[ext_resource type="PackedScene" path="res://scenes/flashback_mentor.tscn" id="9_mentor"]
+[ext_resource type="Script" path="res://scripts/chem_bg.gd" id="10_bg"]
+[ext_resource type="Script" path="res://scripts/chem_vessel.gd" id="11_vessel"]
+[ext_resource type="Script" path="res://scripts/chem_basin_gate.gd" id="14_basin"]
+[ext_resource type="Script" path="res://scripts/chem_dispenser.gd" id="15_dispenser"]
+[ext_resource type="Script" path="res://scripts/chem_guide.gd" id="16_guide"]
+[ext_resource type="Script" path="res://scripts/grandpa_post.gd" id="17_grandpa"]
+[ext_resource type="Texture2D" path="res://assets/bg_sunset.jpg" id="18_bg_tex"]
+[ext_resource type="Texture2D" path="res://assets/river_rock.jpg" id="19_rock_tex"]
+
+[sub_resource type="CapsuleShape2D" id="Capsule_player"]
+radius = 13.0
+height = 54.0
+
+[sub_resource type="CapsuleShape2D" id="Capsule_crouch"]
+radius = 13.0
+height = 32.0
+
+[sub_resource type="RectangleShape2D" id="Rect_floor"]
+size = Vector2(2620, 260)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall"]
+size = Vector2(60, 820)
+
+[sub_resource type="RectangleShape2D" id="Rect_overhang"]
+size = Vector2(56, 224)
+
+[sub_resource type="RectangleShape2D" id="Rect_vessel"]
+size = Vector2(54, 54)
+
+[sub_resource type="RectangleShape2D" id="Rect_gate"]
+size = Vector2(28, 196)
+
+[sub_resource type="RectangleShape2D" id="Rect_basin_in"]
+size = Vector2(126, 66)
+
+[sub_resource type="RectangleShape2D" id="Rect_cp"]
+size = Vector2(48, 76)
+
+[sub_resource type="CircleShape2D" id="Circle_portal"]
+radius = 44.0
+
+[sub_resource type="PhysicsMaterial" id="Mat_vessel"]
+friction = 0.42
+bounce = 0.02
+
+[node name="ChemLevel2" type="Node2D"]
+script = ExtResource("1_main")
+level_title = "الكيمياء 2 • البيت الزجاجي المتعادل (الأحماض والقواعد)"
+level_hint = "استخدم البيكربونات لمعادلة الحمض الوردي، والخل لمعادلة القاعدة الخضراء حتى يصبح الكاشف بنفسجياً (pH 7)."
+next_level_scene = "res://scenes/chem_3.tscn"
+world_height = 760.0
+auto_explain_law = false
+
+[node name="ChemBg" type="CanvasLayer" parent="."]
+script = ExtResource("10_bg")
+bg_texture = ExtResource("18_bg_tex")
+warm_tint = Color(0.98, 0.94, 0.88, 1)
+
+[node name="SfxManager" type="Node" parent="."]
+script = ExtResource("2_sfx")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+limit_left = -20
+limit_top = 80
+limit_right = 2500
+limit_bottom = 720
+script = ExtResource("6_cam")
+base_zoom = Vector2(1.22, 1.22)
+
+[node name="Player" type="CharacterBody2D" parent="." groups=["player"]]
+position = Vector2(180, 508)
+collision_layer = 2
+collision_mask = 13
+script = ExtResource("3_player")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player"]
+position = Vector2(0, -9)
+scale = Vector2(0.31, 0.31)
+sprite_frames = ExtResource("8_frames")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+shape = SubResource("Capsule_player")
+
+[node name="CrouchCollisionShape2D" type="CollisionShape2D" parent="Player"]
+position = Vector2(0, 11)
+shape = SubResource("Capsule_crouch")
+disabled = true
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(1250, 670)
+collision_mask = 0
+script = ExtResource("4_platform")
+ground_texture = ExtResource("19_rock_tex")
+tint = Color(0.94, 0.82, 0.70, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("Rect_floor")
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-30, 380)
+collision_mask = 0
+script = ExtResource("4_platform")
+is_stone_wall = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("Rect_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(2510, 380)
+collision_mask = 0
+script = ExtResource("4_platform")
+is_stone_wall = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("Rect_wall")
+
+[node name="Overhang1" type="StaticBody2D" parent="."]
+position = Vector2(960, 232)
+collision_mask = 0
+script = ExtResource("4_platform")
+is_stone_wall = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Overhang1"]
+shape = SubResource("Rect_overhang")
+
+[node name="Overhang2" type="StaticBody2D" parent="."]
+position = Vector2(2000, 232)
+collision_mask = 0
+script = ExtResource("4_platform")
+is_stone_wall = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Overhang2"]
+shape = SubResource("Rect_overhang")
+
+[node name="VinegarDispenser1" type="Node2D" parent="."]
+position = Vector2(320, 534)
+script = ExtResource("15_dispenser")
+vessel_path = NodePath("../VinegarJar1")
+
+[node name="VinegarJar1" type="RigidBody2D" parent="."]
+position = Vector2(320, 502)
+collision_layer = 4
+collision_mask = 13
+mass = 2.0
+physics_material_override = SubResource("Mat_vessel")
+lock_rotation = true
+script = ExtResource("11_vessel")
+kind = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VinegarJar1"]
+shape = SubResource("Rect_vessel")
+
+[node name="SodaDispenser1" type="Node2D" parent="."]
+position = Vector2(460, 534)
+script = ExtResource("15_dispenser")
+vessel_path = NodePath("../SodaJar1")
+
+[node name="SodaJar1" type="RigidBody2D" parent="."]
+position = Vector2(460, 502)
+collision_layer = 4
+collision_mask = 13
+mass = 2.0
+physics_material_override = SubResource("Mat_vessel")
+lock_rotation = true
+script = ExtResource("11_vessel")
+kind = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SodaJar1"]
+shape = SubResource("Rect_vessel")
+
+[node name="AcidBasinGate1" type="Node2D" parent="."]
+position = Vector2(760, 512)
+script = ExtResource("14_basin")
+mode = 1
+initial_ph = 3.0
+target_ph = 7.0
+ph_tolerance = 0.8
+required_co2 = 1.0
+
+[node name="InputArea" type="Area2D" parent="AcidBasinGate1"]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AcidBasinGate1/InputArea"]
+shape = SubResource("Rect_basin_in")
+
+[node name="GateBody" type="AnimatableBody2D" parent="AcidBasinGate1"]
+position = Vector2(200, -70)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AcidBasinGate1/GateBody"]
+shape = SubResource("Rect_gate")
+
+[node name="Checkpoint1" type="Area2D" parent="."]
+position = Vector2(1180, 514)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("7_cp")
+beat_hint = "هذا الحوض قاعدي أخضر (pH 9)! أضف الخل لتعادله إلى بنفسجي متعادل."
+flashback_law_title = "كاشف الملفوف الأحمر"
+flashback_formula = "حمض + بيكربونات ← ملح + ماء + غاز CO₂"
+flashback_text = "أحسنت! الفقاعات كانت غاز ثاني أكسيد الكربون، وعصير الملفوف تحول للبنفسجي عند التعادل (pH 7)."
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Checkpoint1"]
+shape = SubResource("Rect_cp")
+
+[node name="SodaDispenser2" type="Node2D" parent="."]
+position = Vector2(1360, 534)
+script = ExtResource("15_dispenser")
+vessel_path = NodePath("../SodaJar2")
+
+[node name="SodaJar2" type="RigidBody2D" parent="."]
+position = Vector2(1360, 502)
+collision_layer = 4
+collision_mask = 13
+mass = 2.0
+physics_material_override = SubResource("Mat_vessel")
+lock_rotation = true
+script = ExtResource("11_vessel")
+kind = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SodaJar2"]
+shape = SubResource("Rect_vessel")
+
+[node name="VinegarDispenser2" type="Node2D" parent="."]
+position = Vector2(1500, 534)
+script = ExtResource("15_dispenser")
+vessel_path = NodePath("../VinegarJar2")
+
+[node name="VinegarJar2" type="RigidBody2D" parent="."]
+position = Vector2(1500, 502)
+collision_layer = 4
+collision_mask = 13
+mass = 2.0
+physics_material_override = SubResource("Mat_vessel")
+lock_rotation = true
+script = ExtResource("11_vessel")
+kind = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VinegarJar2"]
+shape = SubResource("Rect_vessel")
+
+[node name="BaseBasinGate2" type="Node2D" parent="."]
+position = Vector2(1800, 512)
+script = ExtResource("14_basin")
+mode = 1
+initial_ph = 9.0
+target_ph = 7.0
+ph_tolerance = 0.8
+required_co2 = 1.0
+
+[node name="InputArea" type="Area2D" parent="BaseBasinGate2"]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BaseBasinGate2/InputArea"]
+shape = SubResource("Rect_basin_in")
+
+[node name="GateBody" type="AnimatableBody2D" parent="BaseBasinGate2"]
+position = Vector2(200, -70)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BaseBasinGate2/GateBody"]
+shape = SubResource("Rect_gate")
+
+[node name="ExitPortal" type="Area2D" parent="."]
+position = Vector2(2280, 492)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("5_portal")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitPortal"]
+shape = SubResource("Circle_portal")
+
+[node name="GrandpaPost" type="Area2D" parent="."]
+position = Vector2(96, 514)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("17_grandpa")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GrandpaPost"]
+shape = SubResource("Rect_cp")
+
+[node name="ChemGuide" type="Node2D" parent="."]
+script = ExtResource("16_guide")
+level_mode = 1
+
+[node name="FlashbackMentor" parent="." instance=ExtResource("9_mentor")]
+opening_law_title = "التعادل الكيميائي"
+opening_formula = "وردي (حمض) • بنفسجي (متعادل 7) • أخضر (قاعدة)"
+opening_arabic_text = "هذا الحوض مليء بالحمض الوردي (pH 3). ادفع البيكربونات لمعادلته وتوليد فقاعات ثاني أكسيد الكربون!"
+auto_play_on_start = true
+auto_play_delay = 0.25
+muted_read_sec = 9.0
+
+[node name="HUD" type="CanvasLayer" parent="."]

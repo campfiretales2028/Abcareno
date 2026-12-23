@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/quarry_area.gd" id="area"]
+[ext_resource type="Script" path="res://scripts/crate.gd" id="crate"]
+[ext_resource type="Script" path="res://scripts/boulder.gd" id="rock"]
+[ext_resource type="PackedScene" path="res://scenes/mine_cart.tscn" id="cart"]
+[ext_resource type="Script" path="res://scripts/mass_labels.gd" id="labels"]
+
+[sub_resource type="PhysicsMaterial" id="material0"]
+friction = 0.22
+bounce = 0
+
+[sub_resource type="RectangleShape2D" id="shape1"]
+size = Vector2(32, 34)
+
+[sub_resource type="PhysicsMaterial" id="material2"]
+friction = 0.22
+bounce = 0
+
+[sub_resource type="RectangleShape2D" id="shape3"]
+size = Vector2(32, 34)
+
+[sub_resource type="PhysicsMaterial" id="material4"]
+friction = 0.025
+bounce = 0
+
+[sub_resource type="PhysicsMaterial" id="material6"]
+friction = 0.3
+bounce = 0
+
+[sub_resource type="RectangleShape2D" id="shape7"]
+size = Vector2(34, 244)
+
+[sub_resource type="PhysicsMaterial" id="brake"]
+friction = 0.75
+
+[node name="loading" type="Node2D"]
+script = ExtResource("area")
+kind = 0
+threshold = 6400
+
+[node name="GroundWest" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="GroundWest"]
+polygon = PackedVector2Array(0, 0, 70, 0, 70, -66, 140, -66, 140, -132, 210, -132, 210, -198, 392, -198, 392, -120, 570, -120, 880, 0, 1200, 0, 1200, 340, 0, 340)
+
+[node name="OreA" type="RigidBody2D" parent="."]
+position = Vector2(251, -216)
+physics_material_override = SubResource("material0")
+collision_layer = 4
+collision_mask = 5
+mass = 6
+lock_rotation = true
+continuous_cd = 2
+contact_monitor = true
+max_contacts_reported = 8
+linear_damp = 0.045
+script = ExtResource("crate")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OreA"]
+shape = SubResource("shape1")
+
+[node name="OreB" type="RigidBody2D" parent="."]
+position = Vector2(341, -216)
+physics_material_override = SubResource("material2")
+collision_layer = 4
+collision_mask = 5
+mass = 6
+lock_rotation = true
+continuous_cd = 2
+contact_monitor = true
+max_contacts_reported = 8
+linear_damp = 0.045
+script = ExtResource("crate")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OreB"]
+shape = SubResource("shape3")
+
+[node name="Cart" parent="." instance=ExtResource("cart")]
+position = Vector2(510, -144)
+physics_material_override = SubResource("material4")
+freeze = true
+
+[node name="Chock" type="RigidBody2D" parent="."]
+position = Vector2(678, -103)
+physics_material_override = SubResource("brake")
+collision_layer = 4
+collision_mask = 5
+mass = 2
+lock_rotation = true
+script = ExtResource("crate")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Chock"]
+shape = SubResource("shape1")
+
+[node name="Gate" type="StaticBody2D" parent="."]
+position = Vector2(1060, -122)
+physics_material_override = SubResource("material6")
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Gate"]
+shape = SubResource("shape7")
+
+[node name="Readouts" type="Node2D" parent="." node_paths=PackedStringArray("bodies")]
+z_index = 10
+script = ExtResource("labels")
+extra_lift = 48.0
+bodies = [NodePath("../OreA"), NodePath("../OreB"), NodePath("../Cart"), NodePath("../Chock")]

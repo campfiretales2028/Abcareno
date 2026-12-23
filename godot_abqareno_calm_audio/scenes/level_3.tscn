@@ -1,0 +1,347 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/handline.gd" id="line"]
+[ext_resource type="PackedScene" path="res://scenes/river_logs.tscn" id="logs"]
+[ext_resource type="PackedScene" path="res://scenes/river_lock.tscn" id="lock"]
+[ext_resource type="PackedScene" path="res://scenes/river_ferry.tscn" id="ferry"]
+[ext_resource type="PackedScene" path="res://scenes/river_arch.tscn" id="arch"]
+[ext_resource type="Script" path="res://scripts/rolling_terrain.gd" id="terrain"]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/sfx_manager.gd" id="2_sfx"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="3_player"]
+[ext_resource type="Script" path="res://scripts/river_bank.gd" id="4_platform"]
+[ext_resource type="Script" path="res://scripts/crate.gd" id="5_crate"]
+[ext_resource type="Script" path="res://scripts/water_zone.gd" id="6_water"]
+[ext_resource type="Script" path="res://scripts/switch_gate.gd" id="7_sg"]
+[ext_resource type="Script" path="res://scripts/portal.gd" id="8_portal"]
+[ext_resource type="Script" path="res://scripts/nature_bg.gd" id="9_bg"]
+[ext_resource type="Texture2D" path="res://assets/crate_wood.png" id="10_crate"]
+[ext_resource type="Texture2D" path="res://assets/weight_iron.png" id="11_iron"]
+[ext_resource type="Texture2D" path="res://assets/portal_arch.png" id="12_portal"]
+[ext_resource type="Texture2D" path="res://assets/bg_river.jpg" id="13_bg_river"]
+[ext_resource type="Script" path="res://scripts/climbable_zone.gd" id="14_climb"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/kid_sprite_frames.tres" id="15_kid_frames"]
+[ext_resource type="Script" path="res://scripts/cinematic_camera.gd" id="16_cinematic_cam"]
+[ext_resource type="PackedScene" path="res://scenes/flashback_mentor.tscn" id="17_mentor"]
+[ext_resource type="AudioStream" path="res://assets/sfx/voice/voice_l3_buoyancy.wav" id="18_voice_buoyancy"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_RightExitLedge"]
+size = Vector2(630, 336)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_FunnelRight"]
+size = Vector2(170, 18)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_FunnelLeft"]
+size = Vector2(170, 18)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_BasinFloor"]
+size = Vector2(440, 70)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_LeftDock"]
+size = Vector2(420, 280)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
+radius = 13.0
+height = 54.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player_crouch"]
+radius = 13.0
+height = 32.0
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_wall"]
+friction = 0.65
+bounce = 0.02
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_plat"]
+friction = 0.78
+bounce = 0.02
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(60, 820)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate_ceil"]
+size = Vector2(240, 265)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_raft"]
+friction = 0.35
+bounce = 0.02
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_raft"]
+size = Vector2(88, 40)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_iron"]
+friction = 0.45
+bounce = 0.05
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_iron"]
+size = Vector2(46, 46)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_switch"]
+size = Vector2(120, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate"]
+size = Vector2(26, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_water"]
+size = Vector2(400, 180)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vines"]
+size = Vector2(46, 150)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_portal"]
+radius = 46.0
+
+[node name="Level3_Buoyancy" type="Node2D"]
+script = ExtResource("1_main")
+level_title = "المرحلة 3 / 3 • 💧 الطفو والغوص (قوة الطفو = الكثافة × الحجم × الجاذبية)"
+level_hint = "ادفع الطوف والثقل إلى الماء. اقفز على الطوف واسحب لأسفل باستمرار لتشدّ الحبل حتى الضفة الأخرى."
+next_level_scene = ""
+world_height = 760.0
+
+[node name="SfxManager" type="Node" parent="."]
+script = ExtResource("2_sfx")
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="NatureSky" type="Node2D" parent="Background"]
+script = ExtResource("9_bg")
+bg_texture = ExtResource("13_bg_river")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(95, 435)
+zoom = Vector2(1.42, 1.42)
+process_callback = 0
+limit_left = 0
+limit_top = 0
+limit_right = 6960
+limit_bottom = 760
+limit_smoothed = true
+script = ExtResource("16_cinematic_cam")
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(95, 431)
+collision_layer = 2
+collision_mask = 13
+floor_snap_length = 10.0
+floor_max_angle = 0.872665
+script = ExtResource("3_player")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player"]
+position = Vector2(0, -9)
+scale = Vector2(0.31, 0.31)
+sprite_frames = ExtResource("15_kid_frames")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+shape = SubResource("CapsuleShape2D_player")
+
+[node name="CrouchCollisionShape2D" type="CollisionShape2D" parent="Player"]
+position = Vector2(0, 11)
+shape = SubResource("CapsuleShape2D_player_crouch")
+disabled = true
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-30, 380)
+collision_mask = 0
+physics_material_override = SubResource("PhysicsMaterial_wall")
+script = ExtResource("4_platform")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(6990, 380)
+collision_mask = 0
+physics_material_override = SubResource("PhysicsMaterial_wall")
+script = ExtResource("4_platform")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="ValleyTerrain" type="StaticBody2D" parent="."]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("terrain")
+control_points = PackedVector2Array(-40, 487, 95, 480, 225, 480, 345, 480, 415, 480, 430, 653, 585, 700, 655, 700, 810, 653, 825, 448, 1055, 448, 1150, 445, 1265, 448, 1450, 448)
+
+[node name="LeftDock" type="StaticBody2D" parent="."]
+position = Vector2(210, 620)
+collision_mask = 0
+physics_material_override = SubResource("PhysicsMaterial_plat")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftDock"]
+shape = SubResource("RectangleShape2D_LeftDock")
+
+[node name="BasinFloor" type="StaticBody2D" parent="."]
+position = Vector2(620, 735)
+collision_mask = 0
+physics_material_override = SubResource("PhysicsMaterial_plat")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BasinFloor"]
+shape = SubResource("RectangleShape2D_BasinFloor")
+
+[node name="FunnelLeft" type="StaticBody2D" parent="."]
+position = Vector2(500, 680)
+rotation = 0.24
+collision_mask = 0
+physics_material_override = SubResource("PhysicsMaterial_plat")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FunnelLeft"]
+shape = SubResource("RectangleShape2D_FunnelLeft")
+
+[node name="FunnelRight" type="StaticBody2D" parent="."]
+position = Vector2(740, 680)
+rotation = -0.24
+collision_mask = 0
+physics_material_override = SubResource("PhysicsMaterial_plat")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FunnelRight"]
+shape = SubResource("RectangleShape2D_FunnelRight")
+
+[node name="RightExitLedge" type="StaticBody2D" parent="."]
+position = Vector2(1135, 616)
+collision_mask = 0
+physics_material_override = SubResource("PhysicsMaterial_plat")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightExitLedge"]
+shape = SubResource("RectangleShape2D_RightExitLedge")
+
+[node name="GateCeiling" type="StaticBody2D" parent="."]
+position = Vector2(1140, 156)
+collision_mask = 0
+physics_material_override = SubResource("PhysicsMaterial_wall")
+script = ExtResource("4_platform")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GateCeiling"]
+shape = SubResource("RectangleShape2D_gate_ceil")
+
+[node name="CedarWoodRaft" type="RigidBody2D" parent="."]
+position = Vector2(225, 458)
+collision_layer = 4
+collision_mask = 13
+mass = 1.55
+lock_rotation = true
+physics_material_override = SubResource("PhysicsMaterial_raft")
+continuous_cd = 2
+contact_monitor = true
+max_contacts_reported = 4
+linear_damp = 0.28
+angular_damp = 1.4
+script = ExtResource("5_crate")
+crate_kind = "raft"
+density = 0.45
+
+[node name="Sprite2D" type="Sprite2D" parent="CedarWoodRaft"]
+modulate = Color(1.06, 1, 0.92, 1)
+scale = Vector2(0.344, 0.157)
+texture = ExtResource("10_crate")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CedarWoodRaft"]
+shape = SubResource("RectangleShape2D_raft")
+
+[node name="CastIronWeight" type="RigidBody2D" parent="."]
+position = Vector2(345, 456)
+collision_layer = 4
+collision_mask = 13
+mass = 5.5
+physics_material_override = SubResource("PhysicsMaterial_iron")
+continuous_cd = 2
+contact_monitor = true
+max_contacts_reported = 4
+linear_damp = 0.28
+angular_damp = 1.4
+script = ExtResource("5_crate")
+crate_kind = "iron"
+density = 2.6
+
+[node name="Sprite2D" type="Sprite2D" parent="CastIronWeight"]
+scale = Vector2(0.185, 0.18)
+texture = ExtResource("11_iron")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CastIronWeight"]
+shape = SubResource("RectangleShape2D_iron")
+
+[node name="UnderwaterSwitchAndGate" type="Node2D" parent="."]
+script = ExtResource("7_sg")
+required_mass = 4.0
+gate_open_offset_y = -155.0
+
+[node name="SwitchArea" type="Area2D" parent="UnderwaterSwitchAndGate"]
+position = Vector2(620, 679)
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="UnderwaterSwitchAndGate/SwitchArea"]
+shape = SubResource("RectangleShape2D_switch")
+
+[node name="GateBody" type="AnimatableBody2D" parent="UnderwaterSwitchAndGate"]
+position = Vector2(1055, 369)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="UnderwaterSwitchAndGate/GateBody"]
+shape = SubResource("RectangleShape2D_gate")
+
+[node name="FloodedChamber" type="Area2D" parent="."]
+position = Vector2(620, 610)
+collision_layer = 0
+collision_mask = 6
+script = ExtResource("6_water")
+damp_waves = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FloodedChamber"]
+shape = SubResource("RectangleShape2D_water")
+
+[node name="DockVines" type="Area2D" parent="."]
+position = Vector2(422, 575)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("14_climb")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DockVines"]
+shape = SubResource("RectangleShape2D_vines")
+
+[node name="Handline" type="Node2D" parent="."]
+script = ExtResource("line")
+raft_path = NodePath("../CedarWoodRaft")
+limit_x = 764.0
+water_start = 449.0
+
+[node name="LogCrossing" parent="." instance=ExtResource("logs")]
+position = Vector2(1450, 0)
+
+[node name="MillLock" parent="." instance=ExtResource("lock")]
+position = Vector2(2730, 0)
+
+[node name="CableFerry" parent="." instance=ExtResource("ferry")]
+position = Vector2(3850, 0)
+
+[node name="LowArch" parent="." instance=ExtResource("arch")]
+position = Vector2(5050, 0)
+
+[node name="ExitPortal" type="Area2D" parent="."]
+position = Vector2(6840, 404)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("8_portal")
+
+[node name="Sprite2D" type="Sprite2D" parent="ExitPortal"]
+position = Vector2(0, -13.8)
+scale = Vector2(0.306, 0.306)
+texture = ExtResource("12_portal")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitPortal"]
+shape = SubResource("CircleShape2D_portal")
+
+[node name="FlashbackMentor" parent="." instance=ExtResource("17_mentor")]
+opening_law_title = "قاعدة أرخميدس والطفو"
+opening_formula = "قوة الطفو = الكثافة × الحجم × الجاذبية"
+opening_arabic_text = "خلي بالك قدامك حوض ميه عميق وبوابة مقفولة... وهنا وقت قاعدة أرخميدس للطفو والكثافة!"
+opening_voice = ExtResource("18_voice_buoyancy")
+opening_captions = PackedStringArray("خلي بالك قدامك حوض ميه عميق وبوابة مقفولة... وهنا وقت قاعدة أرخميدس للطفو والكثافة!", "الميه دايماً بتدفع أي جسم ينزل فيها لفوق بقوة طفو... لكن مصير الجسم بيتحدد حسب كثافته مقارنة بالميه.", "الحديد كثافته أكبر بكتير من الميه، فبيغوص لتحت مهما كان... أما الخشب فكثافته أقل، عشان كده بيطفو على السطح.", "وقّع الثقل الحديدي في الميه عشان يغوص ويضغط المفتاح ويفتح البوابة، وبعدها زُق الطوف الخشبي ونُط فوقه للناحية التانية.")
+opening_caption_times = PackedFloat32Array(0.08, 9.65, 22.26, 33.56)
+
+[node name="HUD" type="CanvasLayer" parent="."]
