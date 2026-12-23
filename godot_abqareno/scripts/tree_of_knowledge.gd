@@ -5,6 +5,7 @@ const LEVEL_ORDER: Array[String] = [
 	"res://scenes/level_1.tscn",
 	"res://scenes/level_2.tscn",
 	"res://scenes/level_3.tscn",
+	"res://scenes/level_4.tscn",
 ]
 
 const PHYSICS_LEAVES := [
@@ -29,6 +30,13 @@ const PHYSICS_LEAVES := [
 		"image": preload("res://assets/bg_river.jpg"),
 		"norm_pos": Vector2(0.84, 0.47),
 	},
+	{
+		"scene": "res://scenes/level_4.tscn",
+		"title": "ميزان الكسور",
+		"subtitle": "فرع الرياضيات • التوازن",
+		"image": preload("res://assets/bg_meadow.jpg"),
+		"norm_pos": Vector2(0.28, 0.31),
+	},
 ]
 
 const FUTURE_BRANCHES := [
@@ -36,11 +44,6 @@ const FUTURE_BRANCHES := [
 		"name": "الكيمياء",
 		"icon": "🧪",
 		"norm_pos": Vector2(0.24, 0.53),
-	},
-	{
-		"name": "الرياضيات",
-		"icon": "∑",
-		"norm_pos": Vector2(0.28, 0.31),
 	},
 	{
 		"name": "الفلك",
