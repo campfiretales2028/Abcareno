@@ -172,7 +172,7 @@ func _ready() -> void:
 	var sp := _sprite
 	if sp != null:
 		_base_sprite_pos = sp.position
-		_base_sprite_scale = sp.scale
+		_base_sprite_scale = sp.scale * 1.28 # bigger, clearer hero (player feedback)
 		_sprite_cached_base = true
 		if sp.sprite_frames != null and sp.sprite_frames.has_animation(&"idle"):
 			sp.play(&"idle")
@@ -947,7 +947,7 @@ func _update_visual_and_dust(delta: float, grounded: bool) -> void:
 	if sp != null and sp.sprite_frames != null:
 		if not _sprite_cached_base:
 			_base_sprite_pos = sp.position
-			_base_sprite_scale = sp.scale
+			_base_sprite_scale = sp.scale * 1.28 # bigger, clearer hero (player feedback)
 			_sprite_cached_base = true
 
 		sp.flip_h = facing < 0

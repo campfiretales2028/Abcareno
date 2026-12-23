@@ -30,6 +30,8 @@ var _has_checkpoint: bool = false
 var _checkpoint_pos: Vector2 = Vector2.ZERO
 var _shake_timer: float = 0.0
 var _shake_strength: float = 0.0
+var _progress_bar: ProgressBar
+var _start_x: float = 0.0
 
 
 func _ready() -> void:
@@ -128,6 +130,16 @@ func _make_touch_button(text: String, min_size: Vector2, bg_color: Color) -> But
 
 
 func _build_hud() -> void:
+	_start_x = player.global_position.x
+	_progress_bar = ProgressBar.new()
+	_progress_bar.min_value = 0
+	_progress_bar.max_value = 100
+	_progress_bar.value = 0
+	_progress_bar.custom_minimum_size = Vector2(360,14)
+	_progress_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_progress_bar.position = Vector2(-180,-34)
+	_progress_bar.show_percentage = false
+	hud.add_child(_progress_bar)
 	var root := preload("res://scripts/mobile_hud.gd").new()
 	root.player = player
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -409,6 +421,9 @@ func _on_level_complete() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _progress_bar and portal and player:
+		var span := maxf(portal.global_position.x - _start_x, 1.0)
+		_progress_bar.value = clampf((player.global_position.x - _start_x) / span * 100.0, 0.0, 100.0)
 	if _level_won or _loading:
 		return
 	if _move_tip != null and _move_tip.visible:
