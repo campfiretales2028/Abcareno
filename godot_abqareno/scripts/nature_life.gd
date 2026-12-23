@@ -217,7 +217,7 @@ func _process(delta: float) -> void:
 				b["facing"] = int(away)
 				b["vel"] = Vector2(away * 145.0, -165.0)
 				if sfx:
-					sfx.play_at("bird_chirp", b["pos"], -8.0, randf_range(0.92, 1.14))
+					sfx.play_at("bird_chirp", b["pos"], -16.0, randf_range(0.92, 1.14))
 		else:
 			b["vel"].y = lerpf(b["vel"].y, -110.0, delta * 1.5)
 			b["pos"] += b["vel"] * delta

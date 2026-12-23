@@ -80,7 +80,7 @@ const _HUMANIZED_CATEGORIES := {
 
 @export_group("Mix Levels")
 @export var sfx_volume_db: float = 0.0
-@export var ambience_volume_db: float = -18.0
+@export var ambience_volume_db: float = -26.0
 @export var music_volume_db: float = -14.0
 @export var voice_volume_db: float = -1.5
 
@@ -314,13 +314,7 @@ func _setup_ambience_and_music() -> void:
 		add_child(_ambient_wind_player)
 		_ambient_wind_player.play()
 
-	if ambient_music_loop != null:
-		_music_player = AudioStreamPlayer.new()
-		_music_player.stream = _ensure_loop(ambient_music_loop)
-		_music_player.bus = _resolve_bus("Music")
-		_music_player.volume_db = music_volume_db
-		add_child(_music_player)
-		_music_player.play()
+	# Background music removed at Ahmed's request (2026-12-23); ambience only.
 
 
 func _setup_voice_player() -> void:
