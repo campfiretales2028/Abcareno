@@ -189,6 +189,7 @@ func _build_ali() -> void:
 	_ali_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_ali_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_ali_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ali_rect.visible = false  # Ali is painted into the background picture
 	add_child(_ali_rect)
 
 
