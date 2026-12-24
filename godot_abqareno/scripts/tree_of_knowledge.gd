@@ -6,6 +6,7 @@ const LEVEL_ORDER: Array[String] = [
 	"res://scenes/level_2.tscn",
 	"res://scenes/level_3.tscn",
 	"res://scenes/level_4.tscn",
+	"res://scenes/conductors_1.tscn",
 ]
 
 const PHYSICS_LEAVES := [
@@ -36,6 +37,13 @@ const PHYSICS_LEAVES := [
 		"subtitle": "فرع الرياضيات • التوازن",
 		"image": preload("res://assets/bg_meadow.jpg"),
 		"norm_pos": Vector2(0.28, 0.31),
+	},
+	{
+		"scene": "res://scenes/conductors_1.tscn",
+		"title": "الطريق المقطوع",
+		"subtitle": "الموصلات والعوازل ⚡",
+		"image": preload("res://assets/conductors/bg_workshop.jpg"),
+		"norm_pos": Vector2(0.905, 0.30),
 	},
 ]
 
@@ -342,7 +350,8 @@ func _build_physics_branch() -> void:
 	for leaf in PHYSICS_LEAVES:
 		var scene_path: String = String(leaf["scene"])
 		var completed := SaveGame.is_level_completed(scene_path)
-		var unlocked := SaveGame.is_level_unlocked(scene_path, LEVEL_ORDER)
+		# «الطريق المقطوع» is a standalone new level; keep it open to try.
+		var unlocked := SaveGame.is_level_unlocked(scene_path, LEVEL_ORDER) or scene_path == "res://scenes/conductors_1.tscn"
 		var status := "locked"
 		if completed:
 			status = "completed"
