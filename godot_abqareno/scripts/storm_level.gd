@@ -396,18 +396,21 @@ func _spawn_tools() -> void:
 		n.queue_free()
 	_tool_nodes.clear()
 	for t in WAVES[_wave].tools:
-		var holder := VBoxContainer.new()
+		var holder := Control.new()
 		holder.position = Vector2(float(t.x) - 55.0, GROUND_Y - 84.0)
 		holder.size = Vector2(110, 92)
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var icon := TextureRect.new()
 		icon.texture = TOOLS[String(t.tool)]
-		icon.custom_minimum_size = Vector2(64, 58)
+		icon.position = Vector2(23, 26)
+		icon.size = Vector2(64, 58)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var label := Label.new()
 		label.text = String(t.label)
+		label.position = Vector2(0, 0)
+		label.size = Vector2(110, 24)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size", 16)
 		label.add_theme_color_override("font_color", Color("#fff5dc"))
