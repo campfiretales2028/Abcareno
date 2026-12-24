@@ -150,8 +150,8 @@ func _on_overlay_draw() -> void:
 		return
 
 	# Soft contact shadow grounding Ali on the grass (sun from the right)
-	var ali_base := _map_point(Vector2(638, 1064))
-	var sh_w := vp.y * 0.105
+	var ali_base := _ali_rect.position + _ali_rect.size * Vector2(0.5, 1.01)
+	var sh_w := _ali_rect.size.x * 0.57
 	for i in 5:
 		var t := float(i) / 5.0
 		_overlay.draw_set_transform(ali_base + Vector2(-sh_w * 0.12, 0), 0, Vector2(1, 0.22))

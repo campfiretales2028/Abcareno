@@ -3,9 +3,9 @@ extends TextureRect
 # Page coordinates use the native 1254 px illustration. The binding stays fixed.
 var period := 4.8
 const TURN_START := 1.25
-const TURN_TIME := 1.25
-# The page moves fastest halfway through the turn.
-const RUSTLE_AT := TURN_START + TURN_TIME * 0.4
+const TURN_TIME := 2.0
+# Center the softer, slower rustle on the fastest part of the turn.
+const RUSTLE_AT := TURN_START + TURN_TIME * 0.5 - 0.45
 const SPINE := Vector2(639, 875)
 var elapsed := 0.0
 var _page_sound := AudioStreamPlayer.new()
@@ -13,7 +13,7 @@ var _page_sound := AudioStreamPlayer.new()
 func _init() -> void:
 	_page_sound.stream = preload("res://assets/sfx/page_turn_1.wav")
 	_page_sound.bus = &"Foley"
-	_page_sound.volume_db = -14.0
+	_page_sound.volume_db = -26.0
 	add_child(_page_sound)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	texture = preload("res://assets/sprites/kid/tree_reading.png")
@@ -24,7 +24,7 @@ func _init() -> void:
 func _process(delta: float) -> void:
 	if elapsed < RUSTLE_AT and elapsed + delta >= RUSTLE_AT:
 		_page_sound.stream = [preload("res://assets/sfx/page_turn_1.wav"), preload("res://assets/sfx/page_turn_2.wav")].pick_random()
-		_page_sound.pitch_scale = randf_range(0.94, 1.06)
+		_page_sound.pitch_scale = randf_range(0.80, 0.86)
 		_page_sound.play()
 	elapsed += delta
 	if elapsed >= period:

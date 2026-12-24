@@ -74,6 +74,13 @@ func run() -> void:
 			await process_frame
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("res://.godot/map-%d.png" % resolution.x)
+	# The audio thread releases stopped voices on its own clock, even at fixed FPS.
+	var wind_ref: WeakRef = weakref(breeze.stream)
 	hub.free()
+	var deadline := Time.get_ticks_msec() + 1000
+	while wind_ref.get_ref() != null and Time.get_ticks_msec() < deadline:
+		OS.delay_msec(5)
+		await process_frame
+	check(wind_ref.get_ref() == null, "Breeze stream retained after leaving the tree")
 	print("ALL_OK=",ok)
 	quit(0 if ok else 1)
