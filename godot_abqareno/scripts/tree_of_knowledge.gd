@@ -453,6 +453,27 @@ func _build_physics_branch() -> void:
 		lantern.size = Vector2(120, 148)
 		holder.add_child(lantern)
 
+		# Level preview image inside the lantern glass, semi-transparent, lantern-sized
+		var preview_clip := PanelContainer.new()
+		preview_clip.position = Vector2(36, 14)
+		preview_clip.size = Vector2(76, 76)
+		preview_clip.custom_minimum_size = Vector2(76, 76)
+		preview_clip.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+		preview_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var pc_sb := StyleBoxFlat.new()
+		pc_sb.bg_color = Color(0, 0, 0, 0)
+		pc_sb.set_corner_radius_all(38)
+		preview_clip.add_theme_stylebox_override("panel", pc_sb)
+		holder.add_child(preview_clip)
+		var preview := TextureRect.new()
+		preview.texture = leaf["image"]
+		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		preview.custom_minimum_size = Vector2(76, 76)
+		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		preview.modulate = Color(1, 1, 1, 0.78) if status != "locked" else Color(0.7, 0.72, 0.75, 0.5)
+		preview_clip.add_child(preview)
+
 		# Status corner badge
 		var badge_txt := ""
 		var badge_col := Color("#f4c24d")
@@ -596,6 +617,27 @@ func _build_chemistry_branch() -> void:
 		lantern.position = Vector2(14, -34)
 		lantern.size = Vector2(120, 148)
 		holder.add_child(lantern)
+
+		# Level preview image inside the lantern glass, semi-transparent, lantern-sized
+		var preview_clip := PanelContainer.new()
+		preview_clip.position = Vector2(36, 14)
+		preview_clip.size = Vector2(76, 76)
+		preview_clip.custom_minimum_size = Vector2(76, 76)
+		preview_clip.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+		preview_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var pc_sb := StyleBoxFlat.new()
+		pc_sb.bg_color = Color(0, 0, 0, 0)
+		pc_sb.set_corner_radius_all(38)
+		preview_clip.add_theme_stylebox_override("panel", pc_sb)
+		holder.add_child(preview_clip)
+		var preview := TextureRect.new()
+		preview.texture = leaf["image"]
+		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		preview.custom_minimum_size = Vector2(76, 76)
+		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		preview.modulate = Color(1, 1, 1, 0.78) if status != "locked" else Color(0.7, 0.72, 0.75, 0.5)
+		preview_clip.add_child(preview)
 
 		var badge_txt := ""
 		var badge_col := Color("#3ca59d")
