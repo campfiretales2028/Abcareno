@@ -1,7 +1,7 @@
 extends TextureRect
 
 # Page coordinates use the native 1254 px illustration. The binding stays fixed.
-const PERIOD := 4.8
+var period := 4.8
 const TURN_START := 1.25
 const TURN_TIME := 1.25
 # The page moves fastest halfway through the turn.
@@ -11,9 +11,9 @@ var elapsed := 0.0
 var _page_sound := AudioStreamPlayer.new()
 
 func _init() -> void:
-	_page_sound.stream = preload("res://assets/sfx/crouch_cloth_2.wav")
+	_page_sound.stream = preload("res://assets/sfx/page_turn_1.wav")
 	_page_sound.bus = &"Foley"
-	_page_sound.volume_db = -9.0
+	_page_sound.volume_db = -14.0
 	add_child(_page_sound)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	texture = preload("res://assets/sprites/kid/tree_reading.png")
@@ -23,11 +23,15 @@ func _init() -> void:
 
 func _process(delta: float) -> void:
 	if elapsed < RUSTLE_AT and elapsed + delta >= RUSTLE_AT:
-		_page_sound.pitch_scale = randf_range(0.84, 0.94)
+		_page_sound.stream = [preload("res://assets/sfx/page_turn_1.wav"), preload("res://assets/sfx/page_turn_2.wav")].pick_random()
+		_page_sound.pitch_scale = randf_range(0.94, 1.06)
 		_page_sound.play()
-	elapsed = fmod(elapsed + delta, PERIOD)
+	elapsed += delta
+	if elapsed >= period:
+		elapsed = 0.0
+		period = randf_range(4.4, 6.8)
 	pivot_offset = size * Vector2(0.5, 1)
-	scale.y = 1.0 + sin(elapsed * TAU / PERIOD) * 0.006
+	scale.y = 1.0 + sin(elapsed * TAU / period) * 0.006
 	queue_redraw()
 
 # u runs from spine to outer edge, v from the far edge toward Ali's hands.
