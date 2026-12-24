@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/tree_of_knowledge.gd" id="1_tree"]
 [ext_resource type="Texture2D" path="res://assets/bg_tree_of_knowledge.jpg" id="2_bg"]
+[ext_resource type="AudioStream" path="res://assets/sfx/ambient_meadow.wav" id="3_wind"]
 
 [node name="TreeOfKnowledge" type="Control"]
 layout_mode = 3
@@ -13,13 +14,24 @@ grow_vertical = 2
 script = ExtResource("1_tree")
 
 [node name="Background" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
 mouse_filter = 2
 texture = ExtResource("2_bg")
 expand_mode = 1
-stretch_mode = 6
+stretch_mode = 0
+
+[node name="Breeze" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_wind")
+bus = &"Ambience"
+volume_db = -50.0
+
+[node name="Birds" type="AudioStreamPlayer" parent="."]
+bus = &"Ambience"
+volume_db = -22.0
+
+[node name="BirdTimer" type="Timer" parent="."]
+wait_time = 3.5
+one_shot = true
+autostart = true
+
+[connection signal="timeout" from="BirdTimer" to="." method="_play_bird"]

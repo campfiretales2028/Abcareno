@@ -45,7 +45,7 @@ size = Vector2(12, 10)
 
 [node name="ConductorsLevel1" type="Node2D"]
 script = ExtResource("1_main")
-level_title = "الفيزياء • الطريق المقطوع (الموصلات والعوازل)"
+level_title = "الكهرباء • الطريق المقطوع (الموصلات والعوازل)"
 level_hint = "قف عند ذراع التدوير لاختيار الخامة، ثم امشِ إلى السكينة لإنزال القطعة."
 next_level_scene = ""
 world_height = 760.0

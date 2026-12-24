@@ -1,118 +1,41 @@
 class_name TreeOfKnowledge
 extends Control
 
+# Only the physics campaign participates in sequential unlocking.
 const LEVEL_ORDER: Array[String] = [
 	"res://scenes/level_1.tscn",
 	"res://scenes/level_2.tscn",
 	"res://scenes/level_3.tscn",
-	"res://scenes/level_4.tscn",
 ]
-
-const PHYSICS_LEAVES := [
-	{
-		"scene": "res://scenes/level_1.tscn",
-		"title": "وادي الروافع",
-		"subtitle": "قانون الرافعة والعزم",
-		"image": preload("res://assets/bg_meadow.jpg"),
-		"norm_pos": Vector2(0.582, 0.586),
-		"label_dy": 82,
-	},
-	{
-		"scene": "res://scenes/level_2.tscn",
-		"title": "ممرّ الغروب",
-		"subtitle": "الطاقة والزخم",
-		"image": preload("res://assets/bg_sunset.jpg"),
-		"norm_pos": Vector2(0.657, 0.638),
-		"label_dy": 132,
-	},
-	{
-		"scene": "res://scenes/level_3.tscn",
-		"title": "معبر الطاحونة",
-		"subtitle": "قاعدة أرخميدس والطفو",
-		"image": preload("res://assets/bg_river.jpg"),
-		"norm_pos": Vector2(0.721, 0.651),
-		"label_dy": 82,
-	},
-	{
-		"scene": "res://scenes/level_4.tscn",
-		"title": "ميزان الكسور",
-		"subtitle": "فرع الرياضيات • التوازن",
-		"image": preload("res://assets/bg_meadow.jpg"),
-		"norm_pos": Vector2(0.265, 0.425),
-		"label_dy": 82,
-	},
-	{
-		"scene": "res://scenes/conductors_1.tscn",
-		"title": "الطريق المقطوع",
-		"subtitle": "الموصلات والعوازل ⚡",
-		"image": preload("res://assets/conductors/bg_workshop.jpg"),
-		"norm_pos": Vector2(0.759, 0.664),
-		"label_dy": 132,
-	},
-]
-
-const CHEM_ORDER: Array[String] = [
-	"res://scenes/chem_1.tscn",
-	"res://scenes/chem_2.tscn",
-	"res://scenes/chem_3.tscn",
-]
-
-const CHEMISTRY_LEAVES := [
-	{
-		"scene": "res://scenes/chem_1.tscn",
-		"title": "قبة البخار",
-		"subtitle": "حالات المادة والتكثيف",
-		"image": preload("res://assets/bg_meadow.jpg"),
-		"norm_pos": Vector2(0.295, 0.664),
-		"label_dy": 132,
-	},
-	{
-		"scene": "res://scenes/chem_2.tscn",
-		"title": "البيت المتعادل",
-		"subtitle": "الأحماض والقواعد",
-		"image": preload("res://assets/bg_sunset.jpg"),
-		"norm_pos": Vector2(0.221, 0.642),
-		"label_dy": 82,
-	},
-	{
-		"scene": "res://scenes/chem_3.tscn",
-		"title": "مصفاة النبع",
-		"subtitle": "المخاليط والفصل",
-		"image": preload("res://assets/bg_river.jpg"),
-		"norm_pos": Vector2(0.171, 0.638),
-		"label_dy": 82,
-	},
-]
-
-const FUTURE_BRANCHES := [
-	{
-		"name": "الفلك",
-		"icon": "✦",
-		"norm_pos": Vector2(0.505, 0.16),
-	},
+const ELECTRIC := "res://scenes/conductors_1.tscn"
+const GOLD := Color("#ffda83")
+const TEAL := Color("#86f9da")
+const INK := Color("#102833")
+# Coordinates of the painted lanterns in the original 2048 × 1152 illustration.
+const LEVELS := [
+	{"scene": LEVEL_ORDER[0], "title": "وادي الروافع", "subtitle": "قانون الرافعة والعزم", "point": Vector2(1187, 674)},
+	{"scene": LEVEL_ORDER[1], "title": "ممرّ الغروب", "subtitle": "الطاقة والزخم", "point": Vector2(1345, 742)},
+	{"scene": LEVEL_ORDER[2], "title": "معبر الطاحونة", "subtitle": "قاعدة أرخميدس والطفو", "point": Vector2(1552, 777)},
+	{"scene": ELECTRIC, "title": "الطريق المقطوع", "subtitle": "الموصلات والعوازل", "point": Vector2(452, 740)},
 ]
 
 const ALI_PORTRAIT := preload("res://assets/sprites/kid/idle_1.png")
-const LANTERN_GOLD := preload("res://assets/tree/lantern_gold.png")
-const LANTERN_TEAL := preload("res://assets/tree/lantern_teal.png")
-const LANTERN_VIOLET := preload("res://assets/tree/lantern_violet.png")
-const LANTERN_LOCKED := preload("res://assets/tree/lantern_locked.png")
-const ALI_LOOKUP_FRAMES := [
-	preload("res://assets/sprites/kid/tree_idle_1.png"),
-	preload("res://assets/sprites/kid/tree_idle_2.png"),
-	preload("res://assets/sprites/kid/tree_idle_3.png"),
-	preload("res://assets/sprites/kid/tree_idle_4.png"),
+const READER := preload("res://scripts/tree_reader.gd")
+const BIRDS := [
+	preload("res://assets/sfx/bird_chirp_1.wav"),
+	preload("res://assets/sfx/bird_chirp_2.wav"),
 ]
-
-@export var physics_branch_anchor: Vector2 = Vector2(0.50, 0.60)
-@export var chemistry_branch_anchor: Vector2 = Vector2(0.375, 0.545)
 
 var _overlay: Control
 var _leaf_nodes: Array[Dictionary] = []
-var _chem_leaf_nodes: Array[Dictionary] = []
-var _branch_pills: Array[Dictionary] = []
-var _physics_label: PanelContainer
-var _chem_label: PanelContainer
+var _map_rect: Rect2
+var _selection := -1
+var _details: PanelContainer
+var _title: Label
+var _description: Label
+var _play: Button
+var _physics_label: Label
+var _electric_label: Label
 var _toast_panel: PanelContainer
 var _toast_label: Label
 var _confirm_panel: PanelContainer
@@ -122,8 +45,6 @@ var _loading: bool = false
 var _motes: Array[Dictionary] = []
 var _falling_leaves: Array[Dictionary] = []
 var _ali_rect: TextureRect
-var _ali_frame_timer: float = 0.0
-var _ali_frame_idx: int = 0
 
 var _completed_count: int = 0
 var _current_scene: String = ""
@@ -138,26 +59,43 @@ func _ready() -> void:
 	_build_overlay()
 	_build_ali()
 	_build_top_bar()
-	_build_physics_branch()
-	_build_chemistry_branch()
-	_build_future_branches()
+	_build_lanterns()
+	_build_details()
 	_build_toast()
 	_build_confirm_dialog()
 	_layout_elements()
 	resized.connect(_layout_elements)
+	var breeze: AudioStreamPlayer = $Breeze
+	var wind := breeze.stream.duplicate() as AudioStreamWAV
+	wind.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wind.loop_end = roundi(wind.get_length() * wind.mix_rate)
+	breeze.stream = wind
+	breeze.play()
+	create_tween().tween_property(breeze, "volume_db", -15.0, 1.2)
+
+func _play_bird() -> void:
+	var birds: AudioStreamPlayer = $Birds
+	birds.stream = BIRDS.pick_random()
+	birds.pitch_scale = randf_range(0.92, 1.06)
+	birds.play()
+	$BirdTimer.start(randf_range(7.0, 15.0))
 
 
 func _load_state() -> void:
-	_completed_count = 0
-	for leaf in PHYSICS_LEAVES:
-		if SaveGame.is_level_completed(leaf["scene"]):
+	var completed := SaveGame.get_completed_levels()
+	_current_scene = ""
+	for level in LEVELS:
+		if level.scene in completed:
 			_completed_count += 1
-	for path in CHEM_ORDER:
-		if SaveGame.is_level_completed(path):
-			_completed_count += 1
-	_has_resume = SaveGame.has_resumable_save()
+		elif _current_scene.is_empty():
+			_current_scene = level.scene
 	var data := SaveGame.load_progress()
-	_current_scene = String(data.get("scene_path", LEVEL_ORDER[0])) if not data.is_empty() else LEVEL_ORDER[0]
+	var saved := String(data.get("scene_path", ""))
+	if saved in LEVEL_ORDER or saved == ELECTRIC:
+		_current_scene = saved
+	if _current_scene.is_empty():
+		_current_scene = LEVEL_ORDER[0]
+	_has_resume = _completed_count > 0 or bool(data.get("has_checkpoint", false)) or _current_scene != LEVEL_ORDER[0]
 
 
 func _init_motes() -> void:
@@ -190,19 +128,14 @@ func _init_falling_leaves() -> void:
 
 
 func _build_ali() -> void:
-	# Ali stands under the tree looking up at the glowing fruits, scarf in the breeze.
-	_ali_rect = TextureRect.new()
-	_ali_rect.name = "AliLookingUp"
-	_ali_rect.texture = ALI_LOOKUP_FRAMES[0]
-	_ali_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_ali_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_ali_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ali_rect = READER.new()
+	_ali_rect.name = "AliReading"
 	add_child(_ali_rect)
 
 
 func _build_overlay() -> void:
 	_overlay = Control.new()
-	_overlay.name = "PollenAndStems"
+	_overlay.name = "PollenAndLight"
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.draw.connect(_on_overlay_draw)
@@ -215,50 +148,6 @@ func _on_overlay_draw() -> void:
 	var vp := size
 	if vp.x < 10.0 or vp.y < 10.0:
 		return
-
-	# Subtle golden branch stems connecting the Physics trunk anchor across the 3 leaves
-	var prev_pt := physics_branch_anchor * vp
-	for entry in _leaf_nodes:
-		var np: Vector2 = entry["norm_pos"]
-		var pt := np * vp
-		_overlay.draw_line(prev_pt, pt, Color(0.24, 0.16, 0.08, 0.18), 3.0, true)
-		_overlay.draw_line(prev_pt, pt, Color(0.98, 0.84, 0.42, 0.28), 1.5, true)
-		prev_pt = pt
-
-	# Subtle teal/copper branch stems connecting the Chemistry trunk anchor across its 3 leaves
-	var prev_chem := chemistry_branch_anchor * vp
-	for entry in _chem_leaf_nodes:
-		var cnp: Vector2 = entry["norm_pos"]
-		var cpt := cnp * vp
-		_overlay.draw_line(prev_chem, cpt, Color(0.16, 0.22, 0.22, 0.18), 3.0, true)
-		_overlay.draw_line(prev_chem, cpt, Color(0.47, 0.88, 0.74, 0.30), 1.5, true)
-		prev_chem = cpt
-
-	# Soft pulsing golden halo behind the active/current leaf
-	for entry in _leaf_nodes:
-		if String(entry["status"]) == "current":
-			var pt := (entry["norm_pos"] as Vector2) * vp
-			var pulse := 1.0 + sin(_time * 2.8) * 0.08
-			_overlay.draw_circle(pt, 30.0 * pulse, Color(1.0, 0.86, 0.38, 0.18))
-			_overlay.draw_circle(pt, 23.0 * pulse, Color(1.0, 0.90, 0.50, 0.24))
-	for entry in _chem_leaf_nodes:
-		if String(entry["status"]) == "current":
-			var pt := (entry["norm_pos"] as Vector2) * vp
-			var pulse := 1.0 + sin(_time * 2.8) * 0.08
-			_overlay.draw_circle(pt, 30.0 * pulse, Color(0.47, 0.88, 0.74, 0.20))
-			_overlay.draw_circle(pt, 23.0 * pulse, Color(0.62, 0.95, 0.84, 0.26))
-
-	# Warm fruit glow behind every level medallion, coloured by branch
-	for entry in _leaf_nodes:
-		var gpt := (entry["norm_pos"] as Vector2) * vp
-		var gcol := Color(1.0, 0.78, 0.30, 0.20) if String(entry["status"]) != "locked" else Color(0.55, 0.60, 0.55, 0.10)
-		_overlay.draw_circle(gpt, 26.0, gcol)
-		_overlay.draw_circle(gpt, 19.0, Color(gcol, gcol.a + 0.10))
-	for entry in _chem_leaf_nodes:
-		var cpt2 := (entry["norm_pos"] as Vector2) * vp
-		var ccol := Color(0.30, 0.90, 0.75, 0.18) if String(entry["status"]) != "locked" else Color(0.55, 0.60, 0.55, 0.10)
-		_overlay.draw_circle(cpt2, 26.0, ccol)
-		_overlay.draw_circle(cpt2, 19.0, Color(ccol, ccol.a + 0.10))
 
 	# Falling leaves drifting on the breeze
 	for lf in _falling_leaves:
@@ -352,7 +241,7 @@ func _build_top_bar() -> void:
 	prog_col.add_child(top_txt)
 
 	var count_lbl := Label.new()
-	count_lbl.text = "%d / %d مكتمل" % [_completed_count, PHYSICS_LEAVES.size() + CHEM_ORDER.size()]
+	count_lbl.text = "اكتملت %d من %d" % [_completed_count, LEVELS.size()]
 	count_lbl.text_direction = Control.TEXT_DIRECTION_RTL
 	count_lbl.add_theme_font_size_override("font_size", 16)
 	count_lbl.add_theme_color_override("font_color", Color("#fef08a"))
@@ -369,7 +258,7 @@ func _build_top_bar() -> void:
 
 	var pb := ProgressBar.new()
 	pb.min_value = 0.0
-	pb.max_value = float(PHYSICS_LEAVES.size() + CHEM_ORDER.size())
+	pb.max_value = float(LEVELS.size())
 	pb.value = float(_completed_count)
 	pb.show_percentage = false
 	pb.custom_minimum_size = Vector2(180, 12)
@@ -404,366 +293,129 @@ func _build_top_bar() -> void:
 	avatar_wrap.add_child(avatar)
 
 
-func _build_physics_branch() -> void:
-	# Active Physics branch badge
-	_physics_label = PanelContainer.new()
-	_physics_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_physics_label.add_theme_stylebox_override("panel", _make_pill_style(Color(0.08, 0.24, 0.20, 0.92), Color("#f4c24d"), 16, 2))
-	var p_lbl := Label.new()
-	p_lbl.text = "⚡ الفيزياء"
-	p_lbl.text_direction = Control.TEXT_DIRECTION_RTL
-	p_lbl.add_theme_font_size_override("font_size", 20)
-	p_lbl.add_theme_color_override("font_color", Color("#fef08a"))
-	_physics_label.add_child(p_lbl)
-	add_child(_physics_label)
+func _branch_label(text: String, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_stylebox_override("normal", _make_pill_style(Color("#102833ee"), color, 19))
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_size_override("font_size", 19)
+	add_child(label)
+	label.reset_size()
+	return label
 
-	var first_incomplete := ""
-	for path in LEVEL_ORDER:
-		if not SaveGame.is_level_completed(path):
-			first_incomplete = path
-			break
 
-	for leaf in PHYSICS_LEAVES:
-		var scene_path: String = String(leaf["scene"])
-		var completed := SaveGame.is_level_completed(scene_path)
-		# «الطريق المقطوع» is a standalone new level; keep it open to try.
-		var unlocked := SaveGame.is_level_unlocked(scene_path, LEVEL_ORDER)
-		var status := "locked"
-		if completed:
+func _build_lanterns() -> void:
+	_physics_label = _branch_label("الفيزياء", GOLD)
+	_electric_label = _branch_label("الكهرباء", TEAL)
+	for i in LEVELS.size():
+		var level: Dictionary = LEVELS[i]
+		var path: String = level.scene
+		var status := "unlocked"
+		if SaveGame.is_level_completed(path):
 			status = "completed"
-		elif unlocked and (scene_path == _current_scene or scene_path == first_incomplete):
+		elif path != ELECTRIC and not SaveGame.is_level_unlocked(path, LEVEL_ORDER):
+			status = "locked"
+		elif path == _current_scene:
 			status = "current"
-		elif unlocked:
-			status = "unlocked"
-
-		var holder := Control.new()
-		holder.name = "Leaf_" + scene_path.get_file().get_basename()
-		holder.size = Vector2(148, 178)
-		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(holder)
-
-		# Circular medallion holding level preview image
-		var border_col := Color("#64748b")
-		if status == "completed":
-			border_col = Color("#4ade80")
-		elif status == "current":
-			border_col = Color("#fef08a")
-		elif status == "unlocked":
-			border_col = Color("#f4c24d")
-
-		# Glowing lantern = the level node (gold physics, violet maths, grey when locked)
-		var lantern := TextureRect.new()
-		lantern.texture = LANTERN_LOCKED if status == "locked" else (LANTERN_VIOLET if scene_path.ends_with("level_4.tscn") else LANTERN_GOLD)
-		lantern.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		lantern.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		lantern.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		lantern.position = Vector2(14, -34)
-		lantern.size = Vector2(120, 148)
-		lantern.visible = false  # the picture's own lanterns are the level nodes
-		holder.add_child(lantern)
-
-		# Level preview image inside the lantern glass, semi-transparent, lantern-sized
-		var preview_clip := PanelContainer.new()
-		preview_clip.position = Vector2(50, 28)
-		preview_clip.size = Vector2(48, 48)
-		preview_clip.custom_minimum_size = Vector2(48, 48)
-		preview_clip.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-		preview_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var pc_sb := StyleBoxFlat.new()
-		pc_sb.bg_color = Color(0, 0, 0, 0)
-		pc_sb.set_corner_radius_all(24)
-		preview_clip.add_theme_stylebox_override("panel", pc_sb)
-		preview_clip.visible = false  # picture lanterns stay clean, no preview overlay
-		holder.add_child(preview_clip)
-		holder.move_child(preview_clip, 0)
-		lantern.modulate = Color(1, 1, 1, 0.82)
-		var preview := TextureRect.new()
-		preview.texture = leaf["image"]
-		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		preview.custom_minimum_size = Vector2(48, 48)
-		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		preview.modulate = Color(1, 1, 1, 0.95) if status != "locked" else Color(0.7, 0.72, 0.75, 0.5)
-		preview_clip.add_child(preview)
-
-		# Status corner badge
-		var badge_txt := ""
-		var badge_col := Color("#f4c24d")
-		if status == "completed":
-			badge_txt = "✓"
-			badge_col = Color("#16a34a")
-		elif status == "locked":
-			badge_txt = "🔒"
-			badge_col = Color("#334155")
-		elif status == "current":
-			badge_txt = "ابدأ" if not (_has_resume and scene_path == _current_scene) else "متابعة"
-			badge_col = Color("#d97706")
-
-		if badge_txt != "":
-			var badge := PanelContainer.new()
-			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var b_sb := StyleBoxFlat.new()
-			b_sb.bg_color = badge_col
-			b_sb.border_color = Color("#fff5dc")
-			b_sb.set_border_width_all(2)
-			b_sb.set_corner_radius_all(12)
-			b_sb.content_margin_left = 8
-			b_sb.content_margin_right = 8
-			b_sb.content_margin_top = 1
-			b_sb.content_margin_bottom = 1
-			badge.add_theme_stylebox_override("panel", b_sb)
-			var bl := Label.new()
-			bl.text = badge_txt
-			bl.add_theme_font_size_override("font_size", 13)
-			bl.add_theme_color_override("font_color", Color.WHITE)
-			badge.add_child(bl)
-			badge.position = Vector2(50, 58) if badge_txt.length() > 2 else Vector2(88, 18)
-			holder.add_child(badge)
-
-		# Transparent clickable hit-button covering the circle
-		var hit_btn := Button.new()
-		hit_btn.position = Vector2(18, 0)
-		hit_btn.size = Vector2(112, 112)
-		hit_btn.flat = true
-		hit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		hit_btn.pressed.connect(_on_leaf_pressed.bind(scene_path, status, String(leaf["title"])))
-		holder.add_child(hit_btn)
-
-		# Name + subtitle pill under circle
-		var name_pill := PanelContainer.new()
-		name_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		name_pill.position = Vector2(-6, float(leaf.get("label_dy", 82)))
-		name_pill.custom_minimum_size = Vector2(160, 0)
-		var n_sb := _make_pill_style(
-			Color(0.08, 0.16, 0.20, 0.88),
-			Color("#f4c24d") if status != "locked" else Color(0.45, 0.52, 0.58, 0.65),
-			14,
-			2
-		)
-		n_sb.content_margin_left = 8
-		n_sb.content_margin_right = 8
-		n_sb.content_margin_top = 5
-		n_sb.content_margin_bottom = 5
-		name_pill.add_theme_stylebox_override("panel", n_sb)
-		holder.add_child(name_pill)
-
-		var n_box := VBoxContainer.new()
-		n_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		n_box.add_theme_constant_override("separation", 1)
-		name_pill.add_child(n_box)
-
-		var name_lbl := Label.new()
-		name_lbl.text = String(leaf["title"])
-		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_lbl.text_direction = Control.TEXT_DIRECTION_RTL
-		name_lbl.add_theme_font_size_override("font_size", 16)
-		name_lbl.add_theme_color_override("font_color", Color("#fef08a") if status != "locked" else Color("#cbd5e1"))
-		n_box.add_child(name_lbl)
-
-		var sub_lbl := Label.new()
-		sub_lbl.text = String(leaf["subtitle"])
-		sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		sub_lbl.text_direction = Control.TEXT_DIRECTION_RTL
-		sub_lbl.add_theme_font_size_override("font_size", 12)
-		sub_lbl.add_theme_color_override("font_color", Color("#cbd5e1"))
-		n_box.add_child(sub_lbl)
-
-		_leaf_nodes.append({
-			"node": holder,
-			"norm_pos": leaf["norm_pos"],
-			"status": status,
-			"scene": scene_path,
-		})
+		var button := Button.new()
+		button.name = "Leaf_" + path.get_file().get_basename()
+		button.flat = true
+		button.focus_mode = Control.FOCUS_ALL
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.accessibility_name = level.title
+		for state in ["normal", "hover", "pressed", "focus"]:
+			button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		add_child(button)
+		_leaf_nodes.append({"node":button, "scene":path, "status":status})
+		button.draw.connect(_draw_lantern.bind(i))
+		button.pressed.connect(_select.bind(i))
 
 
-func _build_chemistry_branch() -> void:
-	_chem_label = PanelContainer.new()
-	_chem_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_chem_label.add_theme_stylebox_override("panel", _make_pill_style(Color(0.08, 0.24, 0.22, 0.92), Color("#78e2bd"), 16, 2))
-	var c_lbl := Label.new()
-	c_lbl.text = "🧪 الكيمياء"
-	c_lbl.text_direction = Control.TEXT_DIRECTION_RTL
-	c_lbl.add_theme_font_size_override("font_size", 20)
-	c_lbl.add_theme_color_override("font_color", Color("#b8f5e0"))
-	_chem_label.add_child(c_lbl)
-	add_child(_chem_label)
-
-	var first_incomplete := ""
-	for path in CHEM_ORDER:
-		if not SaveGame.is_level_completed(path):
-			first_incomplete = path
-			break
-
-	for leaf in CHEMISTRY_LEAVES:
-		var scene_path: String = String(leaf["scene"])
-		var completed := SaveGame.is_level_completed(scene_path)
-		var unlocked := SaveGame.is_level_unlocked(scene_path, CHEM_ORDER)
-		var status := "locked"
-		if completed:
-			status = "completed"
-		elif unlocked and (scene_path == _current_scene or scene_path == first_incomplete):
-			status = "current"
-		elif unlocked:
-			status = "unlocked"
-
-		var holder := Control.new()
-		holder.name = "Leaf_" + scene_path.get_file().get_basename()
-		holder.size = Vector2(148, 178)
-		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(holder)
-
-		var border_col := Color("#64748b")
-		if status == "completed":
-			border_col = Color("#4ade80")
-		elif status == "current":
-			border_col = Color("#78e2bd")
-		elif status == "unlocked":
-			border_col = Color("#e8a848")
-
-		# Glowing teal lantern = the chemistry level node (grey when locked)
-		var lantern := TextureRect.new()
-		lantern.texture = LANTERN_LOCKED if status == "locked" else LANTERN_TEAL
-		lantern.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		lantern.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		lantern.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		lantern.position = Vector2(14, -34)
-		lantern.size = Vector2(120, 148)
-		lantern.visible = false  # the picture's own lanterns are the level nodes
-		holder.add_child(lantern)
-
-		# Level preview image inside the lantern glass, semi-transparent, lantern-sized
-		var preview_clip := PanelContainer.new()
-		preview_clip.position = Vector2(50, 28)
-		preview_clip.size = Vector2(48, 48)
-		preview_clip.custom_minimum_size = Vector2(48, 48)
-		preview_clip.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-		preview_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var pc_sb := StyleBoxFlat.new()
-		pc_sb.bg_color = Color(0, 0, 0, 0)
-		pc_sb.set_corner_radius_all(24)
-		preview_clip.add_theme_stylebox_override("panel", pc_sb)
-		preview_clip.visible = false  # picture lanterns stay clean, no preview overlay
-		holder.add_child(preview_clip)
-		holder.move_child(preview_clip, 0)
-		lantern.modulate = Color(1, 1, 1, 0.82)
-		var preview := TextureRect.new()
-		preview.texture = leaf["image"]
-		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		preview.custom_minimum_size = Vector2(48, 48)
-		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		preview.modulate = Color(1, 1, 1, 0.95) if status != "locked" else Color(0.7, 0.72, 0.75, 0.5)
-		preview_clip.add_child(preview)
-
-		var badge_txt := ""
-		var badge_col := Color("#3ca59d")
-		if status == "completed":
-			badge_txt = "✓"
-			badge_col = Color("#16a34a")
-		elif status == "locked":
-			badge_txt = "🔒"
-			badge_col = Color("#334155")
-		elif status == "current":
-			badge_txt = "ابدأ" if not (_has_resume and scene_path == _current_scene) else "متابعة"
-			badge_col = Color("#0f766e")
-
-		if badge_txt != "":
-			var badge := PanelContainer.new()
-			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var b_sb := StyleBoxFlat.new()
-			b_sb.bg_color = badge_col
-			b_sb.border_color = Color("#fff5dc")
-			b_sb.set_border_width_all(2)
-			b_sb.set_corner_radius_all(12)
-			b_sb.content_margin_left = 8
-			b_sb.content_margin_right = 8
-			b_sb.content_margin_top = 1
-			b_sb.content_margin_bottom = 1
-			badge.add_theme_stylebox_override("panel", b_sb)
-			var bl := Label.new()
-			bl.text = badge_txt
-			bl.add_theme_font_size_override("font_size", 13)
-			bl.add_theme_color_override("font_color", Color.WHITE)
-			badge.add_child(bl)
-			badge.position = Vector2(50, 58) if badge_txt.length() > 2 else Vector2(88, 18)
-			holder.add_child(badge)
-
-		var hit_btn := Button.new()
-		hit_btn.position = Vector2(18, 0)
-		hit_btn.size = Vector2(112, 112)
-		hit_btn.flat = true
-		hit_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		hit_btn.pressed.connect(_on_leaf_pressed.bind(scene_path, status, String(leaf["title"])))
-		holder.add_child(hit_btn)
-
-		var name_pill := PanelContainer.new()
-		name_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		name_pill.position = Vector2(-6, float(leaf.get("label_dy", 82)))
-		name_pill.custom_minimum_size = Vector2(160, 0)
-		var n_sb := _make_pill_style(
-			Color(0.08, 0.18, 0.20, 0.88),
-			Color("#78e2bd") if status != "locked" else Color(0.45, 0.52, 0.58, 0.65),
-			14,
-			2
-		)
-		n_sb.content_margin_left = 8
-		n_sb.content_margin_right = 8
-		n_sb.content_margin_top = 5
-		n_sb.content_margin_bottom = 5
-		name_pill.add_theme_stylebox_override("panel", n_sb)
-		holder.add_child(name_pill)
-
-		var n_box := VBoxContainer.new()
-		n_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		n_box.add_theme_constant_override("separation", 1)
-		name_pill.add_child(n_box)
-
-		var name_lbl := Label.new()
-		name_lbl.text = String(leaf["title"])
-		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_lbl.text_direction = Control.TEXT_DIRECTION_RTL
-		name_lbl.add_theme_font_size_override("font_size", 16)
-		name_lbl.add_theme_color_override("font_color", Color("#b8f5e0") if status != "locked" else Color("#cbd5e1"))
-		n_box.add_child(name_lbl)
-
-		var sub_lbl := Label.new()
-		sub_lbl.text = String(leaf["subtitle"])
-		sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		sub_lbl.text_direction = Control.TEXT_DIRECTION_RTL
-		sub_lbl.add_theme_font_size_override("font_size", 12)
-		sub_lbl.add_theme_color_override("font_color", Color("#cbd5e1"))
-		n_box.add_child(sub_lbl)
-
-		_chem_leaf_nodes.append({
-			"node": holder,
-			"norm_pos": leaf["norm_pos"],
-			"status": status,
-			"scene": scene_path,
-		})
+func _draw_lantern(i: int) -> void:
+	var entry := _leaf_nodes[i]
+	var button: Button = entry.node
+	var center := button.size * 0.5
+	var selected := _selection == i or button.has_focus() or button.is_hovered()
+	var color := TEAL if entry.scene == ELECTRIC else GOLD
+	if entry.status == "locked":
+		color = Color("#d5dfea")
+	elif entry.status == "completed":
+		color = Color("#91f4a9")
+	var radius := 24.0 + (2.0 * sin(_time * 3.0) if selected else 0.0)
+	if selected or entry.status == "current":
+		for width in [15, 9, 5]:
+			button.draw_arc(center, radius, 0, TAU, 48, Color(color, 0.14), width, true)
+	button.draw_arc(center, radius, 0, TAU, 48, INK, 5, true)
+	button.draw_arc(center, radius, 0, TAU, 48, color, 3 if selected else 2, true)
+	var badge := center + Vector2(0, -34)
+	button.draw_circle(badge, 15, INK, true, -1, true)
+	button.draw_arc(badge, 15, 0, TAU, 36, color, 1.5, true)
+	if entry.status == "locked":
+		button.draw_arc(badge + Vector2.UP, 4, PI, TAU, 12, color, 2, true)
+		button.draw_rect(Rect2(badge - Vector2(6, 1), Vector2(12, 8)), color)
+	elif entry.status == "completed":
+		button.draw_polyline(PackedVector2Array([badge+Vector2(-7,0), badge+Vector2(-2,5), badge+Vector2(7,-5)]), color, 3, true)
+	else:
+		var number := 1 if entry.scene == ELECTRIC else i + 1
+		button.draw_string(ThemeDB.fallback_font, badge + Vector2(-14, 6), str(number), HORIZONTAL_ALIGNMENT_CENTER, 28, 17, color)
 
 
-func _build_future_branches() -> void:
-	for b in FUTURE_BRANCHES:
-		var b_name: String = String(b["name"])
-		var btn := Button.new()
-		btn.name = "Branch_" + b_name
-		btn.text = "%s %s\nقريبًا" % [String(b["icon"]), b_name]
-		btn.custom_minimum_size = Vector2(148, 66)
-		btn.focus_mode = Control.FOCUS_ALL
-		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		btn.add_theme_font_size_override("font_size", 16)
-		var sb := _make_pill_style(Color(0.11, 0.20, 0.24, 0.78), Color(0.72, 0.80, 0.82, 0.55), 22, 2)
-		btn.add_theme_stylebox_override("normal", sb)
-		var sb_hi := sb.duplicate()
-		sb_hi.bg_color = Color(0.16, 0.28, 0.33, 0.88)
-		btn.add_theme_stylebox_override("hover", sb_hi)
-		btn.add_theme_stylebox_override("pressed", sb_hi)
-		btn.add_theme_color_override("font_color", Color("#dbe7ea"))
-		btn.pressed.connect(func():
-			_show_toast("فرع %s قريبًا! أكمل مغامرات الفيزياء أولًا." % b_name)
-		)
-		add_child(btn)
-		_branch_pills.append({"node": btn, "norm_pos": b["norm_pos"]})
+func _build_details() -> void:
+	_details = PanelContainer.new()
+	_details.name = "LevelDetails"
+	_details.hide()
+	add_child(_details)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 22)
+	_details.add_child(row)
+	_play = _make_button("ابدأ", Vector2(138, 54), Color("#24795f"))
+	_play.pressed.connect(_play_selected)
+	row.add_child(_play)
+	var text := VBoxContainer.new()
+	text.custom_minimum_size.x = 230
+	row.add_child(text)
+	_title = Label.new()
+	_description = Label.new()
+	for label in [_title, _description]:
+		label.text_direction = Control.TEXT_DIRECTION_RTL
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		text.add_child(label)
+	_title.add_theme_font_size_override("font_size", 22)
+	_description.add_theme_font_size_override("font_size", 17)
+	_description.add_theme_color_override("font_color", Color("#e5eef4"))
+
+
+func _select(i: int) -> void:
+	if _loading or _confirm_panel.visible:
+		return
+	_selection = i
+	var entry := _leaf_nodes[i]
+	var color := TEAL if entry.scene == ELECTRIC else GOLD
+	_details.add_theme_stylebox_override("panel", _make_pill_style(Color("#102833f5"), color, 20))
+	_title.add_theme_color_override("font_color", color)
+	_title.text = LEVELS[i].title
+	_description.text = LEVELS[i].subtitle
+	_play.disabled = entry.status == "locked"
+	if _play.disabled:
+		_play.text = "مغلقة"
+		_description.text = "أكمل «%s» لفتح المرحلة" % LEVELS[i-1].title
+	elif entry.status == "completed":
+		_play.text = "العب مجددًا"
+	else:
+		_play.text = "متابعة" if _has_resume and entry.scene == _current_scene else "ابدأ"
+	_details.show()
+	_details.reset_size()
+	_position_details()
+
+
+func _play_selected() -> void:
+	if _selection < 0 or _confirm_panel.visible or _play.disabled:
+		return
+	var entry := _leaf_nodes[_selection]
+	_launch_level(entry.scene, _has_resume and entry.scene == _current_scene)
 
 
 func _build_toast() -> void:
@@ -831,35 +483,32 @@ func _build_confirm_dialog() -> void:
 	row.add_child(no_btn)
 
 
+func _map_point(point: Vector2) -> Vector2:
+	return _map_rect.position + point * _map_rect.size / Vector2(2048, 1152)
+
+
+func _position_details() -> void:
+	_details.position = Vector2((size.x - _details.size.x) * 0.5, 108)
+
+
 func _layout_elements() -> void:
-	var vp := size
-	if vp.x < 10.0 or vp.y < 10.0:
+	if size.x < 10 or size.y < 10:
 		return
-	if _physics_label != null:
-		var anchor := physics_branch_anchor * vp
-		_physics_label.position = anchor - Vector2(72, 22)
-	if _chem_label != null:
-		var canchor := chemistry_branch_anchor * vp
-		_chem_label.position = canchor - Vector2(72, 22)
-	for entry in _leaf_nodes:
-		var node: Control = entry["node"]
-		var pt := (entry["norm_pos"] as Vector2) * vp
-		node.position = pt - Vector2(74, 52)
-	for entry in _chem_leaf_nodes:
-		var node: Control = entry["node"]
-		var pt := (entry["norm_pos"] as Vector2) * vp
-		node.position = pt - Vector2(74, 52)
-	for b in _branch_pills:
-		var btn: Control = b["node"]
-		var pt := (b["norm_pos"] as Vector2) * vp
-		btn.position = pt - btn.size * 0.5
-	if _ali_rect != null:
-		var ali_h := vp.y * 0.165
-		var ali_w := ali_h * 0.34
-		_ali_rect.size = Vector2(ali_w, ali_h)
-		_ali_rect.position = Vector2(vp.x * 0.318 - ali_w * 0.5, vp.y * 0.908 - ali_h)
-	if _overlay != null:
-		_overlay.queue_redraw()
+	# A bottom-aligned cover keeps Ali's boots visible even on ultrawide phones.
+	var extent := Vector2(2048, 1152) * maxf(size.x / 2048.0, size.y / 1152.0)
+	_map_rect = Rect2(Vector2((size.x - extent.x) * 0.5, size.y - extent.y), extent)
+	$Background.position = _map_rect.position
+	$Background.size = extent
+	for i in _leaf_nodes.size():
+		var button: Button = _leaf_nodes[i].node
+		button.size = Vector2(88, 102)
+		button.position = _map_point(LEVELS[i].point) - button.size * 0.5
+	_physics_label.position = _map_point(Vector2(1360, 564)) - _physics_label.size * 0.5
+	_electric_label.position = _map_point(Vector2(452, 580)) - _electric_label.size * 0.5
+	_ali_rect.size = Vector2.ONE * extent.y * (244.0 / 1152.0)
+	_ali_rect.position = _map_point(Vector2(647, 1060)) - _ali_rect.size * Vector2(0.5, 1.0)
+	_position_details()
+	_overlay.queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -875,20 +524,8 @@ func _process(delta: float) -> void:
 		if float(lf["y"]) > 1.05 or float(lf["x"]) < -0.05:
 			lf["y"] = randf_range(-0.08, 0.25)
 			lf["x"] = randf_range(0.25, 1.0)
-	# Level fruits sway gently like pendulums on their branches
-	var sway_idx := 0
-	for entry in _leaf_nodes + _chem_leaf_nodes:
-		var node: Control = entry["node"]
-		node.pivot_offset = Vector2(74, -30)
-		node.rotation = sin(_time * 1.3 + float(sway_idx) * 1.7) * 0.022
-		sway_idx += 1
-	# Ali breeze loop (scarf frames)
-	if _ali_rect != null:
-		_ali_frame_timer += delta
-		if _ali_frame_timer >= 0.42:
-			_ali_frame_timer = 0.0
-			_ali_frame_idx = (_ali_frame_idx + 1) % ALI_LOOKUP_FRAMES.size()
-			_ali_rect.texture = ALI_LOOKUP_FRAMES[_ali_frame_idx]
+	for entry in _leaf_nodes:
+		entry.node.queue_redraw()
 	if _overlay != null:
 		_overlay.queue_redraw()
 
@@ -901,18 +538,9 @@ func _show_toast(msg: String) -> void:
 	_toast_timer = 2.6
 
 
-func _on_leaf_pressed(scene_path: String, status: String, title: String) -> void:
-	if status == "locked":
-		_show_toast("أكمل المرحلة السابقة لفتح «%s»." % title)
-		return
-	var resume := _has_resume and scene_path == _current_scene
-	_launch_level(scene_path, resume)
-
-
 func _on_continue_pressed() -> void:
-	var data := SaveGame.load_progress()
-	var target := String(data.get("scene_path", LEVEL_ORDER[0])) if not data.is_empty() else LEVEL_ORDER[0]
-	_launch_level(target, true)
+	if not _confirm_panel.visible:
+		_launch_level(_current_scene, true)
 
 
 func _on_new_game_pressed() -> void:
@@ -940,7 +568,5 @@ func _launch_level(scene_path: String, resume: bool) -> void:
 func get_leaf_statuses() -> Dictionary:
 	var out := {}
 	for entry in _leaf_nodes:
-		out[String(entry["scene"])] = String(entry["status"])
-	for entry in _chem_leaf_nodes:
 		out[String(entry["scene"])] = String(entry["status"])
 	return out

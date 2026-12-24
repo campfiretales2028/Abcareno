@@ -96,7 +96,7 @@ radius = 46.0
 script = ExtResource("1_main")
 level_title = "المرحلة 3 / 3 • 💧 الطفو والغوص (قوة الطفو = الكثافة × الحجم × الجاذبية)"
 level_hint = "ادفع الطوف والثقل إلى الماء. اقفز على الطوف واسحب لأسفل باستمرار لتشدّ الحبل حتى الضفة الأخرى."
-next_level_scene = "res://scenes/level_4.tscn"
+next_level_scene = "res://scenes/conductors_1.tscn"
 world_height = 760.0
 
 [node name="SfxManager" type="Node" parent="."]

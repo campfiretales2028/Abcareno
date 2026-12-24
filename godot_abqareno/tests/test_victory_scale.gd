@@ -5,7 +5,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	var cases := []
-	for scene in ["level_1", "level_2", "level_3", "level_4", "chem_1", "chem_2", "chem_3", "chem_volcano", "conductors_1"]:
+	for scene in ["level_1", "level_2", "level_3", "conductors_1"]:
 		var level = load("res://scenes/%s.tscn" % scene).instantiate()
 		var ali = level.get_node("Player")
 		level.remove_child(ali)
