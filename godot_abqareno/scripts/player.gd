@@ -54,10 +54,10 @@ var _slide_dust_timer: float = 0.0
 var _strain_time: float = 0.0
 var _push_pose_time := 0.0
 const PUSH_LINES := [
-	preload("res://assets/sfx/voice/ali_push.wav"), # هيا، دفعة أخرى!
-	preload("res://assets/sfx/voice/ali_push_more.wav"), # قليلاً بعد، أستطيع!
+	preload("res://assets/sfx/voice/ali_push.wav"), # يلا، زقّة كمان! (Egyptian child voice)
+	preload("res://assets/sfx/voice/ali_push_more.wav"), # قربت أوصل، أنا أقدر! (Egyptian child voice)
 ]
-const STRAIN_LINE := preload("res://assets/sfx/voice/ali_effort.wav") # أوف، ما أثقله!
+const STRAIN_LINE := preload("res://assets/sfx/voice/ali_effort.wav") # أوف، ده تقيل أوي! (Egyptian child voice)
 var _push_duration := 0.0
 var _push_voice_cooldown := 0.0
 var _next_push_line := 0
