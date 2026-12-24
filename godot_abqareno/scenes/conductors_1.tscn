@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/conductors/knife_switch.png" id="23_switch"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/sfx_manager.gd" id="2_sfx"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="3_player"]
@@ -10,11 +11,11 @@
 [ext_resource type="Script" path="res://scripts/conductors_guide.gd" id="10_guide"]
 [ext_resource type="Texture2D" path="res://assets/conductors/bg_workshop.jpg" id="12_bg"]
 [ext_resource type="SpriteFrames" path="res://assets/conductors/salim_frames.tres" id="13_salim"]
-[ext_resource type="SpriteFrames" path="res://assets/conductors/grandpa_frames.tres" id="14_grandpa"]
+[ext_resource type="Script" path="res://scripts/workshop_salim.gd" id="14_salim_motion"]
+[ext_resource type="AudioStream" path="res://assets/conductors/voice/grandpa_conductors.wav" id="15_memory"]
 [ext_resource type="Texture2D" path="res://assets/conductors/electric_door.png" id="17_door"]
 [ext_resource type="Texture2D" path="res://assets/conductors/machine.png" id="21_machine"]
 [ext_resource type="Texture2D" path="res://assets/conductors/wheel.png" id="22_wheel"]
-[ext_resource type="Texture2D" path="res://assets/conductors/knife_switch.png" id="23_switch"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule_player"]
 radius = 13.0
@@ -36,13 +37,20 @@ size = Vector2(120, 230)
 [sub_resource type="CircleShape2D" id="Circle_portal"]
 radius = 46.0
 
+[sub_resource type="RectangleShape2D" id="Sample"]
+size = Vector2(60, 78)
+
+[sub_resource type="RectangleShape2D" id="Contact"]
+size = Vector2(12, 10)
+
 [node name="ConductorsLevel1" type="Node2D"]
 script = ExtResource("1_main")
 level_title = "الفيزياء • الطريق المقطوع (الموصلات والعوازل)"
-level_hint = "دوّر العجلة بالأسهم أو Q/R لحد ما القطعة اللي عايزها تبقى تحت، وبعدين اسحب السكينة بـ E عشان تقع في المكنة."
+level_hint = "قف عند ذراع التدوير لاختيار الخامة، ثم امشِ إلى السكينة لإنزال القطعة."
 next_level_scene = ""
 world_height = 760.0
 auto_explain_law = false
+standalone_practice = true
 
 [node name="Background" type="CanvasLayer" parent="."]
 layer = -10
@@ -62,6 +70,7 @@ stretch_mode = 6
 script = ExtResource("2_sfx")
 
 [node name="Camera2D" type="Camera2D" parent="."]
+process_callback = 0
 position = Vector2(640, 360)
 limit_left = 0
 limit_top = 0
@@ -74,13 +83,14 @@ look_ahead_move = 0.0
 vertical_composition_offset = 0.0
 
 [node name="Player" type="CharacterBody2D" parent="." groups=["player"]]
-position = Vector2(505, 518)
+position = Vector2(447, 518)
+z_index = 6
 collision_layer = 2
 collision_mask = 13
 script = ExtResource("3_player")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player"]
-position = Vector2(0, -34)
+position = Vector2(0, -44)
 scale = Vector2(0.5, 0.5)
 sprite_frames = ExtResource("8_frames")
 animation = &"idle"
@@ -108,23 +118,17 @@ collision_mask = 0
 shape = SubResource("Rect_wall")
 
 [node name="RightWall" type="StaticBody2D" parent="."]
-position = Vector2(1310, 360)
+position = Vector2(1240, 360)
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
 shape = SubResource("Rect_wall")
 
 [node name="Salim" type="AnimatedSprite2D" parent="."]
-position = Vector2(175, 486)
+position = Vector2(252, 486)
+script = ExtResource("14_salim_motion")
 scale = Vector2(0.197, 0.197)
 sprite_frames = ExtResource("13_salim")
-animation = &"idle"
-autoplay = "idle"
-
-[node name="Grandpa" type="AnimatedSprite2D" parent="."]
-position = Vector2(355, 470)
-scale = Vector2(0.208, 0.208)
-sprite_frames = ExtResource("14_grandpa")
 animation = &"idle"
 autoplay = "idle"
 
@@ -153,10 +157,18 @@ z_index = -2
 scale = Vector2(0.315, 0.315)
 texture = ExtResource("22_wheel")
 
-[node name="KnifeSwitch" type="Sprite2D" parent="."]
-position = Vector2(632, 482)
-scale = Vector2(0.135, 0.135)
+[node name="Crank" type="Marker2D" parent="."]
+position = Vector2(510, 483)
+
+[node name="KnifeSwitch" type="Marker2D" parent="."]
+position = Vector2(670, 482)
+
+[node name="Pedestal" type="Sprite2D" parent="KnifeSwitch"]
+position = Vector2(0, 32)
+scale = Vector2(0.14, 0.14)
 texture = ExtResource("23_switch")
+region_enabled = true
+region_rect = Rect2(0, 485, 574, 445)
 
 [node name="ElectricDoor" type="AnimatableBody2D" parent="."]
 position = Vector2(1165, 430)
@@ -172,6 +184,7 @@ shape = SubResource("Rect_door")
 [node name="ExitPortal" type="Area2D" parent="."]
 visible = false
 modulate = Color(1, 1, 1, 0)
+monitoring = false
 position = Vector2(1165, 500)
 collision_layer = 0
 collision_mask = 2
@@ -183,11 +196,33 @@ shape = SubResource("Circle_portal")
 [node name="ConductorsGuide" type="Node2D" parent="."]
 script = ExtResource("10_guide")
 
+[node name="Sample" type="CharacterBody2D" parent="ConductorsGuide"]
+position = Vector2(830, 383)
+collision_layer = 0
+collision_mask = 16
+safe_margin = 0.01
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ConductorsGuide/Sample"]
+shape = SubResource("Sample")
+
+[node name="Contacts" type="StaticBody2D" parent="ConductorsGuide"]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Positive" type="CollisionShape2D" parent="ConductorsGuide/Contacts"]
+position = Vector2(810, 468)
+shape = SubResource("Contact")
+
+[node name="Negative" type="CollisionShape2D" parent="ConductorsGuide/Contacts"]
+position = Vector2(850, 468)
+shape = SubResource("Contact")
+
 [node name="FlashbackMentor" parent="." instance=ExtResource("9_mentor")]
-opening_law_title = "الموصلات والعوازل"
-opening_formula = "الحديد موصّل ⚡ • الخشب والمطاط عازلان"
-opening_arabic_text = "مش كل المواد بتسمح للتيار الكهربائي إنه يعدي خلالها يا علي. الحديد يوصل التيار، أما الخشب والمطاط فعازلان. دوّر العجلة وجرّب بنفسك!"
+opening_law_title = "ذكرى الجد حكيم • الموصلات والعوازل"
+opening_arabic_text = "مش كل المواد بتسمح للتيار الكهربائي إنه يعدي خلالها يا علي."
+opening_voice = ExtResource("15_memory")
+head_offset = Vector2(-215, -203)
 auto_play_on_start = false
-muted_read_sec = 9.0
+muted_read_sec = 4.5
 
 [node name="HUD" type="CanvasLayer" parent="."]

@@ -6,7 +6,6 @@ const LEVEL_ORDER: Array[String] = [
 	"res://scenes/level_2.tscn",
 	"res://scenes/level_3.tscn",
 	"res://scenes/level_4.tscn",
-	"res://scenes/conductors_1.tscn",
 ]
 
 const PHYSICS_LEAVES := [
@@ -126,8 +125,8 @@ func _ready() -> void:
 
 func _load_state() -> void:
 	_completed_count = 0
-	for path in LEVEL_ORDER:
-		if SaveGame.is_level_completed(path):
+	for leaf in PHYSICS_LEAVES:
+		if SaveGame.is_level_completed(leaf["scene"]):
 			_completed_count += 1
 	for path in CHEM_ORDER:
 		if SaveGame.is_level_completed(path):
@@ -276,7 +275,7 @@ func _build_top_bar() -> void:
 	prog_col.add_child(top_txt)
 
 	var count_lbl := Label.new()
-	count_lbl.text = "%d / %d مكتمل" % [_completed_count, LEVEL_ORDER.size() + CHEM_ORDER.size()]
+	count_lbl.text = "%d / %d مكتمل" % [_completed_count, PHYSICS_LEAVES.size() + CHEM_ORDER.size()]
 	count_lbl.text_direction = Control.TEXT_DIRECTION_RTL
 	count_lbl.add_theme_font_size_override("font_size", 16)
 	count_lbl.add_theme_color_override("font_color", Color("#fef08a"))
@@ -293,7 +292,7 @@ func _build_top_bar() -> void:
 
 	var pb := ProgressBar.new()
 	pb.min_value = 0.0
-	pb.max_value = float(LEVEL_ORDER.size() + CHEM_ORDER.size())
+	pb.max_value = float(PHYSICS_LEAVES.size() + CHEM_ORDER.size())
 	pb.value = float(_completed_count)
 	pb.show_percentage = false
 	pb.custom_minimum_size = Vector2(180, 12)
@@ -351,7 +350,7 @@ func _build_physics_branch() -> void:
 		var scene_path: String = String(leaf["scene"])
 		var completed := SaveGame.is_level_completed(scene_path)
 		# «الطريق المقطوع» is a standalone new level; keep it open to try.
-		var unlocked := SaveGame.is_level_unlocked(scene_path, LEVEL_ORDER) or scene_path == "res://scenes/conductors_1.tscn"
+		var unlocked := SaveGame.is_level_unlocked(scene_path, LEVEL_ORDER)
 		var status := "locked"
 		if completed:
 			status = "completed"

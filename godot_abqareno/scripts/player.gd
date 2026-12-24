@@ -17,6 +17,7 @@ const JUMP_BUFFER_TIME := 0.13
 const MAX_PUSH_FORCE := 5200.0
 const HEAVY_STRAIN_FORCE := 700.0
 const FOOT_Y := 27.0
+const SPRITE_MAGNIFICATION := 1.28
 const CROUCH_SPEED := 108.0
 const SLIDE_ENTRY_SPEED := 175.0
 const SLIDE_DECEL := 460.0
@@ -172,7 +173,7 @@ func _ready() -> void:
 	var sp := _sprite
 	if sp != null:
 		_base_sprite_pos = sp.position
-		_base_sprite_scale = sp.scale * 1.28 # bigger, clearer hero (player feedback)
+		_base_sprite_scale = sp.scale * SPRITE_MAGNIFICATION
 		_sprite_cached_base = true
 		if sp.sprite_frames != null and sp.sprite_frames.has_animation(&"idle"):
 			sp.play(&"idle")
@@ -198,6 +199,13 @@ func _spawn_dust(world_pos: Vector2, count: int, spread: float = 48.0, color: Co
 			"max_life": 0.44,
 			"col": color
 		})
+
+
+func prepare_victory_sprite() -> AnimatedSprite2D:
+	# A landing or takeoff can leave the sprite temporarily stretched.
+	_sprite.scale = _base_sprite_scale
+	_sprite.position = _base_sprite_pos
+	return _sprite
 
 
 func request_jump() -> void:
@@ -947,7 +955,7 @@ func _update_visual_and_dust(delta: float, grounded: bool) -> void:
 	if sp != null and sp.sprite_frames != null:
 		if not _sprite_cached_base:
 			_base_sprite_pos = sp.position
-			_base_sprite_scale = sp.scale * 1.28 # bigger, clearer hero (player feedback)
+			_base_sprite_scale = sp.scale * SPRITE_MAGNIFICATION
 			_sprite_cached_base = true
 
 		sp.flip_h = facing < 0

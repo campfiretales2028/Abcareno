@@ -3,6 +3,7 @@ extends Node2D
 @export var level_title: String = "المرحلة 1 • قانون الرافعة (العزم = القوة × المسافة)"
 @export var level_hint: String = "ادفع الصندوق على الطرف الأيسر للرافعة لترفع الطرف الأيمن وتقفز نحو المخرج."
 @export var next_level_scene: String = ""
+@export var standalone_practice := false
 @export var world_height: float = 780.0
 
 const ForegroundScript = preload("res://scripts/foreground_fx.gd")
@@ -56,6 +57,8 @@ func _ready() -> void:
 func _apply_or_record_save() -> void:
 	var resuming := SaveGame.pending_continue
 	SaveGame.pending_continue = false
+	if standalone_practice:
+		return
 	if resuming:
 		var data := SaveGame.load_progress()
 		if not data.is_empty() and String(data.get("scene_path", "")) == scene_file_path and bool(data.get("has_checkpoint", false)):
@@ -141,6 +144,7 @@ func _build_hud() -> void:
 	_progress_bar.show_percentage = false
 	hud.add_child(_progress_bar)
 	var root := preload("res://scripts/mobile_hud.gd").new()
+	root.name = "MobileHUD"
 	root.player = player
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -254,12 +258,15 @@ func _build_hud() -> void:
 
 	var has_next := next_level_scene != ""
 	var win_lbl := Label.new()
-	win_lbl.text = "✨ أحسنت يا علي! أكملت المرحلة!" if has_next else "🎉 مبروك يا علي! أنهيت جميع المراحل!"
+	win_lbl.text = "✨ أحسنت يا علي! أكملت المرحلة!" if has_next or standalone_practice else "🎉 مبروك يا علي! أنهيت جميع المراحل!"
 	win_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	win_lbl.add_theme_font_size_override("font_size", 24)
 	win_vbox.add_child(win_lbl)
 
-	var next_btn := _make_touch_button("المرحلة التالية ←" if has_next else "العب من البداية ↻", Vector2(220, 52), Color("#f4a261"))
+	var next_text := "المرحلة التالية ←" if has_next else "العب من البداية ↻"
+	if standalone_practice:
+		next_text = "أعد التجربة ↻"
+	var next_btn := _make_touch_button(next_text, Vector2(220, 52), Color("#f4a261"))
 	next_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_next_button = next_btn
 	next_btn.pressed.connect(_continue_level)
@@ -316,7 +323,9 @@ func _restart_scene() -> void:
 
 func _continue_level() -> void:
 	if _level_won and not _loading and _win_panel.visible:
-		if next_level_scene != "":
+		if standalone_practice:
+			_load_level(scene_file_path)
+		elif next_level_scene != "":
 			SaveGame.save_progress(next_level_scene, Vector2.ZERO, false, "")
 			_load_level(next_level_scene)
 		else:
@@ -412,7 +421,7 @@ func _on_level_complete() -> void:
 	get_tree().paused = true
 	var celebration := preload("res://scripts/victory.gd").new()
 	player.add_child(celebration)
-	await celebration.play(player.get_node("AnimatedSprite2D"))
+	await celebration.play(player.prepare_victory_sprite())
 	_win_panel.modulate.a = 0.0
 	_win_panel.visible = true
 	_win_panel.create_tween().tween_property(_win_panel,"modulate:a",1.0,0.22)
