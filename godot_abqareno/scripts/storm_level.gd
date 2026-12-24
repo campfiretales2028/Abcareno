@@ -27,7 +27,7 @@ const TOOLS := {
 }
 
 const GROUND_Y := 505.0
-const ALI_SPEED := 265.0
+const ALI_SPEED := 228.0
 
 const WAVES := [
 	{
@@ -107,6 +107,7 @@ var _continue_btn: Button
 var _meter_bar: ProgressBar
 var _push_btn: Button
 var _fx: Control
+var _dialogue_panel: PanelContainer
 var _mentor: FlashbackMentor
 var _after_mentor: Callable
 
@@ -114,6 +115,14 @@ var _after_mentor: Callable
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_build_scene()
+	var rain := AudioStreamPlayer.new()
+	var stream := preload("res://assets/storm/rain_ambience.wav").duplicate() as AudioStreamWAV
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = roundi(stream.get_length() * stream.mix_rate)
+	rain.stream = stream
+	rain.volume_db = -24.0
+	add_child(rain)
+	rain.play()
 	_start_wave(0)
 
 
@@ -139,6 +148,8 @@ func _process(delta: float) -> void:
 		elif _ali.animation != "idle":
 			_ali.play("idle")
 		_update_hint()
+	if _salim and _ali:
+		_salim.flip_h = _ali.position.x < _salim.position.x
 	if _carry_icon.visible:
 		_carry_icon.position = _ali.position + Vector2(-26, -168)
 	if _phase == "timing" and not _busy:
@@ -204,7 +215,7 @@ func _build_scene() -> void:
 	_grandpa = _sprite(GRANDPA, Vector2(1095, 330), Vector2(165, 165))
 	_grandpa.visible = false
 	_mentor = preload("res://scenes/flashback_mentor.tscn").instantiate()
-	_mentor.muted_read_sec = 5.2
+	_mentor.muted_read_sec = 6.4
 	_mentor.hold_after_voice_sec = 0.7
 	add_child(_mentor)
 	_mentor.target_player = _ali
@@ -243,8 +254,9 @@ func _build_scene() -> void:
 	_memory_panel.add_child(_young)
 
 	var panel := PanelContainer.new()
-	panel.position = Vector2(190, 592)
-	panel.size = Vector2(900, 118)
+	_dialogue_panel = panel
+	panel.position = Vector2(290, 600)
+	panel.size = Vector2(700, 104)
 	panel.add_theme_stylebox_override("panel",
 		_style(Color(0.07, 0.11, 0.16, 0.93), Color("#fef08a")))
 	add_child(panel)
@@ -288,6 +300,7 @@ func _build_scene() -> void:
 	act.position = Vector2(1170, 500)
 	act.size = Vector2(76, 64)
 	act.add_theme_font_size_override("font_size", 26)
+	act.modulate.a = 0.55
 	act.pressed.connect(func() -> void:
 		if _phase == "play":
 			interact()
@@ -319,6 +332,7 @@ func _touch_button(text: String, pos: Vector2, dir: float) -> void:
 	btn.position = pos
 	btn.size = Vector2(76, 64)
 	btn.add_theme_font_size_override("font_size", 28)
+	btn.modulate.a = 0.55
 	btn.button_down.connect(func() -> void: _touch_dir = dir)
 	btn.button_up.connect(func() -> void:
 		if _touch_dir == dir:
@@ -349,6 +363,7 @@ func _style(bg: Color, border: Color) -> StyleBoxFlat:
 
 
 func _say(who: String, text: String) -> void:
+	_dialogue_panel.visible = true
 	_dialogue_name.text = who
 	_dialogue_text.text = text
 	_grandpa.texture = GRANDPA_TALK if who == "الجد حكيم" else GRANDPA
@@ -428,6 +443,9 @@ func _on_continue() -> void:
 		_phase = "play"
 		_continue_btn.visible = false
 		_say("علي", String(WAVES[_wave].ask))
+		get_tree().create_timer(4.5).timeout.connect(func() -> void:
+			if _phase == "play" and not _busy:
+				_dialogue_panel.visible = false)
 	elif _phase == "done":
 		get_tree().change_scene_to_file("res://scenes/tree_of_knowledge.tscn")
 
@@ -444,6 +462,10 @@ func _near_station() -> bool:
 
 
 func _update_hint() -> void:
+	for i in _tool_nodes.size():
+		var t: Dictionary = WAVES[_wave].tools[i]
+		var lbl: Label = _tool_nodes[i].get_child(1)
+		lbl.visible = absf(_ali.position.x - float(t.x)) < 130.0
 	if _carrying.is_empty():
 		var t := _near_tool()
 		_hint.text = ("اضغط E عشان تاخد: " + String(t.label)) if not t.is_empty() else ""
@@ -462,6 +484,9 @@ func interact() -> void:
 		_carrying = t
 		_carry_icon.texture = TOOLS[String(t.tool)]
 		_carry_icon.visible = true
+		var hop := create_tween()
+		hop.tween_property(_salim, "position:y", _salim.position.y - 26.0, 0.16)
+		hop.tween_property(_salim, "position:y", _salim.position.y, 0.2)
 		_say("علي", "خدت " + String(t.label) + "… يلا على " + String(WAVES[_wave].station) + "!")
 		return
 	if not _near_station():
@@ -531,6 +556,14 @@ func _on_push_gate() -> void:
 		_ali.play("push")
 
 
+func _ellipse(center: Vector2, radii: Vector2, color: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 28:
+		var a := TAU * float(i) / 28.0
+		pts.append(center + Vector2(cos(a) * radii.x, sin(a) * radii.y))
+	_fx.draw_colored_polygon(pts, color)
+
+
 func _draw_fx() -> void:
 	var size := _fx.size
 	if size.x <= 0.0:
@@ -547,12 +580,22 @@ func _draw_fx() -> void:
 		var p: Vector2 = lamp_pos[i]
 		for r in [64.0, 42.0, 24.0]:
 			_fx.draw_circle(p, r, Color(1.0, 0.78, 0.35, 0.10))
-	# Station marker while playing.
+	# Contact shadows anchored under characters and tools.
+	if _ali:
+		_ellipse(Vector2(_ali.position.x, GROUND_Y + 4.0), Vector2(46, 10), Color(0, 0, 0, 0.38))
+	if _salim:
+		_ellipse(Vector2(_salim.position.x, 512.0), Vector2(40, 9), Color(0, 0, 0, 0.35))
+	for t in WAVES[_wave].tools:
+		_ellipse(Vector2(float(t.x), GROUND_Y + 2.0), Vector2(34, 8), Color(0, 0, 0, 0.32))
+	# Station marker while playing: small ring + badge, no clutter.
 	if _phase == "play":
 		var sx := float(WAVES[_wave].station_x)
-		var pulse := 0.55 + 0.35 * sin(_time * 4.0)
-		_fx.draw_arc(Vector2(sx, GROUND_Y - 40.0), 46.0, 0, TAU, 40,
-			Color(0.45, 0.95, 0.75, pulse), 3.0, true)
+		var pulse := 0.5 + 0.3 * sin(_time * 3.0)
+		_fx.draw_arc(Vector2(sx, GROUND_Y - 30.0), 30.0, 0, TAU, 36,
+			Color(0.45, 0.95, 0.75, pulse), 2.5, true)
+		_fx.draw_circle(Vector2(sx, GROUND_Y - 72.0), 9.0, Color(0.06, 0.14, 0.16, 0.9))
+		_fx.draw_arc(Vector2(sx, GROUND_Y - 72.0), 9.0, 0, TAU, 24,
+			Color(0.45, 0.95, 0.75, pulse), 1.5, true)
 	if _phase == "timing":
 		var x0 := 390.0 + 500.0 * 0.38
 		var x1 := 390.0 + 500.0 * 0.72
