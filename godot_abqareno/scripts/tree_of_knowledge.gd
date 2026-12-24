@@ -85,6 +85,10 @@ const FUTURE_BRANCHES := [
 ]
 
 const ALI_PORTRAIT := preload("res://assets/sprites/kid/idle_1.png")
+const LANTERN_GOLD := preload("res://assets/tree/lantern_gold.png")
+const LANTERN_TEAL := preload("res://assets/tree/lantern_teal.png")
+const LANTERN_VIOLET := preload("res://assets/tree/lantern_violet.png")
+const LANTERN_LOCKED := preload("res://assets/tree/lantern_locked.png")
 const ALI_LOOKUP_FRAMES := [
 	preload("res://assets/sprites/kid/lookup_1.png"),
 	preload("res://assets/sprites/kid/lookup_2.png"),
@@ -439,27 +443,15 @@ func _build_physics_branch() -> void:
 		elif status == "unlocked":
 			border_col = Color("#f4c24d")
 
-		var circle := PanelContainer.new()
-		circle.position = Vector2(22, 0)
-		circle.size = Vector2(104, 104)
-		circle.custom_minimum_size = Vector2(104, 104)
-		circle.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-		var c_sb := StyleBoxFlat.new()
-		c_sb.bg_color = Color("#1e293b")
-		c_sb.set_corner_radius_all(52)
-		c_sb.set_border_width_all(4)
-		c_sb.border_color = border_col
-		circle.add_theme_stylebox_override("panel", c_sb)
-		holder.add_child(circle)
-
-		var img := TextureRect.new()
-		img.texture = leaf["image"]
-		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		img.custom_minimum_size = Vector2(96, 96)
-		if status == "locked":
-			img.modulate = Color(0.55, 0.58, 0.62, 0.78)
-		circle.add_child(img)
+		# Glowing lantern = the level node (gold physics, violet maths, grey when locked)
+		var lantern := TextureRect.new()
+		lantern.texture = LANTERN_LOCKED if status == "locked" else (LANTERN_VIOLET if scene_path.ends_with("level_4.tscn") else LANTERN_GOLD)
+		lantern.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		lantern.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		lantern.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lantern.position = Vector2(14, -34)
+		lantern.size = Vector2(120, 148)
+		holder.add_child(lantern)
 
 		# Status corner badge
 		var badge_txt := ""
@@ -595,26 +587,15 @@ func _build_chemistry_branch() -> void:
 		elif status == "unlocked":
 			border_col = Color("#e8a848")
 
-		var circle := PanelContainer.new()
-		circle.position = Vector2(22, 0)
-		circle.size = Vector2(104, 104)
-		circle.custom_minimum_size = Vector2(104, 104)
-		circle.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-		var c_sb := StyleBoxFlat.new()
-		c_sb.bg_color = Color("#1e293b")
-		c_sb.set_corner_radius_all(52)
-		c_sb.set_border_width_all(4)
-		c_sb.border_color = border_col
-		circle.add_theme_stylebox_override("panel", c_sb)
-		holder.add_child(circle)
-
-		var img := TextureRect.new()
-		img.texture = leaf["image"]
-		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		img.custom_minimum_size = Vector2(96, 96)
-		img.modulate = Color(0.55, 0.58, 0.62, 0.78) if status == "locked" else Color(0.84, 0.98, 0.95, 1.0)
-		circle.add_child(img)
+		# Glowing teal lantern = the chemistry level node (grey when locked)
+		var lantern := TextureRect.new()
+		lantern.texture = LANTERN_LOCKED if status == "locked" else LANTERN_TEAL
+		lantern.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		lantern.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		lantern.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lantern.position = Vector2(14, -34)
+		lantern.size = Vector2(120, 148)
+		holder.add_child(lantern)
 
 		var badge_txt := ""
 		var badge_col := Color("#3ca59d")
