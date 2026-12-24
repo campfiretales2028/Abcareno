@@ -532,7 +532,7 @@ func _build_physics_branch() -> void:
 		# Name + subtitle pill under circle
 		var name_pill := PanelContainer.new()
 		name_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		"label_dy": 132,
+		name_pill.position = Vector2(-6, float(leaf.get("label_dy", 82)))
 		name_pill.custom_minimum_size = Vector2(160, 0)
 		var n_sb := _make_pill_style(
 			Color(0.08, 0.16, 0.20, 0.88),
@@ -698,7 +698,7 @@ func _build_chemistry_branch() -> void:
 
 		var name_pill := PanelContainer.new()
 		name_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		"label_dy": 82,
+		name_pill.position = Vector2(-6, float(leaf.get("label_dy", 82)))
 		name_pill.custom_minimum_size = Vector2(160, 0)
 		var n_sb := _make_pill_style(
 			Color(0.08, 0.18, 0.20, 0.88),
