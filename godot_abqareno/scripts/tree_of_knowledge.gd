@@ -14,35 +14,35 @@ const PHYSICS_LEAVES := [
 		"title": "وادي الروافع",
 		"subtitle": "قانون الرافعة والعزم",
 		"image": preload("res://assets/bg_meadow.jpg"),
-		"norm_pos": Vector2(0.58, 0.50),
+		"norm_pos": Vector2(0.575, 0.60),
 	},
 	{
 		"scene": "res://scenes/level_2.tscn",
 		"title": "ممرّ الغروب",
 		"subtitle": "الطاقة والزخم",
 		"image": preload("res://assets/bg_sunset.jpg"),
-		"norm_pos": Vector2(0.71, 0.42),
+		"norm_pos": Vector2(0.68, 0.65),
 	},
 	{
 		"scene": "res://scenes/level_3.tscn",
 		"title": "معبر الطاحونة",
 		"subtitle": "قاعدة أرخميدس والطفو",
 		"image": preload("res://assets/bg_river.jpg"),
-		"norm_pos": Vector2(0.84, 0.47),
+		"norm_pos": Vector2(0.785, 0.60),
 	},
 	{
 		"scene": "res://scenes/level_4.tscn",
 		"title": "ميزان الكسور",
 		"subtitle": "فرع الرياضيات • التوازن",
 		"image": preload("res://assets/bg_meadow.jpg"),
-		"norm_pos": Vector2(0.28, 0.31),
+		"norm_pos": Vector2(0.265, 0.40),
 	},
 	{
 		"scene": "res://scenes/conductors_1.tscn",
 		"title": "الطريق المقطوع",
 		"subtitle": "الموصلات والعوازل ⚡",
 		"image": preload("res://assets/conductors/bg_workshop.jpg"),
-		"norm_pos": Vector2(0.905, 0.30),
+		"norm_pos": Vector2(0.89, 0.65),
 	},
 ]
 
@@ -58,21 +58,21 @@ const CHEMISTRY_LEAVES := [
 		"title": "قبة البخار",
 		"subtitle": "حالات المادة والتكثيف",
 		"image": preload("res://assets/bg_meadow.jpg"),
-		"norm_pos": Vector2(0.30, 0.55),
+		"norm_pos": Vector2(0.315, 0.60),
 	},
 	{
 		"scene": "res://scenes/chem_2.tscn",
 		"title": "البيت المتعادل",
 		"subtitle": "الأحماض والقواعد",
 		"image": preload("res://assets/bg_sunset.jpg"),
-		"norm_pos": Vector2(0.20, 0.48),
+		"norm_pos": Vector2(0.22, 0.65),
 	},
 	{
 		"scene": "res://scenes/chem_3.tscn",
 		"title": "مصفاة النبع",
 		"subtitle": "المخاليط والفصل",
 		"image": preload("res://assets/bg_river.jpg"),
-		"norm_pos": Vector2(0.11, 0.58),
+		"norm_pos": Vector2(0.125, 0.60),
 	},
 ]
 
@@ -80,14 +80,20 @@ const FUTURE_BRANCHES := [
 	{
 		"name": "الفلك",
 		"icon": "✦",
-		"norm_pos": Vector2(0.52, 0.25),
+		"norm_pos": Vector2(0.505, 0.16),
 	},
 ]
 
 const ALI_PORTRAIT := preload("res://assets/sprites/kid/idle_1.png")
+const ALI_LOOKUP_FRAMES := [
+	preload("res://assets/sprites/kid/lookup_1.png"),
+	preload("res://assets/sprites/kid/lookup_2.png"),
+	preload("res://assets/sprites/kid/lookup_3.png"),
+	preload("res://assets/sprites/kid/lookup_4.png"),
+]
 
-@export var physics_branch_anchor: Vector2 = Vector2(0.49, 0.61)
-@export var chemistry_branch_anchor: Vector2 = Vector2(0.40, 0.60)
+@export var physics_branch_anchor: Vector2 = Vector2(0.50, 0.60)
+@export var chemistry_branch_anchor: Vector2 = Vector2(0.375, 0.545)
 
 var _overlay: Control
 var _leaf_nodes: Array[Dictionary] = []
@@ -102,6 +108,10 @@ var _toast_timer: float = 0.0
 var _time: float = 0.0
 var _loading: bool = false
 var _motes: Array[Dictionary] = []
+var _falling_leaves: Array[Dictionary] = []
+var _ali_rect: TextureRect
+var _ali_frame_timer: float = 0.0
+var _ali_frame_idx: int = 0
 
 var _completed_count: int = 0
 var _current_scene: String = ""
@@ -112,7 +122,9 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_load_state()
 	_init_motes()
+	_init_falling_leaves()
 	_build_overlay()
+	_build_ali()
 	_build_top_bar()
 	_build_physics_branch()
 	_build_chemistry_branch()
@@ -149,6 +161,33 @@ func _init_motes() -> void:
 		})
 
 
+func _init_falling_leaves() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261224
+	for i in 42:
+		_falling_leaves.append({
+			"x": rng.randf_range(0.05, 0.98),
+			"y": rng.randf_range(-0.1, 1.0),
+			"fall": rng.randf_range(0.018, 0.045),
+			"drift": rng.randf_range(0.010, 0.035),
+			"phase": rng.randf_range(0.0, TAU),
+			"spin": rng.randf_range(0.8, 2.4),
+			"size": rng.randf_range(5.0, 11.0),
+			"gold": rng.randf() < 0.35,
+		})
+
+
+func _build_ali() -> void:
+	# Ali stands under the tree looking up at the glowing fruits, scarf in the breeze.
+	_ali_rect = TextureRect.new()
+	_ali_rect.name = "AliLookingUp"
+	_ali_rect.texture = ALI_LOOKUP_FRAMES[0]
+	_ali_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_ali_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_ali_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_ali_rect)
+
+
 func _build_overlay() -> void:
 	_overlay = Control.new()
 	_overlay.name = "PollenAndStems"
@@ -170,8 +209,8 @@ func _on_overlay_draw() -> void:
 	for entry in _leaf_nodes:
 		var np: Vector2 = entry["norm_pos"]
 		var pt := np * vp
-		_overlay.draw_line(prev_pt, pt, Color(0.24, 0.16, 0.08, 0.45), 6.0, true)
-		_overlay.draw_line(prev_pt, pt, Color(0.98, 0.84, 0.42, 0.55), 2.5, true)
+		_overlay.draw_line(prev_pt, pt, Color(0.24, 0.16, 0.08, 0.18), 3.0, true)
+		_overlay.draw_line(prev_pt, pt, Color(0.98, 0.84, 0.42, 0.28), 1.5, true)
 		prev_pt = pt
 
 	# Subtle teal/copper branch stems connecting the Chemistry trunk anchor across its 3 leaves
@@ -179,8 +218,8 @@ func _on_overlay_draw() -> void:
 	for entry in _chem_leaf_nodes:
 		var cnp: Vector2 = entry["norm_pos"]
 		var cpt := cnp * vp
-		_overlay.draw_line(prev_chem, cpt, Color(0.16, 0.22, 0.22, 0.45), 6.0, true)
-		_overlay.draw_line(prev_chem, cpt, Color(0.47, 0.88, 0.74, 0.62), 2.5, true)
+		_overlay.draw_line(prev_chem, cpt, Color(0.16, 0.22, 0.22, 0.18), 3.0, true)
+		_overlay.draw_line(prev_chem, cpt, Color(0.47, 0.88, 0.74, 0.30), 1.5, true)
 		prev_chem = cpt
 
 	# Soft pulsing golden halo behind the active/current leaf
@@ -196,6 +235,32 @@ func _on_overlay_draw() -> void:
 			var pulse := 1.0 + sin(_time * 2.8) * 0.08
 			_overlay.draw_circle(pt, 68.0 * pulse, Color(0.47, 0.88, 0.74, 0.20))
 			_overlay.draw_circle(pt, 59.0 * pulse, Color(0.62, 0.95, 0.84, 0.26))
+
+	# Warm fruit glow behind every level medallion, coloured by branch
+	for entry in _leaf_nodes:
+		var gpt := (entry["norm_pos"] as Vector2) * vp
+		var gcol := Color(1.0, 0.78, 0.30, 0.20) if String(entry["status"]) != "locked" else Color(0.55, 0.60, 0.55, 0.10)
+		_overlay.draw_circle(gpt, 74.0, gcol)
+		_overlay.draw_circle(gpt, 58.0, Color(gcol, gcol.a + 0.10))
+	for entry in _chem_leaf_nodes:
+		var cpt2 := (entry["norm_pos"] as Vector2) * vp
+		var ccol := Color(0.30, 0.90, 0.75, 0.18) if String(entry["status"]) != "locked" else Color(0.55, 0.60, 0.55, 0.10)
+		_overlay.draw_circle(cpt2, 74.0, ccol)
+		_overlay.draw_circle(cpt2, 58.0, Color(ccol, ccol.a + 0.10))
+
+	# Falling leaves drifting on the breeze
+	for lf in _falling_leaves:
+		var sway := sin(_time * 1.6 + float(lf["phase"])) * 26.0
+		var lpt := Vector2(float(lf["x"]) * vp.x + sway, float(lf["y"]) * vp.y)
+		var lsize := float(lf["size"])
+		var lcol := Color(0.85, 0.66, 0.22, 0.85) if bool(lf["gold"]) else Color(0.32, 0.58, 0.24, 0.85)
+		var ang := _time * float(lf["spin"]) + float(lf["phase"])
+		var pts := PackedVector2Array()
+		for k in 8:
+			var t := float(k) / 8.0 * TAU
+			var local := Vector2(cos(t) * lsize, sin(t) * lsize * 0.45)
+			pts.append(lpt + local.rotated(ang))
+		_overlay.draw_colored_polygon(pts, lcol)
 
 	# Gentle drifting sunlit pollen motes
 	for m in _motes:
@@ -749,6 +814,11 @@ func _layout_elements() -> void:
 		var btn: Control = b["node"]
 		var pt := (b["norm_pos"] as Vector2) * vp
 		btn.position = pt - btn.size * 0.5
+	if _ali_rect != null:
+		var ali_h := vp.y * 0.27
+		var ali_w := ali_h * 0.58
+		_ali_rect.size = Vector2(ali_w, ali_h)
+		_ali_rect.position = Vector2(vp.x * 0.335 - ali_w * 0.5, vp.y * 0.985 - ali_h)
 	if _overlay != null:
 		_overlay.queue_redraw()
 
@@ -759,6 +829,27 @@ func _process(delta: float) -> void:
 		_toast_timer -= delta
 		if _toast_timer <= 0.0 and _toast_panel != null:
 			_toast_panel.visible = false
+	# Breeze: falling leaves drift down-left and recycle to the canopy
+	for lf in _falling_leaves:
+		lf["y"] = float(lf["y"]) + float(lf["fall"]) * delta
+		lf["x"] = float(lf["x"]) - float(lf["drift"]) * delta
+		if float(lf["y"]) > 1.05 or float(lf["x"]) < -0.05:
+			lf["y"] = randf_range(-0.08, 0.25)
+			lf["x"] = randf_range(0.25, 1.0)
+	# Level fruits sway gently like pendulums on their branches
+	var sway_idx := 0
+	for entry in _leaf_nodes + _chem_leaf_nodes:
+		var node: Control = entry["node"]
+		node.pivot_offset = Vector2(74, -30)
+		node.rotation = sin(_time * 1.3 + float(sway_idx) * 1.7) * 0.022
+		sway_idx += 1
+	# Ali breeze loop (scarf frames)
+	if _ali_rect != null:
+		_ali_frame_timer += delta
+		if _ali_frame_timer >= 0.42:
+			_ali_frame_timer = 0.0
+			_ali_frame_idx = (_ali_frame_idx + 1) % ALI_LOOKUP_FRAMES.size()
+			_ali_rect.texture = ALI_LOOKUP_FRAMES[_ali_frame_idx]
 	if _overlay != null:
 		_overlay.queue_redraw()
 
