@@ -417,9 +417,14 @@ func _spawn_tools() -> void:
 		label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 		label.add_theme_constant_override("shadow_offset_x", 1)
 		label.add_theme_constant_override("shadow_offset_y", 1)
+		add_child(holder)
 		holder.add_child(label)
 		holder.add_child(icon)
-		add_child(holder)
+		icon.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		icon.position = Vector2(23, 26)
+		icon.size = Vector2(64, 58)
+		label.position = Vector2(0, 0)
+		label.size = Vector2(110, 24)
 		_tool_nodes.append(holder)
 
 
