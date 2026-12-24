@@ -14,35 +14,40 @@ const PHYSICS_LEAVES := [
 		"title": "وادي الروافع",
 		"subtitle": "قانون الرافعة والعزم",
 		"image": preload("res://assets/bg_meadow.jpg"),
-		"norm_pos": Vector2(0.575, 0.60),
+		"norm_pos": Vector2(0.582, 0.586),
+		"label_dy": 82,
 	},
 	{
 		"scene": "res://scenes/level_2.tscn",
 		"title": "ممرّ الغروب",
 		"subtitle": "الطاقة والزخم",
 		"image": preload("res://assets/bg_sunset.jpg"),
-		"norm_pos": Vector2(0.68, 0.65),
+		"norm_pos": Vector2(0.657, 0.638),
+		"label_dy": 132,
 	},
 	{
 		"scene": "res://scenes/level_3.tscn",
 		"title": "معبر الطاحونة",
 		"subtitle": "قاعدة أرخميدس والطفو",
 		"image": preload("res://assets/bg_river.jpg"),
-		"norm_pos": Vector2(0.785, 0.60),
+		"norm_pos": Vector2(0.721, 0.651),
+		"label_dy": 82,
 	},
 	{
 		"scene": "res://scenes/level_4.tscn",
 		"title": "ميزان الكسور",
 		"subtitle": "فرع الرياضيات • التوازن",
 		"image": preload("res://assets/bg_meadow.jpg"),
-		"norm_pos": Vector2(0.265, 0.40),
+		"norm_pos": Vector2(0.265, 0.425),
+		"label_dy": 82,
 	},
 	{
 		"scene": "res://scenes/conductors_1.tscn",
 		"title": "الطريق المقطوع",
 		"subtitle": "الموصلات والعوازل ⚡",
 		"image": preload("res://assets/conductors/bg_workshop.jpg"),
-		"norm_pos": Vector2(0.89, 0.65),
+		"norm_pos": Vector2(0.759, 0.664),
+		"label_dy": 132,
 	},
 ]
 
@@ -58,21 +63,24 @@ const CHEMISTRY_LEAVES := [
 		"title": "قبة البخار",
 		"subtitle": "حالات المادة والتكثيف",
 		"image": preload("res://assets/bg_meadow.jpg"),
-		"norm_pos": Vector2(0.315, 0.60),
+		"norm_pos": Vector2(0.295, 0.664),
+		"label_dy": 132,
 	},
 	{
 		"scene": "res://scenes/chem_2.tscn",
 		"title": "البيت المتعادل",
 		"subtitle": "الأحماض والقواعد",
 		"image": preload("res://assets/bg_sunset.jpg"),
-		"norm_pos": Vector2(0.22, 0.65),
+		"norm_pos": Vector2(0.221, 0.642),
+		"label_dy": 82,
 	},
 	{
 		"scene": "res://scenes/chem_3.tscn",
 		"title": "مصفاة النبع",
 		"subtitle": "المخاليط والفصل",
 		"image": preload("res://assets/bg_river.jpg"),
-		"norm_pos": Vector2(0.125, 0.60),
+		"norm_pos": Vector2(0.171, 0.638),
+		"label_dy": 132,
 	},
 ]
 
@@ -232,26 +240,26 @@ func _on_overlay_draw() -> void:
 		if String(entry["status"]) == "current":
 			var pt := (entry["norm_pos"] as Vector2) * vp
 			var pulse := 1.0 + sin(_time * 2.8) * 0.08
-			_overlay.draw_circle(pt, 68.0 * pulse, Color(1.0, 0.86, 0.38, 0.18))
-			_overlay.draw_circle(pt, 59.0 * pulse, Color(1.0, 0.90, 0.50, 0.24))
+			_overlay.draw_circle(pt, 44.0 * pulse, Color(1.0, 0.86, 0.38, 0.18))
+			_overlay.draw_circle(pt, 36.0 * pulse, Color(1.0, 0.90, 0.50, 0.24))
 	for entry in _chem_leaf_nodes:
 		if String(entry["status"]) == "current":
 			var pt := (entry["norm_pos"] as Vector2) * vp
 			var pulse := 1.0 + sin(_time * 2.8) * 0.08
-			_overlay.draw_circle(pt, 68.0 * pulse, Color(0.47, 0.88, 0.74, 0.20))
-			_overlay.draw_circle(pt, 59.0 * pulse, Color(0.62, 0.95, 0.84, 0.26))
+			_overlay.draw_circle(pt, 44.0 * pulse, Color(0.47, 0.88, 0.74, 0.20))
+			_overlay.draw_circle(pt, 36.0 * pulse, Color(0.62, 0.95, 0.84, 0.26))
 
 	# Warm fruit glow behind every level medallion, coloured by branch
 	for entry in _leaf_nodes:
 		var gpt := (entry["norm_pos"] as Vector2) * vp
 		var gcol := Color(1.0, 0.78, 0.30, 0.20) if String(entry["status"]) != "locked" else Color(0.55, 0.60, 0.55, 0.10)
-		_overlay.draw_circle(gpt, 74.0, gcol)
-		_overlay.draw_circle(gpt, 58.0, Color(gcol, gcol.a + 0.10))
+		_overlay.draw_circle(gpt, 42.0, gcol)
+		_overlay.draw_circle(gpt, 32.0, Color(gcol, gcol.a + 0.10))
 	for entry in _chem_leaf_nodes:
 		var cpt2 := (entry["norm_pos"] as Vector2) * vp
 		var ccol := Color(0.30, 0.90, 0.75, 0.18) if String(entry["status"]) != "locked" else Color(0.55, 0.60, 0.55, 0.10)
-		_overlay.draw_circle(cpt2, 74.0, ccol)
-		_overlay.draw_circle(cpt2, 58.0, Color(ccol, ccol.a + 0.10))
+		_overlay.draw_circle(cpt2, 42.0, ccol)
+		_overlay.draw_circle(cpt2, 32.0, Color(ccol, ccol.a + 0.10))
 
 	# Falling leaves drifting on the breeze
 	for lf in _falling_leaves:
@@ -452,18 +460,19 @@ func _build_physics_branch() -> void:
 		lantern.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		lantern.position = Vector2(14, -34)
 		lantern.size = Vector2(120, 148)
+		lantern.visible = false  # the picture's own lanterns are the level nodes
 		holder.add_child(lantern)
 
 		# Level preview image inside the lantern glass, semi-transparent, lantern-sized
 		var preview_clip := PanelContainer.new()
-		preview_clip.position = Vector2(36, 14)
-		preview_clip.size = Vector2(76, 76)
-		preview_clip.custom_minimum_size = Vector2(76, 76)
+		preview_clip.position = Vector2(50, 28)
+		preview_clip.size = Vector2(48, 48)
+		preview_clip.custom_minimum_size = Vector2(48, 48)
 		preview_clip.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 		preview_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var pc_sb := StyleBoxFlat.new()
 		pc_sb.bg_color = Color(0, 0, 0, 0)
-		pc_sb.set_corner_radius_all(38)
+		pc_sb.set_corner_radius_all(24)
 		preview_clip.add_theme_stylebox_override("panel", pc_sb)
 		holder.add_child(preview_clip)
 		holder.move_child(preview_clip, 0)
@@ -472,7 +481,7 @@ func _build_physics_branch() -> void:
 		preview.texture = leaf["image"]
 		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		preview.custom_minimum_size = Vector2(76, 76)
+		preview.custom_minimum_size = Vector2(48, 48)
 		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		preview.modulate = Color(1, 1, 1, 0.95) if status != "locked" else Color(0.7, 0.72, 0.75, 0.5)
 		preview_clip.add_child(preview)
@@ -508,7 +517,7 @@ func _build_physics_branch() -> void:
 			bl.add_theme_font_size_override("font_size", 13)
 			bl.add_theme_color_override("font_color", Color.WHITE)
 			badge.add_child(bl)
-			badge.position = Vector2(50, 84) if badge_txt.length() > 2 else Vector2(96, 6)
+			badge.position = Vector2(50, 58) if badge_txt.length() > 2 else Vector2(88, 18)
 			holder.add_child(badge)
 
 		# Transparent clickable hit-button covering the circle
@@ -523,7 +532,7 @@ func _build_physics_branch() -> void:
 		# Name + subtitle pill under circle
 		var name_pill := PanelContainer.new()
 		name_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		name_pill.position = Vector2(-6, 110)
+		name_pill.position = Vector2(-6, float(leaf.get("label_dy", 82)))
 		name_pill.custom_minimum_size = Vector2(160, 0)
 		var n_sb := _make_pill_style(
 			Color(0.08, 0.16, 0.20, 0.88),
@@ -619,18 +628,19 @@ func _build_chemistry_branch() -> void:
 		lantern.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		lantern.position = Vector2(14, -34)
 		lantern.size = Vector2(120, 148)
+		lantern.visible = false  # the picture's own lanterns are the level nodes
 		holder.add_child(lantern)
 
 		# Level preview image inside the lantern glass, semi-transparent, lantern-sized
 		var preview_clip := PanelContainer.new()
-		preview_clip.position = Vector2(36, 14)
-		preview_clip.size = Vector2(76, 76)
-		preview_clip.custom_minimum_size = Vector2(76, 76)
+		preview_clip.position = Vector2(50, 28)
+		preview_clip.size = Vector2(48, 48)
+		preview_clip.custom_minimum_size = Vector2(48, 48)
 		preview_clip.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 		preview_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var pc_sb := StyleBoxFlat.new()
 		pc_sb.bg_color = Color(0, 0, 0, 0)
-		pc_sb.set_corner_radius_all(38)
+		pc_sb.set_corner_radius_all(24)
 		preview_clip.add_theme_stylebox_override("panel", pc_sb)
 		holder.add_child(preview_clip)
 		holder.move_child(preview_clip, 0)
@@ -639,7 +649,7 @@ func _build_chemistry_branch() -> void:
 		preview.texture = leaf["image"]
 		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		preview.custom_minimum_size = Vector2(76, 76)
+		preview.custom_minimum_size = Vector2(48, 48)
 		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		preview.modulate = Color(1, 1, 1, 0.95) if status != "locked" else Color(0.7, 0.72, 0.75, 0.5)
 		preview_clip.add_child(preview)
@@ -674,7 +684,7 @@ func _build_chemistry_branch() -> void:
 			bl.add_theme_font_size_override("font_size", 13)
 			bl.add_theme_color_override("font_color", Color.WHITE)
 			badge.add_child(bl)
-			badge.position = Vector2(50, 84) if badge_txt.length() > 2 else Vector2(96, 6)
+			badge.position = Vector2(50, 58) if badge_txt.length() > 2 else Vector2(88, 18)
 			holder.add_child(badge)
 
 		var hit_btn := Button.new()
@@ -687,7 +697,7 @@ func _build_chemistry_branch() -> void:
 
 		var name_pill := PanelContainer.new()
 		name_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		name_pill.position = Vector2(-6, 110)
+		name_pill.position = Vector2(-6, float(leaf.get("label_dy", 82)))
 		name_pill.custom_minimum_size = Vector2(160, 0)
 		var n_sb := _make_pill_style(
 			Color(0.08, 0.18, 0.20, 0.88),
