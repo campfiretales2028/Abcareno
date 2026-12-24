@@ -8,16 +8,13 @@
 [ext_resource type="SpriteFrames" path="res://assets/sprites/kid_sprite_frames.tres" id="8_frames"]
 [ext_resource type="PackedScene" path="res://scenes/flashback_mentor.tscn" id="9_mentor"]
 [ext_resource type="Script" path="res://scripts/conductors_guide.gd" id="10_guide"]
-[ext_resource type="Script" path="res://scripts/material_box.gd" id="11_box"]
 [ext_resource type="Texture2D" path="res://assets/conductors/bg_workshop.jpg" id="12_bg"]
-[ext_resource type="Texture2D" path="res://assets/conductors/salim_confused.png" id="13_salim"]
-[ext_resource type="Texture2D" path="res://assets/conductors/grandpa_full.png" id="14_grandpa"]
-[ext_resource type="Texture2D" path="res://assets/conductors/generator.png" id="15_gen"]
-[ext_resource type="Texture2D" path="res://assets/conductors/terminal.png" id="16_term"]
+[ext_resource type="SpriteFrames" path="res://assets/conductors/salim_frames.tres" id="13_salim"]
+[ext_resource type="SpriteFrames" path="res://assets/conductors/grandpa_frames.tres" id="14_grandpa"]
 [ext_resource type="Texture2D" path="res://assets/conductors/electric_door.png" id="17_door"]
-[ext_resource type="Texture2D" path="res://assets/conductors/box_wood.png" id="18_wood"]
-[ext_resource type="Texture2D" path="res://assets/conductors/box_metal.png" id="19_metal"]
-[ext_resource type="Texture2D" path="res://assets/conductors/box_rubber.png" id="20_rubber"]
+[ext_resource type="Texture2D" path="res://assets/conductors/machine.png" id="21_machine"]
+[ext_resource type="Texture2D" path="res://assets/conductors/wheel.png" id="22_wheel"]
+[ext_resource type="Texture2D" path="res://assets/conductors/knife_switch.png" id="23_switch"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule_player"]
 radius = 13.0
@@ -33,31 +30,16 @@ size = Vector2(1400, 200)
 [sub_resource type="RectangleShape2D" id="Rect_wall"]
 size = Vector2(60, 820)
 
-[sub_resource type="RectangleShape2D" id="Rect_box"]
-size = Vector2(58, 58)
-
 [sub_resource type="RectangleShape2D" id="Rect_door"]
 size = Vector2(120, 230)
 
 [sub_resource type="CircleShape2D" id="Circle_portal"]
 radius = 46.0
 
-[sub_resource type="PhysicsMaterial" id="Mat_wood"]
-friction = 0.55
-bounce = 0.02
-
-[sub_resource type="PhysicsMaterial" id="Mat_metal"]
-friction = 0.45
-bounce = 0.02
-
-[sub_resource type="PhysicsMaterial" id="Mat_rubber"]
-friction = 0.85
-bounce = 0.18
-
 [node name="ConductorsLevel1" type="Node2D"]
 script = ExtResource("1_main")
 level_title = "الفيزياء • الطريق المقطوع (الموصلات والعوازل)"
-level_hint = "ادفع صندوقًا بين الطرفين النحاسيين ليصل التيار ويُفتح الباب. امسك E واسحب أي صندوق لإخراجه."
+level_hint = "دوّر العجلة بالأسهم أو Q/R لحد ما القطعة اللي عايزها تبقى تحت، وبعدين اسحب السكينة بـ E عشان تقع في المكنة."
 next_level_scene = ""
 world_height = 760.0
 auto_explain_law = false
@@ -92,7 +74,7 @@ look_ahead_move = 0.0
 vertical_composition_offset = 0.0
 
 [node name="Player" type="CharacterBody2D" parent="." groups=["player"]]
-position = Vector2(350, 518)
+position = Vector2(505, 518)
 collision_layer = 2
 collision_mask = 13
 script = ExtResource("3_player")
@@ -132,92 +114,49 @@ collision_mask = 0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
 shape = SubResource("Rect_wall")
 
-[node name="Generator" type="Sprite2D" parent="."]
-position = Vector2(105, 470)
-scale = Vector2(0.325, 0.325)
-texture = ExtResource("15_gen")
+[node name="Salim" type="AnimatedSprite2D" parent="."]
+position = Vector2(175, 486)
+scale = Vector2(0.197, 0.197)
+sprite_frames = ExtResource("13_salim")
+animation = &"idle"
+autoplay = "idle"
 
-[node name="Salim" type="Sprite2D" parent="."]
-position = Vector2(245, 486)
-scale = Vector2(0.219, 0.219)
-texture = ExtResource("13_salim")
+[node name="Grandpa" type="AnimatedSprite2D" parent="."]
+position = Vector2(355, 470)
+scale = Vector2(0.208, 0.208)
+sprite_frames = ExtResource("14_grandpa")
+animation = &"idle"
+autoplay = "idle"
 
-[node name="Grandpa" type="Sprite2D" parent="."]
-position = Vector2(465, 470)
-scale = Vector2(0.213, 0.213)
-texture = ExtResource("14_grandpa")
+[node name="Machine" type="Sprite2D" parent="."]
+position = Vector2(830, 458)
+scale = Vector2(0.34, 0.34)
+texture = ExtResource("21_machine")
 
-[node name="TerminalLeft" type="Sprite2D" parent="."]
-z_index = -1
-position = Vector2(776, 513)
-scale = Vector2(0.181, 0.181)
-texture = ExtResource("16_term")
+[node name="SupportLeft" type="Line2D" parent="."]
+z_index = -3
+points = PackedVector2Array(748, 482, 830, 238)
+width = 11.0
+default_color = Color(0.29, 0.20, 0.13, 1)
 
-[node name="TerminalRight" type="Sprite2D" parent="."]
-z_index = -1
-position = Vector2(884, 513)
-scale = Vector2(-0.181, 0.181)
-texture = ExtResource("16_term")
+[node name="SupportRight" type="Line2D" parent="."]
+z_index = -3
+points = PackedVector2Array(912, 482, 830, 238)
+width = 11.0
+default_color = Color(0.29, 0.20, 0.13, 1)
 
-[node name="RubberBox" type="RigidBody2D" parent="."]
-position = Vector2(565, 516)
-collision_layer = 4
-collision_mask = 13
-mass = 1.6
-physics_material_override = SubResource("Mat_rubber")
-lock_rotation = true
-script = ExtResource("11_box")
-material_kind = "rubber"
-label_text = "مطاط"
-conducts = false
+[node name="Wheel" type="Node2D" parent="."]
+position = Vector2(830, 238)
 
-[node name="Sprite2D" type="Sprite2D" parent="RubberBox"]
-position = Vector2(0, -2)
-scale = Vector2(0.2, 0.2)
-texture = ExtResource("20_rubber")
+[node name="WheelSprite" type="Sprite2D" parent="Wheel"]
+z_index = -2
+scale = Vector2(0.315, 0.315)
+texture = ExtResource("22_wheel")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RubberBox"]
-shape = SubResource("Rect_box")
-
-[node name="MetalBox" type="RigidBody2D" parent="."]
-position = Vector2(655, 516)
-collision_layer = 4
-collision_mask = 13
-mass = 3.2
-physics_material_override = SubResource("Mat_metal")
-lock_rotation = true
-script = ExtResource("11_box")
-material_kind = "metal"
-label_text = "معدن"
-conducts = true
-
-[node name="Sprite2D" type="Sprite2D" parent="MetalBox"]
-position = Vector2(0, -2)
-scale = Vector2(0.188, 0.188)
-texture = ExtResource("19_metal")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="MetalBox"]
-shape = SubResource("Rect_box")
-
-[node name="WoodBox" type="RigidBody2D" parent="."]
-position = Vector2(830, 516)
-collision_layer = 4
-collision_mask = 13
-mass = 2.0
-physics_material_override = SubResource("Mat_wood")
-lock_rotation = true
-script = ExtResource("11_box")
-material_kind = "wood"
-label_text = "خشب"
-conducts = false
-
-[node name="Sprite2D" type="Sprite2D" parent="WoodBox"]
-position = Vector2(0, -3)
-scale = Vector2(0.222, 0.222)
-texture = ExtResource("18_wood")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="WoodBox"]
-shape = SubResource("Rect_box")
+[node name="KnifeSwitch" type="Sprite2D" parent="."]
+position = Vector2(632, 482)
+scale = Vector2(0.135, 0.135)
+texture = ExtResource("23_switch")
 
 [node name="ElectricDoor" type="AnimatableBody2D" parent="."]
 position = Vector2(1165, 430)
@@ -246,8 +185,8 @@ script = ExtResource("10_guide")
 
 [node name="FlashbackMentor" parent="." instance=ExtResource("9_mentor")]
 opening_law_title = "الموصلات والعوازل"
-opening_formula = "المعدن موصّل ⚡ • الخشب والمطاط عازلان"
-opening_arabic_text = "مش كل المواد بتسمح للتيار الكهربائي إنه يعدي خلالها يا علي. المعادن توصل التيار، أما الخشب والمطاط فعازلان. وامسك الصندوق المعدني من مقابضه المعزولة دائمًا!"
+opening_formula = "الحديد موصّل ⚡ • الخشب والمطاط عازلان"
+opening_arabic_text = "مش كل المواد بتسمح للتيار الكهربائي إنه يعدي خلالها يا علي. الحديد يوصل التيار، أما الخشب والمطاط فعازلان. دوّر العجلة وجرّب بنفسك!"
 auto_play_on_start = false
 muted_read_sec = 9.0
 
