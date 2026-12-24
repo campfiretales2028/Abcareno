@@ -151,7 +151,9 @@ func _process(delta: float) -> void:
 	if _salim and _ali:
 		_salim.flip_h = _ali.position.x < _salim.position.x
 	if _carry_icon.visible:
-		_carry_icon.position = _ali.position + Vector2(-26, -168)
+		var facing := -1.0 if _ali.flip_h else 1.0
+		var bob := sin(_time * 10.0) * 2.0 if _ali.animation == "walk" else 0.0
+		_carry_icon.position = _ali.position + Vector2(facing * 34.0 - 23.0, -92.0 + bob)
 	if _phase == "timing" and not _busy:
 		_meter += _meter_dir * delta * 0.85
 		if _meter > 1.0:
@@ -205,7 +207,7 @@ func _build_scene() -> void:
 	_ali.play("idle")
 
 	_carry_icon = TextureRect.new()
-	_carry_icon.size = Vector2(52, 52)
+	_carry_icon.size = Vector2(46, 46)
 	_carry_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_carry_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_carry_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -395,7 +397,7 @@ func _spawn_tools() -> void:
 	_tool_nodes.clear()
 	for t in WAVES[_wave].tools:
 		var holder := VBoxContainer.new()
-		holder.position = Vector2(float(t.x) - 55.0, GROUND_Y - 92.0)
+		holder.position = Vector2(float(t.x) - 55.0, GROUND_Y - 84.0)
 		holder.size = Vector2(110, 92)
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var icon := TextureRect.new()
@@ -404,7 +406,6 @@ func _spawn_tools() -> void:
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		holder.add_child(icon)
 		var label := Label.new()
 		label.text = String(t.label)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -414,6 +415,7 @@ func _spawn_tools() -> void:
 		label.add_theme_constant_override("shadow_offset_x", 1)
 		label.add_theme_constant_override("shadow_offset_y", 1)
 		holder.add_child(label)
+		holder.add_child(icon)
 		add_child(holder)
 		_tool_nodes.append(holder)
 
@@ -464,7 +466,7 @@ func _near_station() -> bool:
 func _update_hint() -> void:
 	for i in _tool_nodes.size():
 		var t: Dictionary = WAVES[_wave].tools[i]
-		var lbl: Label = _tool_nodes[i].get_child(1)
+		var lbl: Label = _tool_nodes[i].get_child(0)
 		lbl.visible = absf(_ali.position.x - float(t.x)) < 130.0
 	if _carrying.is_empty():
 		var t := _near_tool()
