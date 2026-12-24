@@ -80,7 +80,7 @@ const CHEMISTRY_LEAVES := [
 		"subtitle": "المخاليط والفصل",
 		"image": preload("res://assets/bg_river.jpg"),
 		"norm_pos": Vector2(0.171, 0.638),
-		"label_dy": 132,
+		"label_dy": 82,
 	},
 ]
 
@@ -98,10 +98,10 @@ const LANTERN_TEAL := preload("res://assets/tree/lantern_teal.png")
 const LANTERN_VIOLET := preload("res://assets/tree/lantern_violet.png")
 const LANTERN_LOCKED := preload("res://assets/tree/lantern_locked.png")
 const ALI_LOOKUP_FRAMES := [
-	preload("res://assets/sprites/kid/lookup_1.png"),
-	preload("res://assets/sprites/kid/lookup_2.png"),
-	preload("res://assets/sprites/kid/lookup_3.png"),
-	preload("res://assets/sprites/kid/lookup_4.png"),
+	preload("res://assets/sprites/kid/tree_idle_1.png"),
+	preload("res://assets/sprites/kid/tree_idle_2.png"),
+	preload("res://assets/sprites/kid/tree_idle_3.png"),
+	preload("res://assets/sprites/kid/tree_idle_4.png"),
 ]
 
 @export var physics_branch_anchor: Vector2 = Vector2(0.50, 0.60)
@@ -197,7 +197,6 @@ func _build_ali() -> void:
 	_ali_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_ali_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_ali_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ali_rect.visible = false  # Ali is painted into the background picture
 	add_child(_ali_rect)
 
 
@@ -533,7 +532,7 @@ func _build_physics_branch() -> void:
 		# Name + subtitle pill under circle
 		var name_pill := PanelContainer.new()
 		name_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		name_pill.position = Vector2(-6, float(leaf.get("label_dy", 82)))
+		"label_dy": 132,
 		name_pill.custom_minimum_size = Vector2(160, 0)
 		var n_sb := _make_pill_style(
 			Color(0.08, 0.16, 0.20, 0.88),
@@ -699,7 +698,7 @@ func _build_chemistry_branch() -> void:
 
 		var name_pill := PanelContainer.new()
 		name_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		name_pill.position = Vector2(-6, float(leaf.get("label_dy", 82)))
+		"label_dy": 82,
 		name_pill.custom_minimum_size = Vector2(160, 0)
 		var n_sb := _make_pill_style(
 			Color(0.08, 0.18, 0.20, 0.88),
@@ -855,10 +854,10 @@ func _layout_elements() -> void:
 		var pt := (b["norm_pos"] as Vector2) * vp
 		btn.position = pt - btn.size * 0.5
 	if _ali_rect != null:
-		var ali_h := vp.y * 0.27
-		var ali_w := ali_h * 0.58
+		var ali_h := vp.y * 0.165
+		var ali_w := ali_h * 0.34
 		_ali_rect.size = Vector2(ali_w, ali_h)
-		_ali_rect.position = Vector2(vp.x * 0.335 - ali_w * 0.5, vp.y * 0.985 - ali_h)
+		_ali_rect.position = Vector2(vp.x * 0.318 - ali_w * 0.5, vp.y * 0.908 - ali_h)
 	if _overlay != null:
 		_overlay.queue_redraw()
 
