@@ -8,6 +8,8 @@ const LEVEL_ORDER: Array[String] = [
 	"res://scenes/level_3.tscn",
 ]
 const ELECTRIC := "res://scenes/conductors_1.tscn"
+const STORM := "res://scenes/storm_1.tscn"
+const ELECTRIC_SCENES: Array[String] = [ELECTRIC, STORM]
 const GOLD := Color("#ffda83")
 const TEAL := Color("#86f9da")
 const INK := Color("#102833")
@@ -17,6 +19,7 @@ const LEVELS := [
 	{"scene": LEVEL_ORDER[1], "title": "ممرّ الغروب", "subtitle": "الطاقة والزخم", "point": Vector2(1345, 742)},
 	{"scene": LEVEL_ORDER[2], "title": "معبر الطاحونة", "subtitle": "قاعدة أرخميدس والطفو", "point": Vector2(1552, 777)},
 	{"scene": ELECTRIC, "title": "الطريق المقطوع", "subtitle": "الموصلات والعوازل", "point": Vector2(452, 740)},
+	{"scene": STORM, "title": "ليلة العاصفة", "subtitle": "الفيوز والمغناطيس الكهربائي", "point": Vector2(700, 760)},
 ]
 
 const ALI_PORTRAIT := preload("res://assets/sprites/kid/idle_1.png")
@@ -91,7 +94,7 @@ func _load_state() -> void:
 			_current_scene = level.scene
 	var data := SaveGame.load_progress()
 	var saved := String(data.get("scene_path", ""))
-	if saved in LEVEL_ORDER or saved == ELECTRIC:
+	if saved in LEVEL_ORDER or saved in ELECTRIC_SCENES:
 		_current_scene = saved
 	if _current_scene.is_empty():
 		_current_scene = LEVEL_ORDER[0]
@@ -324,7 +327,7 @@ func _build_lanterns() -> void:
 		var status := "unlocked"
 		if SaveGame.is_level_completed(path):
 			status = "completed"
-		elif path != ELECTRIC and not SaveGame.is_level_unlocked(path, LEVEL_ORDER):
+		elif path not in ELECTRIC_SCENES and not SaveGame.is_level_unlocked(path, LEVEL_ORDER):
 			status = "locked"
 		elif path == _current_scene:
 			status = "current"
@@ -347,7 +350,7 @@ func _draw_lantern(i: int) -> void:
 	var button: Button = entry.node
 	var center := button.size * 0.5
 	var selected := _selection == i or button.has_focus() or button.is_hovered()
-	var color := TEAL if entry.scene == ELECTRIC else GOLD
+	var color := TEAL if entry.scene in ELECTRIC_SCENES else GOLD
 	if entry.status == "locked":
 		color = Color("#d5dfea")
 	elif entry.status == "completed":
@@ -367,7 +370,7 @@ func _draw_lantern(i: int) -> void:
 	elif entry.status == "completed":
 		button.draw_polyline(PackedVector2Array([badge+Vector2(-7,0), badge+Vector2(-2,5), badge+Vector2(7,-5)]), color, 3, true)
 	else:
-		var number := 1 if entry.scene == ELECTRIC else i + 1
+		var number := (1 if entry.scene == ELECTRIC else 2) if entry.scene in ELECTRIC_SCENES else i + 1
 		button.draw_string(ThemeDB.fallback_font, badge + Vector2(-14, 6), str(number), HORIZONTAL_ALIGNMENT_CENTER, 28, 17, color)
 
 
@@ -401,7 +404,7 @@ func _select(i: int) -> void:
 		return
 	_selection = i
 	var entry := _leaf_nodes[i]
-	var color := TEAL if entry.scene == ELECTRIC else GOLD
+	var color := TEAL if entry.scene in ELECTRIC_SCENES else GOLD
 	_details.add_theme_stylebox_override("panel", _make_pill_style(Color("#102833f5"), color, 20))
 	_title.add_theme_color_override("font_color", color)
 	_title.text = LEVELS[i].title
