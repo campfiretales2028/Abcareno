@@ -1,6 +1,8 @@
 extends SceneTree
-## Logic test for «الطريق المقطوع»: wood/rubber insulate, metal conducts,
-## and the pull mechanic can drag a wrong box back out of the gap.
+## Logic test for «الطريق المقطوع» (wheel redesign): rotate the wheel to
+## select wood/rubber/iron at the bottom, pull the knife switch to drop the
+## piece into the machine socket; insulators fail and the winch returns
+## them, iron conducts and opens the door.
 ## Run: godot --headless --fixed-fps 60 --script _test_conductors.gd
 
 var _failures: Array[String] = []
@@ -19,12 +21,11 @@ func _wait_frames(n: int) -> void:
 		await physics_frame
 
 
-func _place(body: RigidBody2D, pos: Vector2) -> void:
-	body.freeze = true
-	body.global_position = pos
-	body.linear_velocity = Vector2.ZERO
-	body.freeze = false
-	body.sleeping = false
+func _wait_until_idle(guide: Node, max_frames: int = 900) -> void:
+	var n := 0
+	while guide.busy and n < max_frames:
+		await physics_frame
+		n += 1
 
 
 func _init() -> void:
@@ -32,48 +33,56 @@ func _init() -> void:
 	_check(scene != null, "conductors_1.tscn loads")
 	var level = scene.instantiate()
 	root.add_child(level)
-	await _wait_frames(90)
+	await _wait_frames(30)
 	var guide = level.get_node("ConductorsGuide")
-	var wood: RigidBody2D = level.get_node("WoodBox")
-	var metal: RigidBody2D = level.get_node("MetalBox")
-	var rubber: RigidBody2D = level.get_node("RubberBox")
-	var player: CharacterBody2D = level.get_node("Player")
+	var salim: AnimatedSprite2D = level.get_node("Salim")
+	var grandpa: AnimatedSprite2D = level.get_node("Grandpa")
 	var door: Node2D = level.get_node("ElectricDoor")
+	var player: CharacterBody2D = level.get_node("Player")
 
-	_check(guide.current_material == "wood", "wood starts in gap (got '%s')" % guide.current_material)
-	_check(not guide.door_open and not guide.powered, "wood insulates: door closed, no current")
+	_check(salim.is_playing() and grandpa.is_playing(), "Salim and Grandpa animations playing")
+	_check(guide.selected_material() == "wood", "wood starts at bottom (got '%s')" % guide.selected_material())
+	_check(not guide.door_open and not guide.powered, "door closed, no current at start")
 
-	# Rubber in the gap must also fail.
-	_place(wood, Vector2(640, 516))
-	_place(rubber, Vector2(830, 516))
-	await _wait_frames(90)
-	_check(guide.current_material == "rubber", "rubber registered in gap (got '%s')" % guide.current_material)
-	_check(not guide.door_open and not guide.powered, "rubber insulates: door closed, no current")
+	guide.pull_switch()
+	await _wait_frames(80)
+	_check(guide.current_material == "wood", "wood landed in socket (got '%s')" % guide.current_material)
+	_check(not guide.door_open and not guide.powered, "wood insulates: door closed")
+	_check(guide.current_speaker == "سليم" and salim.animation == &"talk",
+		"wood fail: Salim speaks with talk animation (speaker='%s' anim='%s')" % [guide.current_speaker, salim.animation])
+	_check(guide.current_voice != null and guide.current_voice.get_length() > 0.5,
+		"wood fail: Salim voice stream loaded (%.2fs)" % (guide.current_voice.get_length() if guide.current_voice != null else 0.0))
+	var step_before: int = guide.wheel_step
+	guide.rotate_wheel(1)
+	guide.pull_switch()
+	_check(guide.wheel_step == step_before, "rotate/drop locked while busy")
+	await _wait_until_idle(guide)
+	_check(guide.current_material == "", "winch returned wood piece to its cradle")
+	_check(guide.selected_material() == "wood", "wood back at bottom after return")
 
-	# Pull mechanic: stand left of the rubber box, hold grab, walk left.
-	_place(wood, Vector2(300, 516))
-	_place(metal, Vector2(420, 516))
-	await _wait_frames(10)
-	player.global_position = Vector2(760, 518)
-	player.velocity = Vector2.ZERO
-	await _wait_frames(5)
-	Input.action_press("grab")
-	for i in 70:
-		player.global_position.x -= 3.2
-		await physics_frame
-	Input.action_release("grab")
-	await _wait_frames(20)
-	_check(rubber.global_position.x < 720.0, "pull drags wrong box out of gap (rubber x=%.0f)" % rubber.global_position.x)
+	guide.rotate_wheel(1)
+	await _wait_until_idle(guide)
+	_check(guide.selected_material() == "rubber", "rotate +120 selects rubber (got '%s')" % guide.selected_material())
+	guide.pull_switch()
+	await _wait_frames(80)
+	_check(guide.current_material == "rubber" and not guide.door_open, "rubber insulates: door closed")
+	await _wait_until_idle(guide)
+	_check(guide.current_material == "", "winch returned rubber piece")
 
-	# Metal in the gap conducts: power on, door opens.
+	guide.rotate_wheel(1)
+	await _wait_until_idle(guide)
+	_check(guide.selected_material() == "iron", "rotate +120 selects iron (got '%s')" % guide.selected_material())
 	var door_y_before := door.global_position.y
-	_place(metal, Vector2(830, 516))
-	await _wait_frames(150)
-	_check(guide.current_material == "metal", "metal registered in gap (got '%s')" % guide.current_material)
-	_check(guide.powered and guide.door_open, "metal conducts: powered + door_open")
-	_check(door.global_position.y < door_y_before - 120.0, "door slid open (y %.0f -> %.0f)" % [door_y_before, door.global_position.y])
+	guide.pull_switch()
+	await _wait_frames(160)
+	_check(guide.current_material == "iron", "iron landed in socket")
+	_check(guide.powered and guide.door_open, "iron conducts: powered + door_open")
+	_check(door.global_position.y < door_y_before - 120.0,
+		"door slid open (y %.0f -> %.0f)" % [door_y_before, door.global_position.y])
+	_check(salim.animation == &"cheer", "success: Salim cheer animation (anim='%s')" % salim.animation)
+	_check(guide.current_speaker == "سليم" and guide.current_voice != null,
+		"success: Salim cheer voice queued")
 
-	# Completion flow: walk through the open door into the exit portal.
 	player.global_position = Vector2(1165, 518)
 	player.velocity = Vector2.ZERO
 	await _wait_frames(40)
