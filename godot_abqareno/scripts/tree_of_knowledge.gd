@@ -240,26 +240,26 @@ func _on_overlay_draw() -> void:
 		if String(entry["status"]) == "current":
 			var pt := (entry["norm_pos"] as Vector2) * vp
 			var pulse := 1.0 + sin(_time * 2.8) * 0.08
-			_overlay.draw_circle(pt, 44.0 * pulse, Color(1.0, 0.86, 0.38, 0.18))
-			_overlay.draw_circle(pt, 36.0 * pulse, Color(1.0, 0.90, 0.50, 0.24))
+			_overlay.draw_circle(pt, 30.0 * pulse, Color(1.0, 0.86, 0.38, 0.18))
+			_overlay.draw_circle(pt, 23.0 * pulse, Color(1.0, 0.90, 0.50, 0.24))
 	for entry in _chem_leaf_nodes:
 		if String(entry["status"]) == "current":
 			var pt := (entry["norm_pos"] as Vector2) * vp
 			var pulse := 1.0 + sin(_time * 2.8) * 0.08
-			_overlay.draw_circle(pt, 44.0 * pulse, Color(0.47, 0.88, 0.74, 0.20))
-			_overlay.draw_circle(pt, 36.0 * pulse, Color(0.62, 0.95, 0.84, 0.26))
+			_overlay.draw_circle(pt, 30.0 * pulse, Color(0.47, 0.88, 0.74, 0.20))
+			_overlay.draw_circle(pt, 23.0 * pulse, Color(0.62, 0.95, 0.84, 0.26))
 
 	# Warm fruit glow behind every level medallion, coloured by branch
 	for entry in _leaf_nodes:
 		var gpt := (entry["norm_pos"] as Vector2) * vp
 		var gcol := Color(1.0, 0.78, 0.30, 0.20) if String(entry["status"]) != "locked" else Color(0.55, 0.60, 0.55, 0.10)
-		_overlay.draw_circle(gpt, 42.0, gcol)
-		_overlay.draw_circle(gpt, 32.0, Color(gcol, gcol.a + 0.10))
+		_overlay.draw_circle(gpt, 26.0, gcol)
+		_overlay.draw_circle(gpt, 19.0, Color(gcol, gcol.a + 0.10))
 	for entry in _chem_leaf_nodes:
 		var cpt2 := (entry["norm_pos"] as Vector2) * vp
 		var ccol := Color(0.30, 0.90, 0.75, 0.18) if String(entry["status"]) != "locked" else Color(0.55, 0.60, 0.55, 0.10)
-		_overlay.draw_circle(cpt2, 42.0, ccol)
-		_overlay.draw_circle(cpt2, 32.0, Color(ccol, ccol.a + 0.10))
+		_overlay.draw_circle(cpt2, 26.0, ccol)
+		_overlay.draw_circle(cpt2, 19.0, Color(ccol, ccol.a + 0.10))
 
 	# Falling leaves drifting on the breeze
 	for lf in _falling_leaves:
@@ -474,6 +474,7 @@ func _build_physics_branch() -> void:
 		pc_sb.bg_color = Color(0, 0, 0, 0)
 		pc_sb.set_corner_radius_all(24)
 		preview_clip.add_theme_stylebox_override("panel", pc_sb)
+		preview_clip.visible = false  # picture lanterns stay clean, no preview overlay
 		holder.add_child(preview_clip)
 		holder.move_child(preview_clip, 0)
 		lantern.modulate = Color(1, 1, 1, 0.82)
@@ -642,6 +643,7 @@ func _build_chemistry_branch() -> void:
 		pc_sb.bg_color = Color(0, 0, 0, 0)
 		pc_sb.set_corner_radius_all(24)
 		preview_clip.add_theme_stylebox_override("panel", pc_sb)
+		preview_clip.visible = false  # picture lanterns stay clean, no preview overlay
 		holder.add_child(preview_clip)
 		holder.move_child(preview_clip, 0)
 		lantern.modulate = Color(1, 1, 1, 0.82)
