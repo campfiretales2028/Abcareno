@@ -465,13 +465,15 @@ func _build_physics_branch() -> void:
 		pc_sb.set_corner_radius_all(38)
 		preview_clip.add_theme_stylebox_override("panel", pc_sb)
 		holder.add_child(preview_clip)
+		holder.move_child(preview_clip, 0)
+		lantern.modulate = Color(1, 1, 1, 0.82)
 		var preview := TextureRect.new()
 		preview.texture = leaf["image"]
 		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		preview.custom_minimum_size = Vector2(76, 76)
 		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		preview.modulate = Color(1, 1, 1, 0.78) if status != "locked" else Color(0.7, 0.72, 0.75, 0.5)
+		preview.modulate = Color(1, 1, 1, 0.95) if status != "locked" else Color(0.7, 0.72, 0.75, 0.5)
 		preview_clip.add_child(preview)
 
 		# Status corner badge
@@ -630,13 +632,15 @@ func _build_chemistry_branch() -> void:
 		pc_sb.set_corner_radius_all(38)
 		preview_clip.add_theme_stylebox_override("panel", pc_sb)
 		holder.add_child(preview_clip)
+		holder.move_child(preview_clip, 0)
+		lantern.modulate = Color(1, 1, 1, 0.82)
 		var preview := TextureRect.new()
 		preview.texture = leaf["image"]
 		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		preview.custom_minimum_size = Vector2(76, 76)
 		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		preview.modulate = Color(1, 1, 1, 0.78) if status != "locked" else Color(0.7, 0.72, 0.75, 0.5)
+		preview.modulate = Color(1, 1, 1, 0.95) if status != "locked" else Color(0.7, 0.72, 0.75, 0.5)
 		preview_clip.add_child(preview)
 
 		var badge_txt := ""
