@@ -4,6 +4,9 @@ extends CharacterBody2D
 
 signal died
 
+# Optional scene lighting uses idle_seconds < 0 for the original moving frames.
+@export var pose_material: ShaderMaterial
+
 enum ClimbState { NONE, LEDGE_GRAB, LEDGE_MANTLE, CLIMBING }
 
 # Realistic Earth-scale physics (100 px = 1 meter -> g = 9.8 m/s² = 980 px/s²)
@@ -17,6 +20,7 @@ const JUMP_BUFFER_TIME := 0.13
 const MAX_PUSH_FORCE := 5200.0
 const HEAVY_STRAIN_FORCE := 700.0
 const FOOT_Y := 27.0
+const SPRITE_MAGNIFICATION := 1.28
 const CROUCH_SPEED := 108.0
 const SLIDE_ENTRY_SPEED := 175.0
 const SLIDE_DECEL := 460.0
@@ -54,10 +58,10 @@ var _slide_dust_timer: float = 0.0
 var _strain_time: float = 0.0
 var _push_pose_time := 0.0
 const PUSH_LINES := [
-	preload("res://assets/sfx/voice/ali_push.wav"), # هيا، دفعة أخرى!
-	preload("res://assets/sfx/voice/ali_push_more.wav"), # قليلاً بعد، أستطيع!
+	preload("res://assets/sfx/voice/ali_push.wav"), # يلا، زقّة كمان! (Egyptian child voice)
+	preload("res://assets/sfx/voice/ali_push_more.wav"), # قربت أوصل، أنا أقدر! (Egyptian child voice)
 ]
-const STRAIN_LINE := preload("res://assets/sfx/voice/ali_effort.wav") # أوف، ما أثقله!
+const STRAIN_LINE := preload("res://assets/sfx/voice/ali_effort.wav") # أوف، ده تقيل أوي! (Egyptian child voice)
 var _push_duration := 0.0
 var _push_voice_cooldown := 0.0
 var _next_push_line := 0
@@ -172,14 +176,18 @@ func _ready() -> void:
 	var sp := _sprite
 	if sp != null:
 		_base_sprite_pos = sp.position
-		_base_sprite_scale = sp.scale
+		_base_sprite_scale = sp.scale * SPRITE_MAGNIFICATION
 		_sprite_cached_base = true
 		if sp.sprite_frames != null and sp.sprite_frames.has_animation(&"idle"):
 			sp.play(&"idle")
 	if Engine.is_editor_hint():
 		queue_redraw()
 		return
-	_idle_material.shader = preload("res://scripts/kid_idle.gdshader")
+	if pose_material:
+		_idle_material = pose_material
+		sp.material = pose_material
+	else:
+		_idle_material.shader = preload("res://scripts/kid_idle.gdshader")
 	var excl := [get_rid()]
 	_push_ray_query = PhysicsRayQueryParameters2D.create(Vector2.ZERO, Vector2.ZERO, 13)
 	_push_ray_query.exclude = excl
@@ -198,6 +206,16 @@ func _spawn_dust(world_pos: Vector2, count: int, spread: float = 48.0, color: Co
 			"max_life": 0.44,
 			"col": color
 		})
+
+
+func prepare_victory_sprite() -> AnimatedSprite2D:
+	# A landing or takeoff can leave the sprite temporarily stretched.
+	_sprite.scale = _base_sprite_scale
+	_sprite.position = _base_sprite_pos
+	_sprite.material = pose_material
+	if pose_material:
+		pose_material.set_shader_parameter("idle_seconds", -1.0)
+	return _sprite
 
 
 func request_jump() -> void:
@@ -947,7 +965,7 @@ func _update_visual_and_dust(delta: float, grounded: bool) -> void:
 	if sp != null and sp.sprite_frames != null:
 		if not _sprite_cached_base:
 			_base_sprite_pos = sp.position
-			_base_sprite_scale = sp.scale
+			_base_sprite_scale = sp.scale * SPRITE_MAGNIFICATION
 			_sprite_cached_base = true
 
 		sp.flip_h = facing < 0
@@ -1044,8 +1062,10 @@ func _update_visual_and_dust(delta: float, grounded: bool) -> void:
 			_idle_seconds += delta
 			_idle_material.set_shader_parameter("idle_seconds", _idle_seconds)
 			sp.material = _idle_material
-		elif sp.material == _idle_material:
-			sp.material = null
+		elif sp.material == _idle_material and _idle_seconds > 0.0:
+			sp.material = pose_material
+			if pose_material:
+				pose_material.set_shader_parameter("idle_seconds", -1.0)
 			_idle_seconds = 0.0
 
 		var sy := _squash.y

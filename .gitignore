@@ -51,3 +51,7 @@ desktop.ini
 *.swp
 *.bak
 files/
+builds/
+
+# GPU shader cache written beside the project on Windows
+**/LocalLow/

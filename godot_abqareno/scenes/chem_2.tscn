@@ -1,0 +1,305 @@
+[gd_scene format=3 uid="uid://d2a208xkvy7af"]
+
+[ext_resource type="Script" uid="uid://brblusmnvhvca" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://dvs5h5fh34pc7" path="res://scripts/sfx_manager.gd" id="2_sfx"]
+[ext_resource type="Script" uid="uid://bi86rmg6v5em0" path="res://scripts/player.gd" id="3_player"]
+[ext_resource type="Script" uid="uid://doc6862pjhixi" path="res://scripts/platform.gd" id="4_platform"]
+[ext_resource type="Script" uid="uid://oyqp40mu6ukc" path="res://scripts/portal.gd" id="5_portal"]
+[ext_resource type="Script" uid="uid://cde4ts4q8xqng" path="res://scripts/cinematic_camera.gd" id="6_cam"]
+[ext_resource type="Script" uid="uid://dbdw3bnapcuv5" path="res://scripts/checkpoint.gd" id="7_cp"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/kid_sprite_frames.tres" id="8_frames"]
+[ext_resource type="PackedScene" path="res://scenes/flashback_mentor.tscn" id="9_mentor"]
+[ext_resource type="Script" uid="uid://b2xxalajw5c3u" path="res://scripts/chem_bg.gd" id="10_bg"]
+[ext_resource type="Script" uid="uid://davrhgiygw5jy" path="res://scripts/chem_vessel.gd" id="11_vessel"]
+[ext_resource type="Script" uid="uid://b5siusyfoa20m" path="res://scripts/chem_basin_gate.gd" id="14_basin"]
+[ext_resource type="Script" uid="uid://0dwbbind5hlm" path="res://scripts/chem_dispenser.gd" id="15_dispenser"]
+[ext_resource type="Script" uid="uid://ckst2djeq5tlk" path="res://scripts/chem_guide.gd" id="16_guide"]
+[ext_resource type="Script" uid="uid://e6n3t7oo6gip" path="res://scripts/grandpa_post.gd" id="17_grandpa"]
+[ext_resource type="Texture2D" uid="uid://d4k7taj0yawu0" path="res://assets/bg_sunset.jpg" id="18_bg_tex"]
+[ext_resource type="Texture2D" uid="uid://bye6sbi38x0m3" path="res://assets/river_rock.jpg" id="19_rock_tex"]
+
+[sub_resource type="CapsuleShape2D" id="Capsule_player"]
+radius = 13.0
+height = 54.0
+
+[sub_resource type="CapsuleShape2D" id="Capsule_crouch"]
+radius = 13.0
+height = 32.0
+
+[sub_resource type="RectangleShape2D" id="Rect_floor"]
+size = Vector2(2620, 260)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall"]
+size = Vector2(60, 820)
+
+[sub_resource type="RectangleShape2D" id="Rect_overhang"]
+size = Vector2(56, 224)
+
+[sub_resource type="PhysicsMaterial" id="Mat_vessel"]
+friction = 0.42
+bounce = 0.02
+
+[sub_resource type="RectangleShape2D" id="Rect_vessel"]
+size = Vector2(54, 54)
+
+[sub_resource type="RectangleShape2D" id="Rect_basin_in"]
+size = Vector2(126, 66)
+
+[sub_resource type="RectangleShape2D" id="Rect_gate"]
+size = Vector2(28, 196)
+
+[sub_resource type="RectangleShape2D" id="Rect_cp"]
+size = Vector2(48, 76)
+
+[sub_resource type="CircleShape2D" id="Circle_portal"]
+radius = 44.0
+
+[node name="ChemLevel2" type="Node2D" unique_id=1814401252]
+script = ExtResource("1_main")
+level_title = "الكيمياء 2 • البيت الزجاجي المتعادل (الأحماض والقواعد)"
+level_hint = "استخدم البيكربونات لمعادلة الحمض الوردي، والخل لمعادلة القاعدة الخضراء حتى يصبح الكاشف بنفسجياً (pH 7)."
+next_level_scene = "res://scenes/chem_3.tscn"
+world_height = 760.0
+auto_explain_law = false
+
+[node name="ChemBg" type="CanvasLayer" parent="." unique_id=2043512934]
+script = ExtResource("10_bg")
+bg_texture = ExtResource("18_bg_tex")
+warm_tint = Color(0.98, 0.94, 0.88, 1)
+
+[node name="SfxManager" type="Node" parent="." unique_id=107842198]
+script = ExtResource("2_sfx")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=597641045]
+limit_left = -20
+limit_top = 80
+limit_right = 2500
+limit_bottom = 720
+script = ExtResource("6_cam")
+base_zoom = Vector2(1.22, 1.22)
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=737584000 groups=["player"]]
+position = Vector2(180, 508)
+collision_layer = 2
+collision_mask = 13
+script = ExtResource("3_player")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player" unique_id=1992450256]
+position = Vector2(0, -9)
+scale = Vector2(0.31, 0.31)
+sprite_frames = ExtResource("8_frames")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=1752407111]
+shape = SubResource("Capsule_player")
+
+[node name="CrouchCollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=228066941]
+position = Vector2(0, 11)
+shape = SubResource("Capsule_crouch")
+disabled = true
+
+[node name="Floor" type="StaticBody2D" parent="." unique_id=1512825708]
+position = Vector2(1250, 670)
+collision_mask = 0
+script = ExtResource("4_platform")
+tint = Color(0.94, 0.82, 0.7, 1)
+ground_texture = ExtResource("19_rock_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=306193667]
+shape = SubResource("Rect_floor")
+
+[node name="LeftWall" type="StaticBody2D" parent="." unique_id=73442188]
+position = Vector2(-30, 380)
+collision_mask = 0
+script = ExtResource("4_platform")
+is_stone_wall = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall" unique_id=1376282351]
+shape = SubResource("Rect_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="." unique_id=832804852]
+position = Vector2(2510, 380)
+collision_mask = 0
+script = ExtResource("4_platform")
+is_stone_wall = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall" unique_id=1666189686]
+shape = SubResource("Rect_wall")
+
+[node name="Overhang1" type="StaticBody2D" parent="." unique_id=676379754]
+position = Vector2(960, 232)
+collision_mask = 0
+script = ExtResource("4_platform")
+is_stone_wall = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Overhang1" unique_id=1028917281]
+shape = SubResource("Rect_overhang")
+
+[node name="Overhang2" type="StaticBody2D" parent="." unique_id=1895056878]
+position = Vector2(2000, 232)
+collision_mask = 0
+script = ExtResource("4_platform")
+is_stone_wall = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Overhang2" unique_id=1752235992]
+shape = SubResource("Rect_overhang")
+
+[node name="VinegarDispenser1" type="Node2D" parent="." unique_id=1346874590]
+position = Vector2(320, 534)
+script = ExtResource("15_dispenser")
+vessel_path = NodePath("../VinegarJar1")
+
+[node name="VinegarJar1" type="RigidBody2D" parent="." unique_id=579370705]
+position = Vector2(320, 502)
+collision_layer = 4
+collision_mask = 13
+mass = 2.0
+physics_material_override = SubResource("Mat_vessel")
+lock_rotation = true
+script = ExtResource("11_vessel")
+kind = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VinegarJar1" unique_id=731946179]
+shape = SubResource("Rect_vessel")
+
+[node name="SodaDispenser1" type="Node2D" parent="." unique_id=858700936]
+position = Vector2(460, 534)
+script = ExtResource("15_dispenser")
+vessel_path = NodePath("../SodaJar1")
+
+[node name="SodaJar1" type="RigidBody2D" parent="." unique_id=766937564]
+position = Vector2(460, 502)
+collision_layer = 4
+collision_mask = 13
+mass = 2.0
+physics_material_override = SubResource("Mat_vessel")
+lock_rotation = true
+script = ExtResource("11_vessel")
+kind = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SodaJar1" unique_id=996097587]
+shape = SubResource("Rect_vessel")
+
+[node name="AcidBasinGate1" type="Node2D" parent="." unique_id=67830538]
+position = Vector2(760, 512)
+script = ExtResource("14_basin")
+mode = 1
+
+[node name="InputArea" type="Area2D" parent="AcidBasinGate1" unique_id=287967921]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AcidBasinGate1/InputArea" unique_id=871940262]
+shape = SubResource("Rect_basin_in")
+
+[node name="GateBody" type="AnimatableBody2D" parent="AcidBasinGate1" unique_id=16186805]
+position = Vector2(200, -70)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AcidBasinGate1/GateBody" unique_id=957024337]
+shape = SubResource("Rect_gate")
+
+[node name="Checkpoint1" type="Area2D" parent="." unique_id=925158519]
+position = Vector2(1180, 514)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("7_cp")
+beat_hint = "هذا الحوض قاعدي أخضر (pH 9)! أضف الخل لتعادله إلى بنفسجي متعادل."
+flashback_law_title = "كاشف الملفوف الأحمر"
+flashback_formula = "حمض + بيكربونات ← ملح + ماء + غاز CO₂"
+flashback_text = "أحسنت! الفقاعات كانت غاز ثاني أكسيد الكربون، وعصير الملفوف تحول للبنفسجي عند التعادل (pH 7)."
+flashback_captions = PackedStringArray()
+flashback_caption_times = PackedFloat32Array()
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Checkpoint1" unique_id=1658714821]
+shape = SubResource("Rect_cp")
+
+[node name="SodaDispenser2" type="Node2D" parent="." unique_id=250049260]
+position = Vector2(1360, 534)
+script = ExtResource("15_dispenser")
+vessel_path = NodePath("../SodaJar2")
+
+[node name="SodaJar2" type="RigidBody2D" parent="." unique_id=1727182946]
+position = Vector2(1360, 502)
+collision_layer = 4
+collision_mask = 13
+mass = 2.0
+physics_material_override = SubResource("Mat_vessel")
+lock_rotation = true
+script = ExtResource("11_vessel")
+kind = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SodaJar2" unique_id=934968937]
+shape = SubResource("Rect_vessel")
+
+[node name="VinegarDispenser2" type="Node2D" parent="." unique_id=245063430]
+position = Vector2(1500, 534)
+script = ExtResource("15_dispenser")
+vessel_path = NodePath("../VinegarJar2")
+
+[node name="VinegarJar2" type="RigidBody2D" parent="." unique_id=1002986670]
+position = Vector2(1500, 502)
+collision_layer = 4
+collision_mask = 13
+mass = 2.0
+physics_material_override = SubResource("Mat_vessel")
+lock_rotation = true
+script = ExtResource("11_vessel")
+kind = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VinegarJar2" unique_id=399374541]
+shape = SubResource("Rect_vessel")
+
+[node name="BaseBasinGate2" type="Node2D" parent="." unique_id=1672543280]
+position = Vector2(1800, 512)
+script = ExtResource("14_basin")
+mode = 1
+initial_ph = 9.0
+
+[node name="InputArea" type="Area2D" parent="BaseBasinGate2" unique_id=2038382988]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BaseBasinGate2/InputArea" unique_id=1700526560]
+shape = SubResource("Rect_basin_in")
+
+[node name="GateBody" type="AnimatableBody2D" parent="BaseBasinGate2" unique_id=2095282201]
+position = Vector2(200, -70)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BaseBasinGate2/GateBody" unique_id=1487090007]
+shape = SubResource("Rect_gate")
+
+[node name="ExitPortal" type="Area2D" parent="." unique_id=1631311191]
+position = Vector2(2280, 492)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("5_portal")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitPortal" unique_id=980633651]
+shape = SubResource("Circle_portal")
+
+[node name="GrandpaPost" type="Area2D" parent="." unique_id=1236533103]
+position = Vector2(96, 514)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("17_grandpa")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GrandpaPost" unique_id=1863948625]
+shape = SubResource("Rect_cp")
+
+[node name="ChemGuide" type="Node2D" parent="." unique_id=1703174108]
+script = ExtResource("16_guide")
+level_mode = 1
+
+[node name="FlashbackMentor" parent="." unique_id=2094265704 instance=ExtResource("9_mentor")]
+opening_law_title = "التعادل الكيميائي"
+opening_formula = "وردي (حمض) • بنفسجي (متعادل 7) • أخضر (قاعدة)"
+opening_arabic_text = "هذا الحوض مليء بالحمض الوردي (pH 3). ادفع البيكربونات لمعادلته وتوليد فقاعات ثاني أكسيد الكربون!"
+opening_captions = PackedStringArray()
+opening_caption_times = PackedFloat32Array()
+auto_play_on_start = true
+auto_play_delay = 0.25
+muted_read_sec = 9.0
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=315502773]

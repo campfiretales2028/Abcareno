@@ -3,7 +3,10 @@ extends Node2D
 @export var level_title: String = "المرحلة 1 • قانون الرافعة (العزم = القوة × المسافة)"
 @export var level_hint: String = "ادفع الصندوق على الطرف الأيسر للرافعة لترفع الطرف الأيمن وتقفز نحو المخرج."
 @export var next_level_scene: String = ""
+@export var standalone_practice := false
 @export var world_height: float = 780.0
+# Indoor levels (the workshop) turn the foreground grass silhouettes off.
+@export var foreground_grass := true
 
 const ForegroundScript = preload("res://scripts/foreground_fx.gd")
 
@@ -30,6 +33,8 @@ var _has_checkpoint: bool = false
 var _checkpoint_pos: Vector2 = Vector2.ZERO
 var _shake_timer: float = 0.0
 var _shake_strength: float = 0.0
+var _progress_bar: ProgressBar
+var _start_x: float = 0.0
 
 
 func _ready() -> void:
@@ -54,6 +59,8 @@ func _ready() -> void:
 func _apply_or_record_save() -> void:
 	var resuming := SaveGame.pending_continue
 	SaveGame.pending_continue = false
+	if standalone_practice:
+		return
 	if resuming:
 		var data := SaveGame.load_progress()
 		if not data.is_empty() and String(data.get("scene_path", "")) == scene_file_path and bool(data.get("has_checkpoint", false)):
@@ -86,6 +93,7 @@ func _build_foreground_layer() -> void:
 	fg_layer.layer = 1
 	add_child(fg_layer)
 	var fg_node = ForegroundScript.new()
+	fg_node.grass_enabled = foreground_grass
 	fg_layer.add_child(fg_node)
 
 
@@ -128,7 +136,18 @@ func _make_touch_button(text: String, min_size: Vector2, bg_color: Color) -> But
 
 
 func _build_hud() -> void:
+	_start_x = player.global_position.x
+	_progress_bar = ProgressBar.new()
+	_progress_bar.min_value = 0
+	_progress_bar.max_value = 100
+	_progress_bar.value = 0
+	_progress_bar.custom_minimum_size = Vector2(360,14)
+	_progress_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_progress_bar.position = Vector2(-180,-34)
+	_progress_bar.show_percentage = false
+	hud.add_child(_progress_bar)
 	var root := preload("res://scripts/mobile_hud.gd").new()
+	root.name = "MobileHUD"
 	root.player = player
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -246,12 +265,15 @@ func _build_hud() -> void:
 
 	var has_next := next_level_scene != ""
 	var win_lbl := Label.new()
-	win_lbl.text = LocaleManager.tr_pair("أحسنت يا علي! أكملت المرحلة!", "Well done, Ali! Level Complete!") if has_next else LocaleManager.tr_pair("مبروك يا علي! أنهيت جميع المراحل!", "Congrats, Ali! All Levels Complete!")
+	win_lbl.text = LocaleManager.tr_pair("أحسنت يا علي! أكملت المرحلة!", "Well done, Ali! Level Complete!") if (has_next or standalone_practice) else LocaleManager.tr_pair("مبروك يا علي! أنهيت جميع المراحل!", "Congrats, Ali! All Levels Complete!")
 	win_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	win_lbl.add_theme_font_size_override("font_size", 24)
 	win_vbox.add_child(win_lbl)
 
-	var next_btn := _make_touch_button(LocaleManager.tr_pair("المرحلة التالية", "Next Level") if has_next else LocaleManager.tr_pair("العب من البداية", "Play Again"), Vector2(220, 52), Color("#f4a261"))
+	var next_text := LocaleManager.tr_pair("المرحلة التالية", "Next Level") if has_next else LocaleManager.tr_pair("العب من البداية", "Play Again")
+	if standalone_practice:
+		next_text = LocaleManager.tr_pair("أعد التجربة", "Replay")
+	var next_btn := _make_touch_button(next_text, Vector2(220, 52), Color("#f4a261"))
 	next_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_next_button = next_btn
 	next_btn.pressed.connect(_continue_level)
@@ -308,7 +330,9 @@ func _restart_scene() -> void:
 
 func _continue_level() -> void:
 	if _level_won and not _loading and _win_panel.visible:
-		if next_level_scene != "":
+		if standalone_practice:
+			_load_level(scene_file_path)
+		elif next_level_scene != "":
 			SaveGame.save_progress(next_level_scene, Vector2.ZERO, false, "")
 			_load_level(next_level_scene)
 		else:
@@ -404,7 +428,7 @@ func _on_level_complete() -> void:
 	get_tree().paused = true
 	var celebration := preload("res://scripts/victory.gd").new()
 	player.add_child(celebration)
-	await celebration.play(player.get_node("AnimatedSprite2D"))
+	await celebration.play(player.prepare_victory_sprite())
 	_win_panel.modulate.a = 0.0
 	_win_panel.visible = true
 	_win_panel.create_tween().tween_property(_win_panel,"modulate:a",1.0,0.22)
@@ -413,6 +437,9 @@ func _on_level_complete() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _progress_bar and portal and player:
+		var span := maxf(portal.global_position.x - _start_x, 1.0)
+		_progress_bar.value = clampf((player.global_position.x - _start_x) / span * 100.0, 0.0, 100.0)
 	if _level_won or _loading:
 		return
 	if _move_tip != null and _move_tip.visible:
