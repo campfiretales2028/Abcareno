@@ -108,7 +108,7 @@ func run() -> void:
 		check(guide.sfx.get_loop_gain("series_coil") < 0.01, "Muted coil still audible")
 		guide.sfx.set_muted(false)
 		await frames(18)
-		check(guide.salim.speaking and guide.sfx.is_voice_playing() and guide.sfx._voice_player.stream == guide.TREASURE, "Missing treasure line after unmute")
+		check(guide.salim.speaking and guide.sfx.is_voice_playing() and guide.sfx._voice_player.stream == guide.EVEN, "Missing Salim closing line after unmute")
 		check(guide.latched and guide.door.position.y < 210, "Door should rise")
 		check(absf(guide.salim.feet.x - guide.PADS[first]) < 1, "Salim missed the center of the switch")
 		await walk(600)

@@ -6,7 +6,7 @@ const FLOOR_Y := 545.0
 const GOLD := Color("#ffcf70")
 const LIVE := Color("#63ffe0")
 const OFFER := preload("res://assets/conductors/voice/salim_offer.wav")
-const TREASURE := preload("res://assets/conductors/voice/salim_treasure.wav")
+const EVEN := preload("res://assets/conductors/voice/salim_even.wav")
 const ANSWER := preload("res://assets/conductors/voice/salim_ok.wav")
 
 @onready var ali: CharacterBody2D = $"../Player"
@@ -143,10 +143,10 @@ func _unlock() -> void:
 	lift.tween_callback(func():
 		mentor.dismiss()
 		salim.speaking = true
-		sfx.play_voice(TREASURE)
-		_hint("سليم • افتكر الكلام ده لما نيجي نقسم الكنز!")
+		sfx.play_voice(EVEN)
+		_hint("سليم • كده بقينا خالصين يا عبقري! إيد واحدة ما تسقفش!")
 	)
-	lift.tween_interval(TREASURE.get_length() + 0.15)
+	lift.tween_interval(EVEN.get_length() + 0.15)
 	lift.tween_callback(func():
 		salim.speaking = false
 		_hint("الباب اتثبّت مفتوح. عدّي من البوابة يا علي!")
