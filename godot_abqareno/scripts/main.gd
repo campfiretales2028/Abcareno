@@ -5,6 +5,8 @@ extends Node2D
 @export var next_level_scene: String = ""
 @export var standalone_practice := false
 @export var world_height: float = 780.0
+# Indoor levels (the workshop) turn the foreground grass silhouettes off.
+@export var foreground_grass := true
 
 const ForegroundScript = preload("res://scripts/foreground_fx.gd")
 
@@ -91,6 +93,7 @@ func _build_foreground_layer() -> void:
 	fg_layer.layer = 1
 	add_child(fg_layer)
 	var fg_node = ForegroundScript.new()
+	fg_node.grass_enabled = foreground_grass
 	fg_layer.add_child(fg_node)
 
 

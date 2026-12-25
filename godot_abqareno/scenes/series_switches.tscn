@@ -45,6 +45,7 @@ next_level_scene = ""
 world_height = 760.0
 auto_explain_law = false
 standalone_practice = true
+foreground_grass = false
 
 [node name="Background" type="CanvasLayer" parent="."]
 layer = -10

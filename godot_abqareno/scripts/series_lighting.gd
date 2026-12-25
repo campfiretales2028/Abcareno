@@ -2,7 +2,7 @@ extends Node2D
 
 # The Cycles pass is registered to the fixed workshop camera, including overscan.
 # Multiplying after the sprites preserves Ali's existing idle and blink shader.
-const LIGHT_MAP := preload("res://assets/conductors/workshop_light.png")
+const LIGHT_MAP: Texture2D = preload("res://assets/conductors/workshop_light.png")
 @onready var guide = $"../SeriesGuide"
 @onready var ali: CharacterBody2D = $"../Player"
 @onready var salim = $"../Salim"
