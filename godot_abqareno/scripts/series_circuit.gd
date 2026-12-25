@@ -4,61 +4,72 @@ const ART := preload("res://assets/conductors/series_workshop.png")
 const HOT := Color("#ff951e")
 const COOL := Color("#31dcff")
 const BRASS := Color("#ffcf71")
-const PANEL := Rect2(0, 565, 1280, 155)
-const SOURCE := Rect2(0, 640, 1672, 280)
 const PULSE_SECONDS := 0.45
 const SPACING := 136.0
-var travel := [0.0, 0.0]
+var travel := [0.0, 0.0, 0.0]
 var current := 0.0
-var bolt := 0.0
+var bolts := [0.0, 0.0]
+var stage := -1
 var supply := Curve2D.new()
 var return_wire := Curve2D.new()
 @onready var guide = get_parent()
 
-func _map(p: Vector2) -> Vector2:
-	return PANEL.position + (p - SOURCE.position) * PANEL.size / SOURCE.size
-
 func _ready() -> void:
 	z_index = 2
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	# Route along the two painted conductors and through both movable bridges.
-	for point in [Vector2(110,730), Vector2(115,711), Vector2(136,703), Vector2(253,703),
-			Vector2(277,710), Vector2(294,760), Vector2(314,774), Vector2(384,775),
-			Vector2(397,755), Vector2(510,755), Vector2(522,775), Vector2(570,776),
-			Vector2(672,801), Vector2(864,801), Vector2(995,775), Vector2(1043,775),
-			Vector2(1054,755), Vector2(1172,755), Vector2(1182,775), Vector2(1318,775),
-			Vector2(1371,766), Vector2(1401,739), Vector2(1411,700), Vector2(1411,640)]:
-		supply.add_point(_map(point))
-	supply.add_point(Vector2(1080, 438))
-	return_wire.add_point(Vector2(1102, 438))
-	for point in [Vector2(1439,640), Vector2(1439,777), Vector2(1429,819),
-			Vector2(1407,844), Vector2(1376,857), Vector2(315,857), Vector2(283,851),
-			Vector2(258,834), Vector2(246,786), Vector2(234,763), Vector2(215,758)]:
-		return_wire.add_point(_map(point))
+
+func _route() -> void:
+	stage = guide.stage
+	var x := 102.0
+	var lock_x: float = (guide.first_gate if stage == 0 else guide.door).position.x - 85
+	supply.clear_points()
+	return_wire.clear_points()
+	supply.add_point(Vector2(x-24,651))
+	if stage == 1:
+		supply.add_point(Vector2(78,640))
+		supply.add_point(Vector2(170,640))
+		supply.add_point(Vector2(188,670))
+		supply.add_point(Vector2(325,670))
+	for p in [Vector2(342 if stage == 1 else x-24,640),Vector2(lock_x,640),Vector2(lock_x,438)]:
+		supply.add_point(p)
+	for p in [Vector2(lock_x+22,438),Vector2(lock_x+22,693),Vector2(x+45,693),Vector2(x+45,662),Vector2(x+22,662)]:
+		return_wire.add_point(p)
 
 func advance(delta: float) -> bool:
-	for i in 2:
+	if stage != guide.stage:
+		_route()
+	for i in travel.size():
 		travel[i] = move_toward(travel[i], float(guide.pressed[i]), 11 * delta)
-	var closed: bool = guide.pressed[0] and guide.pressed[1] and travel.min() >= 1.0
-	if closed:
-		current = fmod(current + delta, PULSE_SECONDS)
-	else:
-		current = 0
-	if guide.latched:
-		bolt = move_toward(bolt, 1.0, delta * 4.0)
+	var g1_closed: bool = travel[0] == 1 and travel[1] == 1
+	var g2_closed: bool = travel[1] == 1 and travel[2] == 1
+	var closed: bool = g1_closed or g2_closed
+	current = fmod(current + delta, PULSE_SECONDS) if closed else 0.0
+	bolts[0] = move_toward(bolts[0], 1.0 if g1_closed else 0.0, delta * 3.5)
+	bolts[1] = move_toward(bolts[1], 1.0 if (g2_closed or guide.latched or guide.salim_escaping) else 0.0, delta * 3.5)
 	queue_redraw()
 	return closed
 
 func _draw() -> void:
-	# Continue the masonry into the overscan on wide phones and tall tablets.
+	if stage < 0:
+		return
 	draw_rect(Rect2(-1000,565,3280,700), Color("#271b16"))
-	for x in [-1, 1]:
-		draw_texture_rect_region(ART, Rect2(1280 if x > 0 else -680,565,680,155), Rect2(737,380,200,103), Color("#51362a"))
-	draw_texture_rect_region(ART, PANEL, SOURCE)
-	draw_texture_rect_region(ART, Rect2(0,720,1280,180), Rect2(0,881,1672,60), Color("#69534a"))
+	for i in range(-3,10):
+		draw_texture_rect_region(ART, Rect2(i*188,565,188,175), Rect2(680,650,162,115), Color("#b29b85"))
 	for i in 2:
+		var gate = guide.first_gate if i == 0 else guide.door
+		draw_set_transform(Vector2(gate.position.x-1165,0))
+		var lock_live: bool = guide.gate1_powered if i == 0 else guide.gate2_powered
+		_lock(gate.position.y, bolts[i], lock_live)
+	draw_set_transform(Vector2.ZERO)
+	for path in [supply,return_wire]:
+		var points: PackedVector2Array = path.get_baked_points()
+		draw_polyline(points,Color("#231514"),12,true)
+		draw_polyline(points,Color("#b54c17") if path == supply else Color("#285980"),8,true)
+		draw_polyline(points,Color(1,0.84,0.65,0.35),2,true)
+	var x := 102.0
+	draw_texture_rect_region(ART, Rect2(x-45,649,90,65), Rect2(67,725,175,159))
+	for i in travel.size():
 		_pad(i)
-	_lock()
 	if guide.powered:
 		_flow(supply, HOT)
 		_flow(return_wire, COOL)
@@ -68,9 +79,13 @@ func _pad(i: int) -> void:
 	var amount: float = travel[i]
 	var y := 542.0 - 18 * (1.0 - amount)
 	# Replace the baked-in actuator with a piston, two real contacts and a moving bar.
-	draw_texture_rect_region(ART, Rect2(x-69,565,138,58), Rect2(680,652,162,104))
-	draw_texture_rect_region(ART, Rect2(x-67,623,134,27), Rect2(1025,744,176,49))
-	var bar_y := 609.0 + 20 * amount
+	var active := stage == 2 or i == stage or i == stage + 1
+	if active:
+		draw_rect(Rect2(x-51,632,102,16), Color("#30201b"))
+		for side in [-1,1]:
+			draw_circle(Vector2(x+side*51,640),9,BRASS)
+			draw_circle(Vector2(x+side*51,640),5,Color("#975124"))
+	var bar_y := 614.0 + 20 * amount
 	draw_texture_rect_region(ART, Rect2(x-13, y+7,26,bar_y-y-7), Rect2(436,647,32,87))
 	draw_texture_rect_region(ART, Rect2(x-58,bar_y-8,116,16), Rect2(1037,718,151,24))
 	draw_rect(Rect2(x-86,553,172,12), Color("#251b16"))
@@ -87,10 +102,19 @@ func _pad(i: int) -> void:
 	draw_polygon(vertices, PackedColorArray([Color.WHITE]), uv, ART)
 	if amount > 0:
 		draw_line(Vector2(x-71,y+8), Vector2(x+71,y+8), Color(BRASS, amount*0.85), 3,true)
-	if guide.selected:
+	var badge := Vector2(x,589)
+	draw_circle(badge,18,Color("#261a17"))
+	draw_arc(badge,17,0,TAU,32, BRASS if active else Color.DIM_GRAY,2,true)
+	draw_string(ThemeDB.fallback_font,badge+Vector2(-14,7),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,28,20,Color("#65ffde") if amount == 1 else Color.WHITE)
+	if guide.selected and active:
 		draw_arc(Vector2(x,y+4), 88 + 4*sin(guide._clock*5), PI, TAU, 48, BRASS, 3, true)
 
-func _lock() -> void:
+func _lock(door_y: float, bolt: float, live: bool) -> void:
+	if door_y > 140:
+		for x in [1133,1197]:
+			draw_line(Vector2(x,0),Vector2(x,door_y-96),Color("#322117"),8)
+			for y in range(0,int(door_y)-99,12):
+				draw_arc(Vector2(x,y),4,0,TAU,10,Color("#ae7a42"),2,true)
 	for x in [1080,1102]:
 		var orange: bool = x == 1080
 		var start := Vector2(x,437)
@@ -100,12 +124,11 @@ func _lock() -> void:
 		draw_line(start-Vector2(2,0),end-Vector2(2,0),Color("#ffac5c") if orange else Color("#78afd5"),2)
 		draw_texture_rect_region(ART, Rect2(x-7,501,14,9), Rect2(1400,639,22,17))
 	# Fixed solenoid on the jamb. Only the keeper rises with the gate.
-	var door_y: float = guide.door.position.y
 	draw_texture_rect_region(ART,Rect2(1157,door_y-30,20,52),Rect2(1535,359,35,70))
 	draw_rect(Rect2(1160,door_y-15,9,23), Color("#281e15"))
 	draw_texture_rect_region(ART,Rect2(1114-45*bolt,418,55,11),Rect2(1487,386,64,17))
 	draw_texture_rect_region(ART,Rect2(1041,383,81,62),Rect2(1398,350,98,92))
-	if guide.powered:
+	if live:
 		var pulse := 0.5+0.5*sin(TAU*current/PULSE_SECONDS)
 		var center := Vector2(1081,414)
 		_glow(center,HOT,40+pulse*8)
@@ -116,8 +139,8 @@ func _lock() -> void:
 			var angle := PI if side < 0 else 0.0
 			for j in 3:
 				draw_arc(center,46+j*7+pulse*3,angle-0.57,angle+0.57,18,Color(BRASS,0.8-j*0.19),2,true)
-	if guide.latched:
-		var lamp: Vector2 = guide.door.position + Vector2(-8,-100)
+	if bolt == 1:
+		var lamp := Vector2(1157,door_y-100)
 		_glow(lamp,Color.LIME_GREEN,23)
 		draw_circle(lamp,8,Color("#92ff43"))
 		draw_circle(lamp,3,Color.WHITE)

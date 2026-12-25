@@ -54,6 +54,7 @@ func _light(texture: Texture2D, center: Vector2, diameter: float) -> PointLight2
 
 func _process(delta: float) -> void:
 	var power := 0.64 + 0.09 * sin(TAU * guide.circuit.current / guide.circuit.PULSE_SECONDS)
+	coil.position.x = guide.first_gate.position.x - 84 if guide.stage == 0 else 1081
 	coil.energy = move_toward(coil.energy, power if guide.powered else 0.0, delta * 6)
 	var bounce := 0.0
 	for i in pads.size():

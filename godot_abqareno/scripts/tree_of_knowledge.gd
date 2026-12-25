@@ -19,9 +19,9 @@ const LEVELS := [
 	{"scene": LEVEL_ORDER[0], "title": "وادي الروافع", "subtitle": "قانون الرافعة والعزم", "point": Vector2(1187, 674)},
 	{"scene": LEVEL_ORDER[1], "title": "ممرّ الغروب", "subtitle": "الطاقة والزخم", "point": Vector2(1345, 742)},
 	{"scene": LEVEL_ORDER[2], "title": "معبر الطاحونة", "subtitle": "قاعدة أرخميدس والطفو", "point": Vector2(1552, 777)},
-	{"scene": ELECTRIC, "title": "الطريق المقطوع", "subtitle": "الموصلات والعوازل", "point": Vector2(452, 740)},
-	{"scene": SERIES, "title": "إيد واحدة متسقفش", "subtitle": "مفتاحان على التوالي", "point": Vector2(700, 760)},
-	{"scene": MAGNET, "title": "قوة المغناطيس", "subtitle": "المغناطيس الكهربائي", "point": Vector2(885, 685)},
+	{"scene": ELECTRIC, "title": "الطريق المقطوع", "subtitle": "الموصلات والعوازل", "point": Vector2(350, 740)},
+	{"scene": SERIES, "title": "إيد واحدة متسقفش", "subtitle": "مفتاحان على التوالي", "point": Vector2(478, 746)},
+	{"scene": MAGNET, "title": "قوة المغناطيس", "subtitle": "المغناطيس الكهربائي", "point": Vector2(606, 766)},
 ]
 
 const ALI_PORTRAIT := preload("res://assets/sprites/kid/idle_1.png")
@@ -514,10 +514,10 @@ func _layout_elements() -> void:
 	$Background.size = extent
 	for i in _leaf_nodes.size():
 		var button: Button = _leaf_nodes[i].node
-		button.size = Vector2(88, 102)
+		button.size = Vector2(74, 92)
 		button.position = _map_point(LEVELS[i].point) - button.size * 0.5
 	_physics_label.position = _map_point(Vector2(1360, 564)) - _physics_label.size * 0.5
-	_electric_label.position = _map_point(Vector2(452, 580)) - _electric_label.size * 0.5
+	_electric_label.position = _map_point(Vector2(478, 608)) - _electric_label.size * 0.5
 	_ali_rect.size = Vector2.ONE * extent.y * (212.0 / 1152.0)
 	_ali_rect.position = _map_point(Vector2(638, 1062)) - _ali_rect.size * Vector2(0.5, 1.0)
 	_position_details()

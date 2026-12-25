@@ -8,3 +8,4 @@
 - Do not delegate unless the user asks.
 - Keep simple edits quick. Reserve deeper investigation for complex physics, collisions, and architecture.
 - Update PROJECT_CONTEXT.md when architecture or build instructions change. Keep it short.
+- Always use the `elevenlabs` CLI (`elevenlabs text-to-speech convert` / sound generation) when generating game voices or sounds.

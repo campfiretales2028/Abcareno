@@ -18,6 +18,8 @@
 [ext_resource type="Texture2D" path="res://assets/conductors/workshop_light.png" id="20_light_map"]
 
 [ext_resource type="Texture2D" path="res://assets/conductors/electric_door.png" id="17_door"]
+[ext_resource type="Script" path="res://scripts/crate.gd" id="21_crate"]
+[ext_resource type="Texture2D" path="res://assets/crate_wood.png" id="22_crate_tex"]
 
 [sub_resource type="ShaderMaterial" id="AliLight"]
 resource_local_to_scene = true
@@ -43,6 +45,14 @@ size = Vector2(120, 230)
 
 [sub_resource type="CircleShape2D" id="Circle_portal"]
 radius = 46.0
+
+[sub_resource type="RectangleShape2D" id="Rect_crate"]
+size = Vector2(52, 52)
+
+[sub_resource type="PhysicsMaterial" id="Phys_crate"]
+friction = 0.25
+rough = false
+bounce = 0.0
 
 [node name="SeriesSwitches" type="Node2D"]
 script = ExtResource("1_main")
@@ -79,7 +89,7 @@ script = ExtResource("6_cam")
 target_path = NodePath("")
 
 [node name="Player" type="CharacterBody2D" parent="." groups=["player"]]
-position = Vector2(190, 518)
+position = Vector2(95, 518)
 z_index = 6
 collision_layer = 2
 collision_mask = 13
@@ -123,12 +133,23 @@ shape = SubResource("Rect_wall")
 
 [node name="Salim" type="AnimatedSprite2D" parent="."]
 z_index = 4
-position = Vector2(585, 486)
+position = Vector2(400, 486)
 script = ExtResource("14_salim_motion")
 scale = Vector2(0.197, 0.197)
 sprite_frames = ExtResource("13_salim")
 animation = &"idle"
 autoplay = "idle"
+
+[node name="FirstGate" type="AnimatableBody2D" parent="."]
+position = Vector2(748, 430)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="FirstGate"]
+scale = Vector2(0.395, 0.395)
+texture = ExtResource("17_door")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FirstGate"]
+shape = SubResource("Rect_door")
 
 [node name="ElectricDoor" type="AnimatableBody2D" parent="."]
 position = Vector2(1165, 430)
@@ -140,6 +161,26 @@ texture = ExtResource("17_door")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ElectricDoor"]
 shape = SubResource("Rect_door")
+
+[node name="Crate" type="RigidBody2D" parent="." groups=["crates"]]
+position = Vector2(180, 519)
+z_index = 5
+collision_layer = 4
+collision_mask = 13
+mass = 3.8
+physics_material_override = SubResource("Phys_crate")
+lock_rotation = true
+continuous_cd = 2
+linear_damp = 0.35
+script = ExtResource("21_crate")
+crate_kind = "torque"
+
+[node name="Sprite2D" type="Sprite2D" parent="Crate"]
+scale = Vector2(0.203, 0.203)
+texture = ExtResource("22_crate_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Crate"]
+shape = SubResource("Rect_crate")
 
 [node name="ExitPortal" type="Area2D" parent="."]
 visible = false
@@ -165,7 +206,8 @@ opening_voice = ExtResource("16_hakim")
 opening_arabic_text = "يا علي، المفتاحين دول على التوالي. لازم الاتنين يتقفلوا في نفس الوقت علشان التيار يعدّي."
 
 head_offset = Vector2(-215, -203)
-auto_play_on_start = false
+auto_play_on_start = true
+auto_play_delay = 0.5
 muted_read_sec = 4.5
 
 [node name="HUD" type="CanvasLayer" parent="."]

@@ -1,7 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/conductors/magnet_parts.png" id="parts"]
-[ext_resource type="Script" path="res://scripts/lift_rails.gd" id="rails"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/sfx_manager.gd" id="2_sfx"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="3_player"]
@@ -10,13 +8,11 @@
 [ext_resource type="SpriteFrames" path="res://assets/sprites/kid_sprite_frames.tres" id="8_frames"]
 [ext_resource type="PackedScene" path="res://scenes/flashback_mentor.tscn" id="9_mentor"]
 [ext_resource type="Script" path="res://scripts/electromagnet.gd" id="10_guide"]
-[ext_resource type="Texture2D" path="res://assets/conductors/magnet.png" id="12_bg"]
+[ext_resource type="Texture2D" path="res://assets/conductors/bg_magnet_v2.jpg" id="12_bg"]
 [ext_resource type="SpriteFrames" path="res://assets/conductors/salim_frames.tres" id="13_salim"]
 [ext_resource type="Script" path="res://scripts/series_salim.gd" id="14_salim_motion"]
 [ext_resource type="AudioStream" path="res://assets/sfx/series_coil.wav" id="15_coil"]
 [ext_resource type="AudioStream" path="res://assets/conductors/voice/grandpa_magnet.wav" id="16_grandpa"]
-
-
 
 [sub_resource type="CapsuleShape2D" id="Capsule_player"]
 radius = 13.0
@@ -26,200 +22,210 @@ height = 54.0
 radius = 13.0
 height = 32.0
 
-[sub_resource type="RectangleShape2D" id="Rect_floor"]
-size = Vector2(400, 320)
+[sub_resource type="RectangleShape2D" id="Rect_left"]
+size = Vector2(344, 280)
+
+[sub_resource type="RectangleShape2D" id="Rect_island"]
+size = Vector2(448, 280)
+
+[sub_resource type="RectangleShape2D" id="Rect_right"]
+size = Vector2(280, 280)
 
 [sub_resource type="RectangleShape2D" id="Rect_wall"]
 size = Vector2(60, 820)
 
-[sub_resource type="RectangleShape2D" id="Box"]
-size = Vector2(220, 58)
+[sub_resource type="RectangleShape2D" id="Rect_heavy"]
+size = Vector2(72, 240)
 
-[sub_resource type="RectangleShape2D" id="Deck"]
-size = Vector2(480, 28)
+[sub_resource type="RectangleShape2D" id="Rect_barrier"]
+size = Vector2(26, 360)
+
+[sub_resource type="RectangleShape2D" id="Rect_bridge1"]
+size = Vector2(100, 24)
+
+[sub_resource type="RectangleShape2D" id="Rect_bridge2"]
+size = Vector2(170, 24)
+
+[sub_resource type="RectangleShape2D" id="Rect_cart"]
+size = Vector2(86, 22)
+
 [sub_resource type="CircleShape2D" id="Circle_portal"]
 radius = 46.0
-
 
 [node name="Electromagnet" type="Node2D"]
 script = ExtResource("1_main")
 level_title = "الكهرباء • قوة المغناطيس"
-level_hint = "المس سليم، وبعدين المس المفتاح الأرضي."
+level_hint = "المس سليم ثم المفتاح الأرضي لتشغيل الونش المغناطيسي."
 next_level_scene = ""
 world_height = 760.0
 auto_explain_law = false
 standalone_practice = true
 foreground_grass = false
 
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -10
 
-[node name="Backdrop" type="Sprite2D" parent="."]
-position = Vector2(640, 360)
-scale = Vector2(0.76555, 0.76515)
+[node name="Backdrop" type="TextureRect" parent="Background"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("12_bg")
-z_index = -5
+expand_mode = 1
+stretch_mode = 6
 
 [node name="SfxManager" type="Node" parent="."]
 script = ExtResource("2_sfx")
 series_coil_loop = ExtResource("15_coil")
 
-
 [node name="Camera2D" type="Camera2D" parent="."]
 process_callback = 0
 position = Vector2(640, 360)
+limit_left = 0
+limit_top = 0
+limit_right = 1280
+limit_bottom = 720
 script = ExtResource("6_cam")
+base_zoom = Vector2(1, 1)
+look_ahead_idle = 0.0
+look_ahead_move = 0.0
+vertical_composition_offset = 0.0
 target_path = NodePath("")
 
-
 [node name="Player" type="CharacterBody2D" parent="." groups=["player"]]
-position = Vector2(330, 448)
+position = Vector2(185, 445)
 z_index = 6
 collision_layer = 2
 collision_mask = 13
 script = ExtResource("3_player")
 
-
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player"]
 position = Vector2(0, -44)
-scale = Vector2(0.5, 0.5)
+scale = Vector2(0.45, 0.45)
 sprite_frames = ExtResource("8_frames")
 animation = &"idle"
 
-
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
 shape = SubResource("Capsule_player")
-
 
 [node name="CrouchCollisionShape2D" type="CollisionShape2D" parent="Player"]
 position = Vector2(0, 11)
 shape = SubResource("Capsule_crouch")
 disabled = true
 
-
 [node name="Floor" type="StaticBody2D" parent="."]
-position = Vector2(200, 635)
+position = Vector2(168, 612)
 collision_mask = 0
 
-
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
-shape = SubResource("Rect_floor")
+shape = SubResource("Rect_left")
 
+[node name="Island" type="StaticBody2D" parent="."]
+position = Vector2(634, 612)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Island"]
+shape = SubResource("Rect_island")
+
+[node name="RightFloor" type="StaticBody2D" parent="."]
+position = Vector2(1148, 612)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightFloor"]
+shape = SubResource("Rect_right")
 
 [node name="LeftWall" type="StaticBody2D" parent="."]
 position = Vector2(-30, 360)
 collision_mask = 0
 
-
 [node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
 shape = SubResource("Rect_wall")
 
-
 [node name="RightWall" type="StaticBody2D" parent="."]
-position = Vector2(1295, 360)
+position = Vector2(1310, 360)
 collision_mask = 0
-
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
 shape = SubResource("Rect_wall")
 
-
 [node name="Salim" type="AnimatedSprite2D" parent="."]
 z_index = 4
-position = Vector2(105, 416)
+position = Vector2(120, 418)
 script = ExtResource("14_salim_motion")
-scale = Vector2(0.197, 0.197)
+scale = Vector2(0.18, 0.18)
 sprite_frames = ExtResource("13_salim")
 animation = &"idle"
 autoplay = "idle"
 
-
-[node name="RightFloor" type="StaticBody2D" parent="."]
-position = Vector2(1080, 635)
+[node name="HeavyBlock" type="AnimatableBody2D" parent="."]
+position = Vector2(640, 352)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RightFloor"]
-shape = SubResource("Rect_floor")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HeavyBlock"]
+shape = SubResource("Rect_heavy")
 
-[node name="LiftRails" type="Node2D" parent="."]
-position = Vector2(640, 460)
-z_index = -1
-script = ExtResource("rails")
-
-[node name="IronBox" type="AnimatableBody2D" parent="."]
-position = Vector2(640, 635)
+[node name="Chasm1Barrier" type="StaticBody2D" parent="."]
+position = Vector2(396, 300)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="IronBox"]
-position = Vector2(0, 29)
-shape = SubResource("Box")
-one_way_collision = true
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Chasm1Barrier"]
+shape = SubResource("Rect_barrier")
 
-[node name="Metal" type="Polygon2D" parent="IronBox"]
-texture = ExtResource("parts")
-position = Vector2(0, 26)
-scale = Vector2(0.759, 0.76)
-polygon = PackedVector2Array(-145,-27,-125,-42,125,-42,145,-27,145,42,-145,42)
-uv = PackedVector2Array(689,845,709,830,959,830,979,845,979,914,689,914)
-
-[node name="Bridge" type="StaticBody2D" parent="."]
-position = Vector2(880, 475)
+[node name="Chasm2Barrier" type="StaticBody2D" parent="."]
+position = Vector2(932, 300)
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Bridge"]
-position = Vector2(-240, 14)
-shape = SubResource("Deck")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Chasm2Barrier"]
+shape = SubResource("Rect_barrier")
+
+[node name="Bridge1" type="StaticBody2D" parent="."]
+position = Vector2(374, 484)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Bridge1"]
+shape = SubResource("Rect_bridge1")
 disabled = true
 
-[node name="Deck" type="Sprite2D" parent="Bridge"]
-texture = ExtResource("parts")
-offset = Vector2(-710, -8)
-centered = false
-visible = false
-z_index = 2
-region_enabled = true
-region_rect = Rect2(460, 604, 710, 37)
+[node name="Bridge2" type="StaticBody2D" parent="."]
+position = Vector2(932, 484)
+collision_mask = 0
 
-[node name="Pad" type="Polygon2D" parent="."]
-position = Vector2(232, 475)
-texture = ExtResource("parts")
-scale = Vector2(0.75, 0.75)
-polygon = PackedVector2Array(-108,12,-74,-27,108,-27,104,27,-108,27)
-uv = PackedVector2Array(222,626,256,587,438,587,434,641,222,641)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Bridge2"]
+shape = SubResource("Rect_bridge2")
+disabled = true
 
-[node name="Lever" type="Polygon2D" parent="."]
-position = Vector2(1072, 446)
-texture = ExtResource("parts")
-scale = Vector2(0.77, 0.77)
-polygon = PackedVector2Array(-51,61,-51,-17,-46,-36,-34,-51,-17,-60,10,-60,31,-46,42,-25,46,31,51,42,51,61)
-uv = PackedVector2Array(1219,640,1219,562,1224,543,1236,528,1253,519,1280,519,1301,533,1312,554,1316,610,1321,621,1321,640)
+[node name="RailCart" type="AnimatableBody2D" parent="."]
+position = Vector2(972, 484)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RailCart"]
+shape = SubResource("Rect_cart")
+one_way_collision = true
 
 [node name="ExitPortal" type="Area2D" parent="."]
 visible = false
 modulate = Color(1, 1, 1, 0)
 monitoring = false
-position = Vector2(1190, 435)
+position = Vector2(1188, 435)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("5_portal")
 
-
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitPortal"]
 shape = SubResource("Circle_portal")
-
 
 [node name="MagnetGuide" type="Node2D" parent="."]
 script = ExtResource("10_guide")
 
-
 [node name="FlashbackMentor" parent="." instance=ExtResource("9_mentor")]
 opening_law_title = "ذكرى الجد حكيم • المغناطيس الكهربائي"
-opening_arabic_text = "افتكر يا علي، المغناطيس ده بيفقد ئوته لما التيار الكهربائي يفصل."
+opening_arabic_text = "افتكر يا علي، المغناطيس ده بيفقد قوته لما التيار الكهربائي يفصل."
 opening_voice = ExtResource("16_grandpa")
-
 head_offset = Vector2(-215, -203)
-auto_play_on_start = false
+auto_play_on_start = true
+auto_play_delay = 0.5
 muted_read_sec = 4.5
 
-
 [node name="HUD" type="CanvasLayer" parent="."]
-
-

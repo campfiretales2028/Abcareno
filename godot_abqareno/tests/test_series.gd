@@ -40,92 +40,84 @@ func walk(x: float) -> void:
 func _init() -> void:
 	run.call_deferred()
 
-func capture(label: String) -> void:
-	if "--capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
-		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://.godot/series-" + label + ".png")
-
 func run() -> void:
 	var previous := SaveGame.load_progress()
 	var scene := preload("res://scenes/series_switches.tscn")
-	for first in [0,1]:
-		root.size = Vector2i(2400,1080) if first else Vector2i(1280,720)
-		level = scene.instantiate()
-		root.add_child(level)
-		current_scene = level
-		guide = level.get_node("SeriesGuide")
-		await frames(15)
-		await capture(str(first))
-		check(not guide.latched and not guide.portal.monitoring, "Exit initially closed")
-		touch(guide.salim.position, true)
-		var drag := InputEventScreenDrag.new()
-		drag.position = guide.get_canvas_transform() * (guide.salim.position + Vector2(80,0))
-		root.push_input(drag, true)
-		touch(guide.salim.position, false)
-		check(not guide.selected, "Dragging must not select Salim")
-		await walk(guide.PADS[first])
-		check(guide.pressed[first] and not guide.latched, "First contact only")
-		check(guide.salim.speaking and guide.sfx.is_voice_playing() and guide.sfx._voice_player.stream == guide.OFFER, "Salim offer missing")
-		await walk(guide.PADS[1-first])
-		check(not guide.pressed[first] and guide.pressed[1-first] and not guide.latched, "Solo crossing must release first switch")
-		await frames(150)
-		check(guide._reminded, "Missing mentor")
-		check(guide.mentor.opening_voice != null and guide.sfx.is_voice_playing(), "Hakim's hint was silent")
-		if first == 1:
-			guide.mentor.toggle_or_replay()
-			await frames(60)
-			check(not guide.sfx.is_voice_playing(), "Hint audio continued after dismiss")
-			guide.mentor.toggle_or_replay()
-			await frames(5)
-			check(guide.sfx.is_voice_playing(), "Manual hint did not replay Hakim's voice")
-		if first == 0:
-			await walk(1165)
-			check(guide.ali.position.x < 1105 and not level._level_won, "Closed gate bypassed")
-			await walk(guide.PADS[1-first])
-		tap(guide.salim.position)
-		check(guide.selected, "Salim tap")
-		check(not guide.sfx.is_voice_playing(), "Salim selection should dismiss the memory")
-		tap(Vector2(guide.PADS[1-first],545))
-		check(guide.sfx.is_voice_playing() and guide.sfx._voice_player.stream == guide.ANSWER, "Missing command acknowledgement")
-		await frames(140)
-		check(not guide.latched and guide.destination == 1-first, "Sharing one switch cannot open door")
-		tap(guide.salim.position)
-		tap(Vector2(guide.PADS[first],545))
-		check(not guide.latched, "Command should not instantly close switch")
-		await frames(45)
-		check(guide.salim.animation == &"stride" and guide.salim.feet.y > 544, "Salim needs a grounded walk")
-		await capture("walk%d" % first)
-		await frames(113)
-		check(guide.powered and guide.lifting and guide.sfx.get_loop_gain("series_coil") > 0.1, "Coil not energized")
-		check(level.get_node("WorkshopLight").coil.energy > 0.1, "Missing coil light")
-		check(guide.sfx.get_loop_gain("gate_grind") > 0.1, "Gate audio stopped during lift")
-		await capture("live%d" % first)
-		await frames(102)
-		await capture("success%d" % first)
-		check(guide.powered and guide.salim.won, "Salim released the pad during celebration")
-		guide.sfx.set_muted(true)
-		await frames(35)
-		check(guide.sfx.get_loop_gain("series_coil") < 0.01, "Muted coil still audible")
-		guide.sfx.set_muted(false)
-		await frames(18)
-		check(guide.salim.speaking and guide.sfx.is_voice_playing() and guide.sfx._voice_player.stream == guide.EVEN, "Missing Salim closing line after unmute")
-		check(guide.latched and guide.door.position.y < 210, "Door should rise")
-		check(absf(guide.salim.feet.x - guide.PADS[first]) < 1, "Salim missed the center of the switch")
-		await walk(600)
-		check(not guide.pressed[1-first] and guide.latched, "Latch must hold")
-		check(not guide.powered and guide.sfx.get_loop_gain("series_coil") < 0.01, "Current persisted with an open switch")
-		await frames(300)
-		check(guide.portal.monitoring and guide.door.position.y < 210, "Exit accessible")
-		check(previous == SaveGame.load_progress(), "Campaign checkpoint changed")
-		await walk(1165)
-		check(level._level_won, "Cannot finish")
-		check(guide.ali.get_node("AnimatedSprite2D").material == guide.ali.pose_material, "Ali lost the workshop lighting during victory")
-		paused = false
-		level.free()
-		await frames(5)
-		print("Series route ", first, " OK=", not failed)
-	# Allow the audio mixer to release the last scene's voices at fixed FPS.
+	level = scene.instantiate()
+	level.scene_file_path = ""
+	root.add_child(level)
+	current_scene = level
+	guide = level.get_node("SeriesGuide")
+
+	# Grandpa auto-plays at start.
+	await frames(40)
+	check(guide.mentor.is_showing(), "Grandpa auto-plays opening lesson in Series")
+	guide.mentor.dismiss()
+	await frames(30)
+	check(not guide.latched and not guide.portal.monitoring, "Exit initially closed")
+	check(absf(guide.crate.position.x - 180.0) < 25.0, "Crate starts near Pad 1")
+
+	# Push Crate onto Pad 1 (256) as Ali walks right from x=95.
+	await walk(218.0)
+	check(guide.pressed[0] and absf(guide.crate.position.x - guide.PADS[0]) <= guide.HALF_WIDTH, "Crate holds Pad 1 (x=%.1f)" % guide.crate.position.x)
+
+	# Command Salim onto Pad 2 (542) -> Gate 1 rises!
+	tap(guide.salim.position)
+	check(guide.selected, "Salim selected")
+	tap(Vector2(guide.PADS[2], 545))
+	check(guide.selected, "Salim cannot target Pad 3 while Gate 1 is closed")
+	tap(Vector2(guide.PADS[1], 545))
+	await frames(130)
+	check(guide.gate1_powered and guide.first_gate.position.y <= 210.0, "Gate 1 opened with Crate on 1 + Salim on 2 (y=%.1f)" % guide.first_gate.position.y)
+
+	# Move Salim off Pad 2 -> electricity stops -> Gate 1 drops slowly!
+	var open_y: float = guide.first_gate.position.y
+	tap(guide.salim.position)
+	tap(Vector2(guide.PADS[0], 545))
+	await frames(90)
+	check(not guide.gate1_powered and guide.first_gate.position.y > open_y + 20.0 and guide.first_gate.position.y < 430.0,
+		"Gate 1 drops slowly when power stops (y=%.1f)" % guide.first_gate.position.y)
+
+	# Put Salim back on Pad 2 -> Gate 1 rises again and stays open!
+	tap(guide.salim.position)
+	tap(Vector2(guide.PADS[1], 545))
+	await frames(140)
+	check(guide.gate1_powered and guide.first_gate.position.y <= 210.0, "Gate 1 reopened with Crate + Salim")
+
+	# Ali hops right over the crate on Pad 1 (leaving it holding Pad 1) and walks past open Gate 1 onto Pad 3 (925)!
+	var origin := Vector2(600, 325)
+	touch(origin, true)
+	var jump_right := InputEventScreenDrag.new()
+	jump_right.position = guide.get_canvas_transform() * (origin + Vector2(100, -100))
+	root.push_input(jump_right, true)
+	await frames(45)
+	touch(origin, false)
+	await frames(14)
+	await walk(guide.PADS[2])
+	for f in 180:
+		if guide.salim_escaping:
+			break
+		await physics_frame
+	check(guide.salim_escaping and guide.door.position.y <= 235.0 and guide.portal.monitoring, "Salim runs when both Gate 1 and Gate 2 are open")
+
+	# Verify the last door actually starts dropping slowly once Salim leaves Pad 2, while Ali & Salim race to the exit!
+	for f in 60:
+		if not guide.gate2_powered:
+			break
+		await physics_frame
+	var door_top_y: float = guide.door.position.y
+	await frames(45)
+	check(not guide.gate2_powered and guide.door.position.y > door_top_y + 15.0 and guide.door.position.y < 330.0,
+		"Last door drops slowly when power stops (y %.1f -> %.1f)" % [door_top_y, guide.door.position.y])
+	check(guide.salim.feet.x > 800.0, "Salim is sprinting toward the exit behind Ali (x=%.1f)" % guide.salim.feet.x)
+	check(previous == SaveGame.load_progress(), "Campaign checkpoint unchanged")
+
+	await walk(1165)
+	check(level._level_won, "Ali exits before the last door closes")
+	paused = false
+	level.free()
 	for i in 25:
 		OS.delay_msec(5)
 		await process_frame
+	print("Series continuous+crate+run OK=", not failed)
 	quit(1 if failed else 0)

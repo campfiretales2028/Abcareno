@@ -16,6 +16,7 @@ var speaking := false
 var listening := false
 var won := false
 var speed := 0.0
+var move_speed := SPEED
 var distance := 0.0
 var clock := 0.0
 var settle := 0.0
@@ -33,9 +34,17 @@ func _ready() -> void:
 
 func command(x: float) -> void:
 	target = x
+	move_speed = SPEED
 	listening = false
 	speaking = false
 	attention = 0.14
+
+func run_to(x: float) -> void:
+	target = x
+	move_speed = 340.0
+	listening = false
+	speaking = false
+	attention = 0.0
 
 func celebrate() -> void:
 	won = true
@@ -49,7 +58,7 @@ func _physics_process(delta: float) -> void:
 	settle = maxf(0, settle - delta)
 	var gap := target - feet.x
 	if absf(gap) > 0.01 and attention <= 0:
-		var desired := signf(gap) * minf(SPEED, sqrt(2.0 * ACCEL * absf(gap)))
+		var desired := signf(gap) * minf(move_speed, sqrt(2.0 * ACCEL * absf(gap)))
 		speed = move_toward(speed, desired, ACCEL * delta)
 		var before := feet.x
 		feet.x = move_toward(feet.x, target, absf(speed) * delta) if speed * gap >= 0 else feet.x + speed * delta
