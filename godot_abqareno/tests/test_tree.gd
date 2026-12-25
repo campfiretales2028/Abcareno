@@ -23,7 +23,7 @@ func run() -> void:
 	root.add_child(hub)
 	await process_frame
 	var status: Dictionary = hub.get_leaf_statuses()
-	check(status.size() == 5 and status[hub.ELECTRIC] != "locked","Five playable nodes, electricity independent")
+	check(status.size() == 5 and status[hub.ELECTRIC] != "locked" and status[hub.SERIES] != "locked","Five playable nodes, electricity independent")
 	check(not hub._details.visible, "No overlapping titles before selection")
 	for i in hub.LEVEL_ORDER.size():
 		var level = load(hub.LEVEL_ORDER[i]).instantiate()

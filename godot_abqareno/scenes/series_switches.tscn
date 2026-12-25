@@ -1,0 +1,162 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/sfx_manager.gd" id="2_sfx"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="3_player"]
+[ext_resource type="Script" path="res://scripts/portal.gd" id="5_portal"]
+[ext_resource type="Script" path="res://scripts/cinematic_camera.gd" id="6_cam"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/kid_sprite_frames.tres" id="8_frames"]
+[ext_resource type="PackedScene" path="res://scenes/flashback_mentor.tscn" id="9_mentor"]
+[ext_resource type="Script" path="res://scripts/series_switches.gd" id="10_guide"]
+[ext_resource type="Texture2D" path="res://assets/conductors/bg_workshop.jpg" id="12_bg"]
+[ext_resource type="SpriteFrames" path="res://assets/conductors/salim_frames.tres" id="13_salim"]
+[ext_resource type="Script" path="res://scripts/series_salim.gd" id="14_salim_motion"]
+[ext_resource type="AudioStream" path="res://assets/sfx/series_coil.wav" id="15_coil"]
+[ext_resource type="AudioStream" path="res://assets/conductors/voice/grandpa_series.wav" id="16_hakim"]
+[ext_resource type="Script" path="res://scripts/series_lighting.gd" id="18_light"]
+
+[ext_resource type="Texture2D" path="res://assets/conductors/electric_door.png" id="17_door"]
+
+[sub_resource type="CapsuleShape2D" id="Capsule_player"]
+radius = 13.0
+height = 54.0
+
+[sub_resource type="CapsuleShape2D" id="Capsule_crouch"]
+radius = 13.0
+height = 32.0
+
+[sub_resource type="RectangleShape2D" id="Rect_floor"]
+size = Vector2(1400, 200)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall"]
+size = Vector2(60, 820)
+
+[sub_resource type="RectangleShape2D" id="Rect_door"]
+size = Vector2(120, 230)
+
+[sub_resource type="CircleShape2D" id="Circle_portal"]
+radius = 46.0
+
+[node name="SeriesSwitches" type="Node2D"]
+script = ExtResource("1_main")
+level_title = "الكهرباء • إيد واحدة ماتسقفش"
+level_hint = "اسحب يمين أو شمال واثبت بإصبعك علشان تمشي. جرّب تقف على زر."
+next_level_scene = ""
+world_height = 760.0
+auto_explain_law = false
+standalone_practice = true
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Backdrop" type="TextureRect" parent="Background"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("12_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="SfxManager" type="Node" parent="."]
+script = ExtResource("2_sfx")
+series_coil_loop = ExtResource("15_coil")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+process_callback = 0
+position = Vector2(640, 360)
+script = ExtResource("6_cam")
+target_path = NodePath("")
+
+[node name="Player" type="CharacterBody2D" parent="." groups=["player"]]
+position = Vector2(190, 518)
+z_index = 6
+collision_layer = 2
+collision_mask = 13
+script = ExtResource("3_player")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player"]
+position = Vector2(0, -44)
+scale = Vector2(0.5, 0.5)
+sprite_frames = ExtResource("8_frames")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+shape = SubResource("Capsule_player")
+
+[node name="CrouchCollisionShape2D" type="CollisionShape2D" parent="Player"]
+position = Vector2(0, 11)
+shape = SubResource("Capsule_crouch")
+disabled = true
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(640, 645)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("Rect_floor")
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-30, 360)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("Rect_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(1240, 360)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("Rect_wall")
+
+[node name="Salim" type="AnimatedSprite2D" parent="."]
+z_index = 4
+position = Vector2(585, 486)
+script = ExtResource("14_salim_motion")
+scale = Vector2(0.197, 0.197)
+sprite_frames = ExtResource("13_salim")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="ElectricDoor" type="AnimatableBody2D" parent="."]
+position = Vector2(1165, 430)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="ElectricDoor"]
+scale = Vector2(0.395, 0.395)
+texture = ExtResource("17_door")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ElectricDoor"]
+shape = SubResource("Rect_door")
+
+[node name="ExitPortal" type="Area2D" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0)
+monitoring = false
+position = Vector2(1165, 500)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("5_portal")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitPortal"]
+shape = SubResource("Circle_portal")
+
+[node name="SeriesGuide" type="Node2D" parent="."]
+script = ExtResource("10_guide")
+
+[node name="WorkshopLight" type="Node2D" parent="."]
+script = ExtResource("18_light")
+
+[node name="FlashbackMentor" parent="." instance=ExtResource("9_mentor")]
+opening_law_title = "ذكرى الجد حكيم • المفاتيح على التوالي"
+opening_voice = ExtResource("16_hakim")
+opening_arabic_text = "يا علي، المفتاحين دول على التوالي. لازم الاتنين يتقفلوا في نفس الوقت علشان التيار يعدّي."
+
+head_offset = Vector2(-215, -203)
+auto_play_on_start = false
+muted_read_sec = 4.5
+
+[node name="HUD" type="CanvasLayer" parent="."]

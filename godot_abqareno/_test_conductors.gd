@@ -194,6 +194,12 @@ func _init() -> void:
 	_check(SaveGame.load_progress() == previous and SaveGame.is_level_completed(scene.resource_path), "replay preserves checkpoint and completion")
 	_check(not TreeOfKnowledge.LEVEL_ORDER.has(scene.resource_path), "standalone practice excluded from unlock chain")
 	paused = false
+	# Stop the replay's ambience before tearing down the fixed-FPS test runner.
+	if current_scene:
+		current_scene.queue_free()
+	for i in 25:
+		OS.delay_msec(5)
+		await process_frame
 
 	if _failures.is_empty():
 		print("ALL CONDUCTORS TESTS PASSED")

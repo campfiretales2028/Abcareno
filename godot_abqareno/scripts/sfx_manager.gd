@@ -39,6 +39,7 @@ const LOOP_BASE_DB := {
 	"roll": -8.5,
 	"creak": -11.5,
 	"gate_grind": -10.0,
+	"series_coil": -14.0,
 }
 
 const _CATEGORY_BUS := {
@@ -184,6 +185,7 @@ const _HUMANIZED_CATEGORIES := {
 @export var roll_loop: AudioStream = preload("res://assets/sfx/roll_loop.wav")
 @export var creak_loop: AudioStream = preload("res://assets/sfx/creak_loop.wav")
 @export var gate_grind_loop: AudioStream = preload("res://assets/sfx/gate_grind_loop.wav")
+@export var series_coil_loop: AudioStream
 
 @export_group("Ambience & Music")
 @export var ambient_meadow_loop: AudioStream = preload("res://assets/sfx/ambient_meadow.wav")
@@ -292,6 +294,8 @@ func _setup_physics_loops() -> void:
 		"creak": creak_loop,
 		"gate_grind": gate_grind_loop,
 	}
+	if series_coil_loop:
+		loop_streams["series_coil"] = series_coil_loop
 	for channel in loop_streams.keys():
 		var p := AudioStreamPlayer.new()
 		p.stream = _ensure_loop(loop_streams[channel] as AudioStream)

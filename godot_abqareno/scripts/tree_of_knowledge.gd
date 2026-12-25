@@ -8,8 +8,8 @@ const LEVEL_ORDER: Array[String] = [
 	"res://scenes/level_3.tscn",
 ]
 const ELECTRIC := "res://scenes/conductors_1.tscn"
-const STORM := "res://scenes/storm_1.tscn"
-const ELECTRIC_SCENES: Array[String] = [ELECTRIC, STORM]
+const SERIES := "res://scenes/series_switches.tscn"
+const ELECTRIC_SCENES: Array[String] = [ELECTRIC, SERIES]
 const GOLD := Color("#ffda83")
 const TEAL := Color("#86f9da")
 const INK := Color("#102833")
@@ -19,7 +19,7 @@ const LEVELS := [
 	{"scene": LEVEL_ORDER[1], "title": "ممرّ الغروب", "subtitle": "الطاقة والزخم", "point": Vector2(1345, 742)},
 	{"scene": LEVEL_ORDER[2], "title": "معبر الطاحونة", "subtitle": "قاعدة أرخميدس والطفو", "point": Vector2(1552, 777)},
 	{"scene": ELECTRIC, "title": "الطريق المقطوع", "subtitle": "الموصلات والعوازل", "point": Vector2(452, 740)},
-	{"scene": STORM, "title": "ليلة العاصفة", "subtitle": "الفيوز والمغناطيس الكهربائي", "point": Vector2(700, 760)},
+	{"scene": SERIES, "title": "إيد واحدة ماتسقفش", "subtitle": "مفتاحان على التوالي", "point": Vector2(700, 760)},
 ]
 
 const ALI_PORTRAIT := preload("res://assets/sprites/kid/idle_1.png")
