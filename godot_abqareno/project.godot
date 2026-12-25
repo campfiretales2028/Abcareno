@@ -12,14 +12,12 @@ config_version=5
 
 config/name="عبقرينو - Abqareno"
 config/description="لعبة ألغاز فيزيائية مستوحاة من Limbo بأسلوب كرتوني بسيط"
-config/version="1.0.0"
+config/version="1.0.5"
 run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.png"
 
 [autoload]
-
-_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]
 
