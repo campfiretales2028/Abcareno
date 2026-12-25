@@ -77,7 +77,7 @@ func run() -> void:
 	await frames(14)
 	check(guide.salim.speaking and guide.bridge_shape.disabled, "Salim line")
 	tap(guide.lever.position)
-	await frames(310)
+	await frames(380)
 	check(guide.mentor.is_showing() and guide.powered and guide.bridge_shape.disabled, "Lesson and bridge interlock")
 	await frames(155)
 	check(not guide.powered and guide.box.position.y == guide.lower_stop and not guide.bridge_shape.disabled and not guide.portal.monitoring, "Release and fall")

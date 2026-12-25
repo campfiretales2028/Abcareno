@@ -14,6 +14,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/conductors/salim_frames.tres" id="13_salim"]
 [ext_resource type="Script" path="res://scripts/series_salim.gd" id="14_salim_motion"]
 [ext_resource type="AudioStream" path="res://assets/sfx/series_coil.wav" id="15_coil"]
+[ext_resource type="AudioStream" path="res://assets/conductors/voice/grandpa_magnet.wav" id="16_grandpa"]
 
 
 
@@ -185,7 +186,7 @@ polygon = PackedVector2Array(-108,12,-74,-27,108,-27,104,27,-108,27)
 uv = PackedVector2Array(222,626,256,587,438,587,434,641,222,641)
 
 [node name="Lever" type="Polygon2D" parent="."]
-position = Vector2(976, 446)
+position = Vector2(1012, 446)
 texture = ExtResource("parts")
 scale = Vector2(0.77, 0.77)
 polygon = PackedVector2Array(-51,61,-51,-17,-46,-36,-34,-51,-17,-60,10,-60,31,-46,42,-25,46,31,51,42,51,61)
@@ -212,6 +213,7 @@ script = ExtResource("10_guide")
 [node name="FlashbackMentor" parent="." instance=ExtResource("9_mentor")]
 opening_law_title = "ذكرى الجد حكيم • المغناطيس الكهربائي"
 opening_arabic_text = "افتكر يا علي، المغناطيس ده بيفقد قوته لما التيار الكهربائي ينقطع."
+opening_voice = ExtResource("16_grandpa")
 
 head_offset = Vector2(-215, -203)
 auto_play_on_start = false

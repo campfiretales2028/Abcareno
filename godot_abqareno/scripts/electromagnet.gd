@@ -6,6 +6,8 @@ const GOLD := Color("#ffcf70")
 @onready var upper_stop: float = rails.position.y - rails.SHOE_Y
 @onready var lower_stop: float = upper_stop + rails.TRAVEL
 const ANSWER := preload("res://assets/conductors/voice/salim_ok.wav")
+const STRANDED := preload("res://assets/conductors/voice/salim_stranded.wav")
+const WAIT_LINE := preload("res://assets/conductors/voice/ali_wait.wav")
 enum Phase { ASK, WAIT, CROSS, TALK, LEVER, EXTEND, FOLLOW, EXIT }
 
 @onready var ali: AbqarenoPlayer = $"../Player"
@@ -79,11 +81,13 @@ func _near_lever() -> bool:
 func _conversation() -> void:
 	phase = Phase.TALK
 	salim.speaking = true
+	sfx.play_voice(STRANDED)
 	_hint("سليم • أيوه حلو، وإنت عديت… أنا بقى هعيش هنا؟!")
-	await get_tree().create_timer(2.6).timeout
+	await get_tree().create_timer(STRANDED.get_length() + 0.25).timeout
 	salim.speaking = false
+	sfx.play_voice(WAIT_LINE)
 	_hint("علي • اصبر يا عم، بدورلك على طريقة تعدي بيها.")
-	await get_tree().create_timer(2.5).timeout
+	await get_tree().create_timer(WAIT_LINE.get_length() + 0.25).timeout
 	mentor.replay_current()
 	phase = Phase.LEVER
 	_hint("قرّب من الذراع والمسها علشان تنزّل الجسر.")
@@ -93,6 +97,7 @@ func _conversation() -> void:
 func _extend() -> void:
 	phase = Phase.EXTEND
 	deck.visible = true
+	deck.scale.x = bridge_shape.shape.size.x / 710.0
 	sfx.play("switch_lock", -7)
 	_hint("الجسر بينزل… استنى سليم يعدّي.")
 
@@ -113,7 +118,9 @@ func _physics_process(delta: float) -> void:
 				_conversation()
 		Phase.EXTEND:
 			extension = move_toward(extension, 1.0, delta / 1.35)
-			deck.scale.x = extension * bridge_shape.shape.size.x / deck.region_rect.size.x
+			deck.region_rect.size.x = 710.0 * extension
+			deck.offset.x = -710.0 * extension
+			rails.modulate.a = 1.0 - 0.55 * extension
 			sfx.set_loop_target("gate_grind", 0.55)
 			if extension == 1:
 				bridge_shape.disabled = false
@@ -121,8 +128,10 @@ func _physics_process(delta: float) -> void:
 				phase = Phase.FOLLOW
 				salim.command(1075)
 				_hint("سليم ساب المفتاح، فالتيار انقطع والصندوق نزل.")
-		Phase.FOLLOW:
-			if salim.feet.x == salim.target:
+		Phase.FOLLOW, Phase.EXIT:
+			if mentor.is_showing() and not sfx.is_voice_playing():
+				mentor.dismiss()
+			if phase == Phase.FOLLOW and salim.feet.x == salim.target:
 				phase = Phase.EXIT
 				salim.celebrate()
 				portal.monitoring = true
@@ -156,7 +165,40 @@ func _lamp(p: Vector2, color: Color, radius: float) -> void:
 	draw_circle(p, radius, color)
 	draw_circle(p + Vector2(-2,-2), radius*0.45, Color.WHITE)
 
+func _circuit() -> void:
+	# Readable loop: battery -> Salim's pad -> up the wall -> across -> coil,
+	# black return beside it. Flow dots only while current actually runs.
+	var red := PackedVector2Array([Vector2(128,606), Vector2(128,545), Vector2(165,498), pad.position + Vector2(-40,14), pad.position + Vector2(40,14), Vector2(300,498), Vector2(300,120), Vector2(605,120), Vector2(632,86)])
+	var black := PackedVector2Array([Vector2(648,86), Vector2(648,104), Vector2(315,104), Vector2(315,512), Vector2(185,512), Vector2(185,606)])
+	var red_col := Color("#ff5a3c") if powered else Color("#7a3527")
+	var black_col := Color("#3d6bff") if powered else Color("#2c3a5e")
+	for path in [red, black]:
+		draw_polyline(path, Color(0,0,0,0.45), 9, true)
+		draw_polyline(path, red_col if path == red else black_col, 5, true)
+	if powered:
+		for path in [red, black]:
+			var total := 0.0
+			for i in path.size() - 1:
+				total += path[i].distance_to(path[i+1])
+			for j in 14:
+				var d: float = fmod(_clock * 260.0 + j * total / 14.0, total)
+				for i in path.size() - 1:
+					var seg: float = path[i].distance_to(path[i+1])
+					if d <= seg:
+						draw_circle(path[i].lerp(path[i+1], d / seg), 3.2, Color("#ffd76a"))
+						break
+					d -= seg
+
 func _draw() -> void:
+	_circuit()
+	# Iron crate body under the slab so the box reads as a box, not a platform.
+	var top := box.position + Vector2(0, 46)
+	draw_colored_polygon(PackedVector2Array([top+Vector2(-108,0), top+Vector2(108,0), top+Vector2(96,52), top+Vector2(-96,52)]), Color("#39404d"))
+	draw_polyline(PackedVector2Array([top+Vector2(-108,0), top+Vector2(108,0), top+Vector2(96,52), top+Vector2(-96,52), top+Vector2(-108,0)]), Color("#151a22"), 4, true)
+	draw_line(top+Vector2(-96,6), top+Vector2(96,46), Color("#596273"), 5, true)
+	draw_line(top+Vector2(96,6), top+Vector2(-96,46), Color("#596273"), 5, true)
+	for rx in [-92,-46,0,46,92]:
+		draw_circle(top+Vector2(rx,8), 3.5, GOLD)
 	for side in [-1,1]:
 		var shoe := box.position + Vector2(side * 120, rails.SHOE_Y + 8)
 		draw_rect(Rect2(shoe - Vector2(15,8), Vector2(30,16)), Color("#35242a"))
