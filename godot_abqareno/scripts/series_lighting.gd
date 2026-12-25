@@ -4,7 +4,7 @@ extends Node2D
 # Multiplying after the sprites preserves Ali's existing idle and blink shader.
 const LIGHT_MAP: Texture2D = preload("res://assets/conductors/workshop_light.png")
 @onready var guide = $"../SeriesGuide"
-@onready var ali: CharacterBody2D = $"../Player"
+@onready var ali: AbqarenoPlayer = $"../Player"
 @onready var salim = $"../Salim"
 var coil: PointLight2D
 var pads: Array[PointLight2D] = []
@@ -55,8 +55,12 @@ func _light(texture: Texture2D, center: Vector2, diameter: float) -> PointLight2
 func _process(delta: float) -> void:
 	var power := 0.64 + 0.09 * sin(TAU * guide.circuit.current / guide.circuit.PULSE_SECONDS)
 	coil.energy = move_toward(coil.energy, power if guide.powered else 0.0, delta * 6)
+	var bounce := 0.0
 	for i in pads.size():
 		pads[i].energy = guide.circuit.travel[i] * (0.32 if guide.powered else 0.1)
+		var distance := absf(ali.position.x - pads[i].position.x)
+		bounce += pads[i].energy * (1.0 - smoothstep(45.0, 112.0, distance)) * 0.65
+	ali.pose_material.set_shader_parameter("bounce", bounce)
 	queue_redraw()
 
 func _draw() -> void:

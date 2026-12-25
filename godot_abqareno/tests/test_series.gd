@@ -119,6 +119,7 @@ func run() -> void:
 		check(previous == SaveGame.load_progress(), "Campaign checkpoint changed")
 		await walk(1165)
 		check(level._level_won, "Cannot finish")
+		check(guide.ali.get_node("AnimatedSprite2D").material == guide.ali.pose_material, "Ali lost the workshop lighting during victory")
 		paused = false
 		level.free()
 		await frames(5)

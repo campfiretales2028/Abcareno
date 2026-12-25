@@ -11,7 +11,6 @@ func play(target: AnimatedSprite2D) -> void:
 	sprite = target
 	sprite.z_index = 6
 	z_index = 7
-	sprite.material = null
 	sprite.rotation = 0
 	# Hop and particle dimensions were tuned for the valley's standing sprite.
 	size_ratio = sprite.scale.y / (0.31 * AbqarenoPlayer.SPRITE_MAGNIFICATION)

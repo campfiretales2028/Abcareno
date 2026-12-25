@@ -144,7 +144,7 @@ func _unlock() -> void:
 		mentor.dismiss()
 		salim.speaking = true
 		sfx.play_voice(EVEN)
-		_hint("سليم • كده بقينا خالصين يا عبقري! إيد واحدة ما تسقفش!")
+		_hint("سليم • كده بقينا خالصين يا عبقري! إيد لوحدها متسقفش!")
 	)
 	lift.tween_interval(EVEN.get_length() + 0.15)
 	lift.tween_callback(func():

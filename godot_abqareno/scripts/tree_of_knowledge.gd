@@ -9,7 +9,8 @@ const LEVEL_ORDER: Array[String] = [
 ]
 const ELECTRIC := "res://scenes/conductors_1.tscn"
 const SERIES := "res://scenes/series_switches.tscn"
-const ELECTRIC_SCENES: Array[String] = [ELECTRIC, SERIES]
+const MAGNET := "res://scenes/electromagnet.tscn"
+const ELECTRIC_SCENES: Array[String] = [ELECTRIC, SERIES, MAGNET]
 const GOLD := Color("#ffda83")
 const TEAL := Color("#86f9da")
 const INK := Color("#102833")
@@ -19,7 +20,8 @@ const LEVELS := [
 	{"scene": LEVEL_ORDER[1], "title": "ممرّ الغروب", "subtitle": "الطاقة والزخم", "point": Vector2(1345, 742)},
 	{"scene": LEVEL_ORDER[2], "title": "معبر الطاحونة", "subtitle": "قاعدة أرخميدس والطفو", "point": Vector2(1552, 777)},
 	{"scene": ELECTRIC, "title": "الطريق المقطوع", "subtitle": "الموصلات والعوازل", "point": Vector2(452, 740)},
-	{"scene": SERIES, "title": "إيد واحدة ماتسقفش", "subtitle": "مفتاحان على التوالي", "point": Vector2(700, 760)},
+	{"scene": SERIES, "title": "إيد واحدة متسقفش", "subtitle": "مفتاحان على التوالي", "point": Vector2(700, 760)},
+	{"scene": MAGNET, "title": "قوة المغناطيس", "subtitle": "المغناطيس الكهربائي", "point": Vector2(885, 685)},
 ]
 
 const ALI_PORTRAIT := preload("res://assets/sprites/kid/idle_1.png")
@@ -370,7 +372,7 @@ func _draw_lantern(i: int) -> void:
 	elif entry.status == "completed":
 		button.draw_polyline(PackedVector2Array([badge+Vector2(-7,0), badge+Vector2(-2,5), badge+Vector2(7,-5)]), color, 3, true)
 	else:
-		var number := (1 if entry.scene == ELECTRIC else 2) if entry.scene in ELECTRIC_SCENES else i + 1
+		var number := ELECTRIC_SCENES.find(entry.scene) + 1 if entry.scene in ELECTRIC_SCENES else i + 1
 		button.draw_string(ThemeDB.fallback_font, badge + Vector2(-14, 6), str(number), HORIZONTAL_ALIGNMENT_CENTER, 28, 17, color)
 
 

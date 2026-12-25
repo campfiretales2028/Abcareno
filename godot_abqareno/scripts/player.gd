@@ -4,6 +4,9 @@ extends CharacterBody2D
 
 signal died
 
+# Optional scene lighting uses idle_seconds < 0 for the original moving frames.
+@export var pose_material: ShaderMaterial
+
 enum ClimbState { NONE, LEDGE_GRAB, LEDGE_MANTLE, CLIMBING }
 
 # Realistic Earth-scale physics (100 px = 1 meter -> g = 9.8 m/s² = 980 px/s²)
@@ -180,7 +183,11 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		queue_redraw()
 		return
-	_idle_material.shader = preload("res://scripts/kid_idle.gdshader")
+	if pose_material:
+		_idle_material = pose_material
+		sp.material = pose_material
+	else:
+		_idle_material.shader = preload("res://scripts/kid_idle.gdshader")
 	var excl := [get_rid()]
 	_push_ray_query = PhysicsRayQueryParameters2D.create(Vector2.ZERO, Vector2.ZERO, 13)
 	_push_ray_query.exclude = excl
@@ -205,6 +212,9 @@ func prepare_victory_sprite() -> AnimatedSprite2D:
 	# A landing or takeoff can leave the sprite temporarily stretched.
 	_sprite.scale = _base_sprite_scale
 	_sprite.position = _base_sprite_pos
+	_sprite.material = pose_material
+	if pose_material:
+		pose_material.set_shader_parameter("idle_seconds", -1.0)
 	return _sprite
 
 
@@ -1052,8 +1062,10 @@ func _update_visual_and_dust(delta: float, grounded: bool) -> void:
 			_idle_seconds += delta
 			_idle_material.set_shader_parameter("idle_seconds", _idle_seconds)
 			sp.material = _idle_material
-		elif sp.material == _idle_material:
-			sp.material = null
+		elif sp.material == _idle_material and _idle_seconds > 0.0:
+			sp.material = pose_material
+			if pose_material:
+				pose_material.set_shader_parameter("idle_seconds", -1.0)
 			_idle_seconds = 0.0
 
 		var sy := _squash.y

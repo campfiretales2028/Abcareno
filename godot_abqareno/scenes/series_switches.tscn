@@ -14,8 +14,15 @@
 [ext_resource type="AudioStream" path="res://assets/sfx/series_coil.wav" id="15_coil"]
 [ext_resource type="AudioStream" path="res://assets/conductors/voice/grandpa_series.wav" id="16_hakim"]
 [ext_resource type="Script" path="res://scripts/series_lighting.gd" id="18_light"]
+[ext_resource type="Shader" path="res://scripts/series_ali.gdshader" id="19_ali"]
+[ext_resource type="Texture2D" path="res://assets/conductors/workshop_light.png" id="20_light_map"]
 
 [ext_resource type="Texture2D" path="res://assets/conductors/electric_door.png" id="17_door"]
+
+[sub_resource type="ShaderMaterial" id="AliLight"]
+resource_local_to_scene = true
+shader = ExtResource("19_ali")
+shader_parameter/workshop = ExtResource("20_light_map")
 
 [sub_resource type="CapsuleShape2D" id="Capsule_player"]
 radius = 13.0
@@ -39,7 +46,7 @@ radius = 46.0
 
 [node name="SeriesSwitches" type="Node2D"]
 script = ExtResource("1_main")
-level_title = "الكهرباء • إيد واحدة ماتسقفش"
+level_title = "الكهرباء • إيد واحدة متسقفش"
 level_hint = "اسحب يمين أو شمال واثبت بإصبعك علشان تمشي. جرّب تقف على زر."
 next_level_scene = ""
 world_height = 760.0
@@ -77,6 +84,7 @@ z_index = 6
 collision_layer = 2
 collision_mask = 13
 script = ExtResource("3_player")
+pose_material = SubResource("AliLight")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player"]
 position = Vector2(0, -44)
