@@ -76,7 +76,8 @@ func _tap(point: Vector2) -> void:
 			_extend()
 
 func _near_lever() -> bool:
-	return ali.is_on_floor() and ali.position.x >= 880 and absf(ali.position.x - lever.position.x) <= 118
+	# Ali pulls from beside the lever, never standing on its base.
+	return ali.is_on_floor() and ali.position.x >= lever.position.x - 125 and ali.position.x <= lever.position.x - 45
 
 func _conversation() -> void:
 	phase = Phase.TALK
@@ -126,7 +127,7 @@ func _physics_process(delta: float) -> void:
 				bridge_shape.disabled = false
 				sfx.play("iron_hit", -10)
 				phase = Phase.FOLLOW
-				salim.command(1075)
+				salim.command(1005)
 				_hint("سليم ساب المفتاح، فالتيار فصل والصندوق نزل.")
 		Phase.FOLLOW, Phase.EXIT:
 			if mentor.is_showing() and not sfx.is_voice_playing():

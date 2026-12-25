@@ -186,7 +186,7 @@ polygon = PackedVector2Array(-108,12,-74,-27,108,-27,104,27,-108,27)
 uv = PackedVector2Array(222,626,256,587,438,587,434,641,222,641)
 
 [node name="Lever" type="Polygon2D" parent="."]
-position = Vector2(1012, 446)
+position = Vector2(1072, 446)
 texture = ExtResource("parts")
 scale = Vector2(0.77, 0.77)
 polygon = PackedVector2Array(-51,61,-51,-17,-46,-36,-34,-51,-17,-60,10,-60,31,-46,42,-25,46,31,51,42,51,61)
