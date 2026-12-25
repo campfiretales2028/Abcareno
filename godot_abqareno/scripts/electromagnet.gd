@@ -127,7 +127,7 @@ func _physics_process(delta: float) -> void:
 				sfx.play("iron_hit", -10)
 				phase = Phase.FOLLOW
 				salim.command(1075)
-				_hint("سليم ساب المفتاح، فالتيار انقطع والصندوق نزل.")
+				_hint("سليم ساب المفتاح، فالتيار فصل والصندوق نزل.")
 		Phase.FOLLOW, Phase.EXIT:
 			if mentor.is_showing() and not sfx.is_voice_playing():
 				mentor.dismiss()

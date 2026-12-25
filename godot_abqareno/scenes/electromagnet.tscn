@@ -212,7 +212,7 @@ script = ExtResource("10_guide")
 
 [node name="FlashbackMentor" parent="." instance=ExtResource("9_mentor")]
 opening_law_title = "ذكرى الجد حكيم • المغناطيس الكهربائي"
-opening_arabic_text = "افتكر يا علي، المغناطيس ده بيفقد قوته لما التيار الكهربائي ينقطع."
+opening_arabic_text = "افتكر يا علي، المغناطيس ده بيفقد قوته لما التيار الكهربائي يفصل."
 opening_voice = ExtResource("16_grandpa")
 
 head_offset = Vector2(-215, -203)
