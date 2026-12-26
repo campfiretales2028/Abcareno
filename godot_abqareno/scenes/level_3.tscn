@@ -75,7 +75,7 @@ friction = 0.45
 bounce = 0.05
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_iron"]
-size = Vector2(46, 46)
+size = Vector2(56, 56)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_switch"]
 size = Vector2(120, 36)
@@ -242,7 +242,7 @@ texture = ExtResource("10_crate")
 shape = SubResource("RectangleShape2D_raft")
 
 [node name="CastIronWeight" type="RigidBody2D" parent="."]
-position = Vector2(345, 456)
+position = Vector2(345, 451)
 collision_layer = 4
 collision_mask = 13
 mass = 5.5
@@ -257,7 +257,7 @@ crate_kind = "iron"
 density = 2.6
 
 [node name="Sprite2D" type="Sprite2D" parent="CastIronWeight"]
-scale = Vector2(0.185, 0.18)
+scale = Vector2(0.225, 0.219)
 texture = ExtResource("11_iron")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CastIronWeight"]
@@ -329,8 +329,8 @@ collision_mask = 2
 script = ExtResource("8_portal")
 
 [node name="Sprite2D" type="Sprite2D" parent="ExitPortal"]
-position = Vector2(0, -13.8)
-scale = Vector2(0.306, 0.306)
+position = Vector2(0, -38.2)
+scale = Vector2(0.435, 0.435)
 texture = ExtResource("12_portal")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitPortal"]

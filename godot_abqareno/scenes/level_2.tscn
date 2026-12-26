@@ -63,7 +63,7 @@ friction = 0.16
 bounce = 0.15
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ball"]
-radius = 28.0
+radius = 30.0
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_chock"]
 friction = 0.42
@@ -209,7 +209,7 @@ is_stone_wall = true
 shape = SubResource("RectangleShape2D_ceil")
 
 [node name="SteelBall" type="RigidBody2D" parent="." unique_id=876356791]
-position = Vector2(246, 421)
+position = Vector2(246, 419)
 collision_layer = 4
 collision_mask = 13
 mass = 16.0
@@ -222,7 +222,7 @@ angular_damp = 0.05
 script = ExtResource("6_boulder")
 
 [node name="Sprite2D" type="Sprite2D" parent="SteelBall" unique_id=217983362]
-scale = Vector2(0.232, 0.244)
+scale = Vector2(0.249, 0.261)
 texture = ExtResource("10_boulder")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SteelBall" unique_id=865589224]
@@ -327,8 +327,8 @@ collision_mask = 2
 script = ExtResource("8_portal")
 
 [node name="Sprite2D" type="Sprite2D" parent="ExitPortal" unique_id=1802457423]
-position = Vector2(0, -13.8)
-scale = Vector2(0.306, 0.306)
+position = Vector2(0, -38.2)
+scale = Vector2(0.435, 0.435)
 texture = ExtResource("12_portal")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitPortal" unique_id=936675627]

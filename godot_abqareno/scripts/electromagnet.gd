@@ -12,7 +12,8 @@ extends Node2D
 const FLOOR_Y := 472.0
 const PAD1_POS := Vector2(256, 468)
 const WOOD_X := 165.0
-const IRON_START_POS := Vector2(305.0, 444.0)
+const IRON_SIZE := Vector2(72, 76)
+const IRON_START_POS := Vector2(305.0, FLOOR_Y - IRON_SIZE.y * 0.5 + 4.0)
 const LATCH1_POS := Vector2(452, 468)
 const BOOSTER_POS := Vector2(545, 425)
 const HEAVY_X := 640.0
@@ -403,7 +404,7 @@ func _physics_process(delta: float) -> void:
 	elif not latch1_hit:
 		var over_left := crate_pos.x <= 332.0
 		var over_island := crate_pos.x >= 416.0
-		var floor_limit := 444.0 if (over_left or over_island) else 610.0
+		var floor_limit := IRON_START_POS.y if (over_left or over_island) else 610.0
 		if crate_pos.y < floor_limit:
 			crate_vel_y += 980.0 * delta
 			crate_pos.y = minf(floor_limit, crate_pos.y + crate_vel_y * delta)
@@ -600,13 +601,13 @@ func _draw() -> void:
 		draw_circle(Vector2(crane_x, CRANE_Y + 86.0), 16.0 + 3.0 * sin(_clock * 14.0), Color(GOLD, 0.34))
 		if crate_held:
 			for side in [-1, 1]:
-				draw_line(Vector2(crane_x + side * 14.0, CRANE_Y + 86.0), Vector2(crate_pos.x + side * 20.0, crate_pos.y - 24.0), Color(LIVE, 0.75), 2.2, true)
+				draw_line(Vector2(crane_x + side * 14.0, CRANE_Y + 86.0), Vector2(crate_pos.x + side * 20.0, crate_pos.y - IRON_SIZE.y * 0.5 + 6.0), Color(LIVE, 0.75), 2.2, true)
 		else:
 			# Visible downward field lines (passes harmlessly through wood!)
 			for side in [-1, 0, 1]:
 				draw_line(Vector2(crane_x + side * 12.0, CRANE_Y + 88.0), Vector2(crane_x + side * 18.0, CRANE_Y + 135.0), Color(GOLD, 0.45), 2.0, true)
 
-	draw_texture_rect(TEX_IRON_CRATE, Rect2(crate_pos - Vector2(30, 32), Vector2(60, 64)), false)
+	draw_texture_rect(TEX_IRON_CRATE, Rect2(crate_pos - IRON_SIZE * 0.5, IRON_SIZE), false)
 
 	# Bridge 1 deck + live power line from orange latch into the island Power Booster
 	if bridge1_ext > 0.01:

@@ -47,7 +47,7 @@ size = Vector2(120, 230)
 radius = 46.0
 
 [sub_resource type="RectangleShape2D" id="Rect_crate"]
-size = Vector2(52, 52)
+size = Vector2(64, 64)
 
 [sub_resource type="PhysicsMaterial" id="Phys_crate"]
 friction = 0.25
@@ -162,7 +162,7 @@ texture = ExtResource("17_door")
 shape = SubResource("Rect_door")
 
 [node name="Crate" type="RigidBody2D" parent="." groups=["crates"]]
-position = Vector2(180, 519)
+position = Vector2(180, 513)
 z_index = 5
 collision_layer = 4
 collision_mask = 13
@@ -175,7 +175,7 @@ script = ExtResource("21_crate")
 crate_kind = "torque"
 
 [node name="Sprite2D" type="Sprite2D" parent="Crate"]
-scale = Vector2(0.203, 0.203)
+scale = Vector2(0.25, 0.251)
 texture = ExtResource("22_crate_tex")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Crate"]

@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bckn2xhix33xt"]
 
+[ext_resource type="Script" path="res://scripts/ridge_sign.gd" id="ridge_sign"]
 [ext_resource type="Script" uid="uid://brblusmnvhvca" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" uid="uid://dvs5h5fh34pc7" path="res://scripts/sfx_manager.gd" id="2_sfx"]
 [ext_resource type="Script" uid="uid://bi86rmg6v5em0" path="res://scripts/player.gd" id="3_player"]
@@ -71,7 +72,7 @@ friction = 0.42
 bounce = 0.02
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_crate"]
-size = Vector2(52, 52)
+size = Vector2(64, 64)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mbb35"]
 shader = ExtResource("15_mbb35")
@@ -88,7 +89,7 @@ size = Vector2(228, 540)
 size = Vector2(48, 72)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_step_crate"]
-size = Vector2(52, 52)
+size = Vector2(64, 64)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exit_vines"]
 size = Vector2(64, 130)
@@ -101,14 +102,14 @@ friction = 0.16
 bounce = 0.12
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_hill_boulder"]
-radius = 28.0
+radius = 32.0
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_chock"]
 friction = 0.3
 bounce = 0.02
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_chock"]
-size = Vector2(24, 24)
+size = Vector2(32, 32)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dam_overhang"]
 size = Vector2(64, 380)
@@ -126,7 +127,7 @@ radius = 46.0
 size = Vector2(365, 26)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ravine_crate"]
-size = Vector2(52, 52)
+size = Vector2(64, 64)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_portal"]
 radius = 46.0
@@ -253,7 +254,7 @@ position = Vector2(4.5109863, 0)
 shape = SubResource("RectangleShape2D_trunk")
 
 [node name="WoodenCrate" type="RigidBody2D" parent="." unique_id=165362992]
-position = Vector2(210, 486)
+position = Vector2(210, 480)
 collision_layer = 4
 collision_mask = 13
 mass = 4.2
@@ -268,7 +269,7 @@ script = ExtResource("6_crate")
 density = 1.2
 
 [node name="Sprite2D" type="Sprite2D" parent="WoodenCrate" unique_id=422335603]
-scale = Vector2(0.203, 0.204)
+scale = Vector2(0.25, 0.251)
 texture = ExtResource("13_crate")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="WoodenCrate" unique_id=1707986536]
@@ -300,7 +301,7 @@ flashback_caption_times = PackedFloat32Array(0.08, 8.64, 19.79, 28.13)
 shape = SubResource("RectangleShape2D_checkpoint")
 
 [node name="StepCrate" type="RigidBody2D" parent="." unique_id=2004562792]
-position = Vector2(2135, 482)
+position = Vector2(2135, 476)
 collision_layer = 4
 collision_mask = 13
 mass = 3.2
@@ -314,7 +315,7 @@ script = ExtResource("6_crate")
 density = 0.9
 
 [node name="Sprite2D" type="Sprite2D" parent="StepCrate" unique_id=1306510875]
-scale = Vector2(0.203, 0.204)
+scale = Vector2(0.25, 0.251)
 texture = ExtResource("13_crate")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StepCrate" unique_id=45762087]
@@ -346,7 +347,7 @@ flashback_caption_times = PackedFloat32Array(0.08, 6.7, 16.1, 25.79)
 shape = SubResource("RectangleShape2D_checkpoint")
 
 [node name="HillsideBoulder" type="RigidBody2D" parent="." unique_id=1542020900]
-position = Vector2(3110, 214)
+position = Vector2(3110, 210)
 collision_layer = 4
 collision_mask = 13
 mass = 6.0
@@ -359,14 +360,14 @@ angular_damp = 0.05
 script = ExtResource("19_boulder_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="HillsideBoulder" unique_id=1956842375]
-scale = Vector2(0.232, 0.244)
+scale = Vector2(0.265, 0.279)
 texture = ExtResource("12_boulder")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HillsideBoulder" unique_id=260124835]
 shape = SubResource("CircleShape2D_hill_boulder")
 
 [node name="TimberChock" type="RigidBody2D" parent="." unique_id=524043732]
-position = Vector2(3162, 234)
+position = Vector2(3162, 230)
 collision_layer = 4
 collision_mask = 13
 mass = 2.6
@@ -381,7 +382,7 @@ crate_kind = "chock"
 density = 0.7
 
 [node name="Sprite2D" type="Sprite2D" parent="TimberChock" unique_id=456073553]
-scale = Vector2(0.094, 0.094)
+scale = Vector2(0.125, 0.1255)
 texture = ExtResource("13_crate")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TimberChock" unique_id=1928814502]
@@ -446,7 +447,7 @@ script = ExtResource("11_tree_trunk")
 shape = SubResource("RectangleShape2D_ravine_trunk")
 
 [node name="RavineCrate" type="RigidBody2D" parent="." unique_id=31562565]
-position = Vector2(4071, 453)
+position = Vector2(4071, 447)
 collision_layer = 4
 collision_mask = 13
 mass = 4.8
@@ -460,7 +461,7 @@ script = ExtResource("6_crate")
 density = 1.2
 
 [node name="Sprite2D" type="Sprite2D" parent="RavineCrate" unique_id=841822708]
-scale = Vector2(0.203, 0.204)
+scale = Vector2(0.25, 0.251)
 texture = ExtResource("13_crate")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RavineCrate" unique_id=1656515090]
@@ -468,7 +469,7 @@ position = Vector2(1, 0)
 shape = SubResource("RectangleShape2D_ravine_crate")
 
 [node name="RavineCrate2" type="RigidBody2D" parent="." unique_id=2077827055]
-position = Vector2(3829, 508)
+position = Vector2(3829, 502)
 collision_layer = 4
 collision_mask = 13
 mass = 4.8
@@ -482,7 +483,7 @@ script = ExtResource("6_crate")
 density = 1.2
 
 [node name="Sprite2D" type="Sprite2D" parent="RavineCrate2" unique_id=286358926]
-scale = Vector2(0.203, 0.204)
+scale = Vector2(0.25, 0.251)
 texture = ExtResource("13_crate")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RavineCrate2" unique_id=1881877336]
@@ -496,8 +497,8 @@ collision_mask = 2
 script = ExtResource("7_portal")
 
 [node name="Sprite2D" type="Sprite2D" parent="ExitPortal" unique_id=1817158247]
-position = Vector2(0, -13.8)
-scale = Vector2(0.306, 0.306)
+position = Vector2(0, -38.2)
+scale = Vector2(0.435, 0.435)
 texture = ExtResource("14_portal")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitPortal" unique_id=491160971]
@@ -522,3 +523,8 @@ script = ExtResource("18_climb")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitVines"]
 shape = SubResource("RectangleShape2D_exit_vines")
+
+[node name="RidgeSign" type="Node2D" parent="."]
+position = Vector2(820, 389)
+z_index = 1
+script = ExtResource("ridge_sign")

@@ -693,10 +693,10 @@ func _draw_held_on_ali() -> void:
 	if held_material == "" or _player == null:
 		return
 	var facing := -1.0 if (_player.get_node("AnimatedSprite2D") as AnimatedSprite2D).flip_h else 1.0
-	var hand_pos := _player.position + Vector2(facing * 24.0, -18.0)
-	_draw_bar(hand_pos, 64.0, held_material, 12.0)
+	var hand_pos := _player.position + Vector2(facing * 34.0, -33.0)
+	_draw_bar(hand_pos, 76.0, held_material, 15.0)
 	var label := String(_mat_info(held_material).get("label", ""))
-	draw_string(ThemeDB.fallback_font, _player.position + Vector2(-34, -84), tr(label), HORIZONTAL_ALIGNMENT_CENTER, 68, 15, LIVE, TextServer.JUSTIFICATION_NONE, LocaleManager.draw_dir())
+	draw_string(ThemeDB.fallback_font, _player.position + Vector2(-34, -134), tr(label), HORIZONTAL_ALIGNMENT_CENTER, 68, 15, LIVE, TextServer.JUSTIFICATION_NONE, LocaleManager.draw_dir())
 
 
 func _draw() -> void:

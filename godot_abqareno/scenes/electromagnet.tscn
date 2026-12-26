@@ -102,7 +102,7 @@ script = ExtResource("3_player")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player"]
 position = Vector2(0, -44)
-scale = Vector2(0.45, 0.45)
+scale = Vector2(0.5, 0.5)
 sprite_frames = ExtResource("8_frames")
 animation = &"idle"
 
