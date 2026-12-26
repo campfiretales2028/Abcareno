@@ -24,4 +24,3 @@ func _draw() -> void:
 		draw_circle(Vector2(0,-31),9,EDGE)
 		draw_circle(Vector2(0,-31),6,BRASS)
 		draw_circle(Vector2(0,-31),3,EDGE)
-

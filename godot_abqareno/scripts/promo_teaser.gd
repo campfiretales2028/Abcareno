@@ -231,7 +231,7 @@ func _build_shot_5() -> void:
 	s.add_child(_shot5_title_box)
 
 	var title := _make_arabic_label(
-		"عبقرينو",
+		"الشجرة",
 		122,
 		Color(1.0, 0.91, 0.60),
 		160.0,

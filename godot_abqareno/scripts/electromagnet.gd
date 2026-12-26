@@ -121,7 +121,7 @@ func _on_parent_ready() -> void:
 
 
 func _hint(line: String) -> void:
-	get_parent()._hint_label.text = line
+	get_parent()._hint_label.text = LocaleManager.tr_text(line)
 
 
 func _play_voice(stream: AudioStream) -> void:
@@ -216,7 +216,7 @@ func set_booster(level: int) -> void:
 			sfx.play("checkpoint_ignite", -6.0, 1.1)
 		_play_voice(V_BOOST)
 		# Wait for Ali's line to finish before Grandpa's flashback starts (no voice cutoff).
-		get_tree().create_timer(V_BOOST.get_length() + 0.25).timeout.connect(func():
+		get_tree().create_timer(LocaleManager.voice_duration(V_BOOST) + 0.25).timeout.connect(func():
 			if is_instance_valid(self) and is_instance_valid(mentor) and not mentor.is_showing():
 				mentor.show_flashback(
 					"شدة المغناطيس والأقطاب", "",
@@ -248,7 +248,7 @@ func set_coil_pole(pole: int) -> void:
 		cart_bump_timer = 0.45
 		_wrong_pole_tries += 1
 		if _wrong_pole_tries >= 2:
-			_play_voice(V_POLE_SAME)
+			_play_voice(LocaleManager.dialogue_cue("salim_pole_opposite"))
 			_hint("الأزرق (S) بيجذب الأحمر (N) فالعربية ثابتة مكانها! ازاي تزُقّها؟")
 
 
@@ -359,6 +359,7 @@ func _tap(point: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	salim.speaking = sfx != null and sfx.speaking_as("salim")
 	_idle += delta
 	cart_bump_timer = maxf(0.0, cart_bump_timer - delta)
 	lock_bump_timer = maxf(0.0, lock_bump_timer - delta)
@@ -381,7 +382,6 @@ func _physics_process(delta: float) -> void:
 			salim.speaking = true
 			_play_voice(V_STRANDED)
 			_hint("سليم على الجزيرة… بص على القفل المغناطيسي الأزرق (S) جنب الباب!")
-			get_tree().create_timer(V_STRANDED.get_length() + 0.2).timeout.connect(func(): salim.speaking = false)
 
 	# Left pressure pad
 	pad1_down = absf(salim.feet.x - PAD1_POS.x) < 55.0 or (ali.is_on_floor() and absf(ali.position.x - PAD1_POS.x) < 55.0)
@@ -522,13 +522,13 @@ func _build_hud() -> void:
 	_hud_layer = CanvasLayer.new()
 	_hud_layer.layer = 6
 	add_child(_hud_layer)
-	var b_left := _make_btn("◀ ونش Q", Vector2(18, -162), 112.0, func(): move_crane(-1), false, Color(0.14, 0.36, 0.28, 0.90))
-	var b_right := _make_btn("ونش F ▶", Vector2(138, -162), 112.0, func(): move_crane(1), false, Color(0.14, 0.36, 0.28, 0.90))
-	var b_crane := _make_btn("مغناطيس E", Vector2(258, -162), 130.0, func(): toggle_crane_magnet(), false, Color(0.20, 0.34, 0.44, 0.92))
-	var b_n := _make_btn("قطب N أحمر", Vector2(-330, -162), 146.0, func(): _press_pole(1), true, Color("#992622"))
-	var b_s := _make_btn("قطب S أزرق", Vector2(-174, -162), 146.0, func(): _press_pole(-1), true, Color("#1c5b99"))
-	var b_boost := _make_btn("شدة التيار: 0", Vector2(-210, -162), 190.0, func(): set_booster((booster_level + 1) % 3), true, Color(0.18, 0.36, 0.30, 0.92))
-	var b_salim := _make_btn("نادي سليم", Vector2(18, -162), 160.0, func(): _tap(PAD1_POS if selected else salim.position), false, Color(0.18, 0.36, 0.30, 0.92))
+	var b_left := _make_btn("◀ ونش Q", Vector2(18, -194), 112.0, func(): move_crane(-1), false, Color(0.14, 0.36, 0.28, 0.90))
+	var b_right := _make_btn("ونش F ▶", Vector2(138, -194), 112.0, func(): move_crane(1), false, Color(0.14, 0.36, 0.28, 0.90))
+	var b_crane := _make_btn("مغناطيس E", Vector2(258, -194), 130.0, func(): toggle_crane_magnet(), false, Color(0.20, 0.34, 0.44, 0.92))
+	var b_n := _make_btn("قطب N أحمر", Vector2(-330, -194), 146.0, func(): _press_pole(1), true, Color("#992622"))
+	var b_s := _make_btn("قطب S أزرق", Vector2(-174, -194), 146.0, func(): _press_pole(-1), true, Color("#1c5b99"))
+	var b_boost := _make_btn("شدة التيار: 0", Vector2(-210, -194), 190.0, func(): set_booster((booster_level + 1) % 3), true, Color(0.18, 0.36, 0.30, 0.92))
+	var b_salim := _make_btn("نادي سليم", Vector2(18, -194), 160.0, func(): _tap(PAD1_POS if selected else salim.position), false, Color(0.18, 0.36, 0.30, 0.92))
 	_btns = [b_left, b_right, b_crane, b_n, b_s, b_boost, b_salim]
 
 
@@ -634,7 +634,7 @@ func _draw() -> void:
 	var b_col: Color = Color("#9aa5b1") if booster_level == 0 else (GOLD if booster_level == 1 else LIVE)
 	draw_rect(Rect2(BOOSTER_POS.x - 24, BOOSTER_POS.y - 54, 48, 22), Color(INK, 0.9), true)
 	draw_rect(Rect2(BOOSTER_POS.x - 24, BOOSTER_POS.y - 54, 48, 22), b_col, false, 2.0)
-	draw_string(ThemeDB.fallback_font, Vector2(BOOSTER_POS.x - 24, BOOSTER_POS.y - 38), b_text, HORIZONTAL_ALIGNMENT_CENTER, 48, 15, b_col)
+	draw_string(ThemeDB.fallback_font, Vector2(BOOSTER_POS.x - 24, BOOSTER_POS.y - 38), tr(b_text), HORIZONTAL_ALIGNMENT_CENTER, 48, 15, b_col)
 
 	var heavy_visual_y := heavy_block.position.y + 60.0
 	draw_line(Vector2(HEAVY_X, 232.0), Vector2(HEAVY_X, heavy_visual_y - 38.0), Color("#3b444f"), 8.0, true)

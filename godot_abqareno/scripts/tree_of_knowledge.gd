@@ -1,16 +1,16 @@
 class_name TreeOfKnowledge
 extends Control
 
-# Only the physics campaign participates in sequential unlocking.
-const LEVEL_ORDER: Array[String] = [
-	"res://scenes/level_1.tscn",
-	"res://scenes/level_2.tscn",
-	"res://scenes/level_3.tscn",
-]
 const ELECTRIC := "res://scenes/conductors_1.tscn"
 const SERIES := "res://scenes/series_switches.tscn"
 const MAGNET := "res://scenes/electromagnet.tscn"
 const ELECTRIC_SCENES: Array[String] = [ELECTRIC, SERIES, MAGNET]
+const LEVEL_ORDER: Array[String] = [
+	"res://scenes/level_1.tscn",
+	"res://scenes/level_2.tscn",
+	"res://scenes/level_3.tscn",
+	ELECTRIC, SERIES, MAGNET,
+]
 const GOLD := Color("#ffda83")
 const TEAL := Color("#86f9da")
 const INK := Color("#102833")
@@ -64,11 +64,11 @@ func _ready() -> void:
 	_build_overlay()
 	_build_ali()
 	var soon := Label.new()
-	soon.text = "فرع جديد قريبًا ✨"
+	soon.text = LocaleManager.tr_pair("فرع جديد قريبًا", "New branch coming soon")
 	soon.position = Vector2(215, 205)
 	soon.size = Vector2(280, 44)
 	soon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	soon.text_direction = Control.TEXT_DIRECTION_RTL
+	soon.text_direction = LocaleManager.text_dir()
 	soon.add_theme_font_size_override("font_size", 26)
 	soon.add_theme_color_override("font_color", Color("#e9d5ff"))
 	soon.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.16, 0.9))
@@ -100,19 +100,14 @@ func _play_bird() -> void:
 
 func _load_state() -> void:
 	var completed := SaveGame.get_completed_levels()
-	_current_scene = ""
-	for level in LEVELS:
-		if level.scene in completed:
-			_completed_count += 1
-		elif _current_scene.is_empty():
-			_current_scene = level.scene
+	_completed_count = 0
+	for path in LEVEL_ORDER:
+		if path not in completed:
+			break
+		_completed_count += 1
+	_current_scene = LEVEL_ORDER[_completed_count % LEVEL_ORDER.size()]
 	var data := SaveGame.load_progress()
-	var saved := String(data.get("scene_path", ""))
-	if saved in LEVEL_ORDER or saved in ELECTRIC_SCENES:
-		_current_scene = saved
-	if _current_scene.is_empty():
-		_current_scene = LEVEL_ORDER[0]
-	_has_resume = _completed_count > 0 or bool(data.get("has_checkpoint", false)) or _current_scene != LEVEL_ORDER[0]
+	_has_resume = _completed_count > 0 or (data.get("scene_path") == _current_scene and data.get("has_checkpoint", false))
 
 
 func _init_motes() -> void:
@@ -266,8 +261,8 @@ func _build_top_bar() -> void:
 	prog_col.add_child(top_txt)
 
 	var count_lbl := Label.new()
-	count_lbl.text = "اكتملت %d من %d" % [_completed_count, LEVELS.size()]
-	count_lbl.text_direction = Control.TEXT_DIRECTION_RTL
+	count_lbl.text = tr("اكتملت %d من %d") % [_completed_count, LEVELS.size()]
+	count_lbl.text_direction = LocaleManager.text_dir()
 	count_lbl.add_theme_font_size_override("font_size", 16)
 	count_lbl.add_theme_color_override("font_color", Color("#fef08a"))
 	top_txt.add_child(count_lbl)
@@ -275,7 +270,7 @@ func _build_top_bar() -> void:
 	var title_lbl := Label.new()
 	title_lbl.text = "شجرة المعرفة • تقدّم علي"
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_lbl.text_direction = Control.TEXT_DIRECTION_RTL
+	title_lbl.text_direction = LocaleManager.text_dir()
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	title_lbl.add_theme_font_size_override("font_size", 21)
 	title_lbl.add_theme_color_override("font_color", Color("#fff5dc"))
@@ -339,9 +334,9 @@ func _build_lanterns() -> void:
 		var level: Dictionary = LEVELS[i]
 		var path: String = level.scene
 		var status := "unlocked"
-		if SaveGame.is_level_completed(path):
+		if i < _completed_count:
 			status = "completed"
-		elif path not in ELECTRIC_SCENES and not SaveGame.is_level_unlocked(path, LEVEL_ORDER):
+		elif i > _completed_count:
 			status = "locked"
 		elif path == _current_scene:
 			status = "current"
@@ -384,7 +379,7 @@ func _draw_lantern(i: int) -> void:
 	elif entry.status == "completed":
 		button.draw_polyline(PackedVector2Array([badge+Vector2(-7,0), badge+Vector2(-2,5), badge+Vector2(7,-5)]), color, 3, true)
 	else:
-		var number := ELECTRIC_SCENES.find(entry.scene) + 1 if entry.scene in ELECTRIC_SCENES else i + 1
+		var number := i + 1
 		button.draw_string(ThemeDB.fallback_font, badge + Vector2(-14, 6), str(number), HORIZONTAL_ALIGNMENT_CENTER, 28, 17, color)
 
 
@@ -405,7 +400,7 @@ func _build_details() -> void:
 	_title = Label.new()
 	_description = Label.new()
 	for label in [_title, _description]:
-		label.text_direction = Control.TEXT_DIRECTION_RTL
+		label.text_direction = LocaleManager.text_dir()
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		text.add_child(label)
 	_title.add_theme_font_size_override("font_size", 22)
@@ -421,16 +416,16 @@ func _select(i: int) -> void:
 	var color := TEAL if entry.scene in ELECTRIC_SCENES else GOLD
 	_details.add_theme_stylebox_override("panel", _make_pill_style(Color("#102833f5"), color, 20))
 	_title.add_theme_color_override("font_color", color)
-	_title.text = LEVELS[i].title
-	_description.text = LEVELS[i].subtitle
+	_title.text = "%d • %s" % [i + 1, LocaleManager.tr_text(LEVELS[i].title)]
+	_description.text = LocaleManager.tr_text(LEVELS[i].subtitle)
 	_play.disabled = entry.status == "locked"
 	if _play.disabled:
-		_play.text = "مغلقة"
-		_description.text = "أكمل «%s» لفتح المرحلة" % LEVELS[i-1].title
+		_play.text = LocaleManager.tr_text("مغلقة")
+		_description.text = LocaleManager.tr_pair("أكمل المرحلة %d أولًا", "Finish Level %d first") % (_completed_count + 1)
 	elif entry.status == "completed":
-		_play.text = "العب مجددًا"
+		_play.text = LocaleManager.tr_text("العب مجددًا")
 	else:
-		_play.text = "متابعة" if _has_resume and entry.scene == _current_scene else "ابدأ"
+		_play.text = LocaleManager.tr_text("متابعة") if _has_resume and entry.scene == _current_scene else LocaleManager.tr_text("ابدأ")
 	_details.show()
 	_details.reset_size()
 	_position_details()
@@ -459,7 +454,7 @@ func _build_toast() -> void:
 	_toast_label = Label.new()
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_toast_label.text_direction = Control.TEXT_DIRECTION_RTL
+	_toast_label.text_direction = LocaleManager.text_dir()
 	_toast_label.add_theme_font_size_override("font_size", 17)
 	_toast_label.add_theme_color_override("font_color", Color("#fef08a"))
 	_toast_panel.add_child(_toast_label)
@@ -485,7 +480,7 @@ func _build_confirm_dialog() -> void:
 	var lbl := Label.new()
 	lbl.text = "هل تريد مسح التقدّم والبدء من جديد؟"
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.text_direction = Control.TEXT_DIRECTION_RTL
+	lbl.text_direction = LocaleManager.text_dir()
 	lbl.add_theme_font_size_override("font_size", 19)
 	lbl.add_theme_color_override("font_color", Color("#fff5dc"))
 	vbox.add_child(lbl)
@@ -577,7 +572,7 @@ func _on_new_game_pressed() -> void:
 
 
 func _launch_level(scene_path: String, resume: bool) -> void:
-	if _loading:
+	if _loading or not SaveGame.is_level_unlocked(scene_path, LEVEL_ORDER):
 		return
 	_loading = true
 	SaveGame.pending_continue = resume

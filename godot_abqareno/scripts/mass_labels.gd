@@ -26,7 +26,7 @@ func _process(_delta: float) -> void:
 func momentum_text(body: RigidBody2D) -> String:
 	# Same game units as the barricade threshold.
 	var value: Vector2 = body.momentum() if body.has_method("momentum") else body.mass * body.linear_velocity
-	return "الدفعة %d" % roundi(value.length())
+	return LocaleManager.tr_pair("الدفعة %d", "Mom. %d") % roundi(value.length())
 
 
 func _draw() -> void:
@@ -43,7 +43,7 @@ func _draw() -> void:
 		var top := to_local(shape.global_position)
 		top.y -= shape.shape.get_rect().size.y * 0.5
 		var kg: float = body.total_mass() if body.has_method("total_mass") else body.mass
-		var caption := "تقيلة قوي" if kg >= 10.0 else ("تقيلة" if kg >= 3.0 else "خفيفة")
+		var caption := LocaleManager.tr_pair("تقيلة قوي", "Very heavy") if kg >= 10.0 else (LocaleManager.tr_pair("تقيلة", "Heavy") if kg >= 3.0 else LocaleManager.tr_pair("خفيفة", "Light"))
 		var momentum := momentum_text(body)
 		var size := Vector2(WIDTH, HEIGHT)
 		var rect := Rect2(top - Vector2(size.x * 0.5, HEIGHT + 10.0 + extra_lift), size)
@@ -60,4 +60,4 @@ func _draw() -> void:
 		draw_circle(top, 2.0, PAPER)
 		draw_style_box(badge, rect)
 		draw_string(font, rect.position + Vector2(0, 15), caption, HORIZONTAL_ALIGNMENT_CENTER, WIDTH, FONT_SIZE, PAPER)
-		draw_string(font, rect.position + Vector2(0, 31), momentum, HORIZONTAL_ALIGNMENT_CENTER, WIDTH, FONT_SIZE, GOLD, TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+		draw_string(font, rect.position + Vector2(0, 31), momentum, HORIZONTAL_ALIGNMENT_CENTER, WIDTH, FONT_SIZE, GOLD, TextServer.JUSTIFICATION_NONE, LocaleManager.draw_dir())

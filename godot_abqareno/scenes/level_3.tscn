@@ -94,7 +94,7 @@ radius = 46.0
 
 [node name="Level3_Buoyancy" type="Node2D"]
 script = ExtResource("1_main")
-level_title = "الفيزياء • معبر الطاحونة"
+level_title = "المرحلة 3 / 6 • معبر الطاحونة"
 level_hint = "نزّل الطوف في المية، واقف عليه وشد الحبل لتحت عشان توصّل للضفة التانية."
 next_level_scene = "res://scenes/conductors_1.tscn"
 world_height = 760.0

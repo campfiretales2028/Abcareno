@@ -19,16 +19,53 @@ func click(point: Vector2) -> void:
 		root.push_input(event,true)
 
 func run() -> void:
+	# Exercise saves only in the test runner's isolated user directory.
+	if "--progression" in OS.get_cmdline_user_args():
+		if FileAccess.file_exists(SaveGame.SAVE_PATH):
+			push_error("Use a clean user directory for progression tests")
+			quit(1)
+			return
+		var order := TreeOfKnowledge.LEVEL_ORDER
+		for count in range(7):
+			var tree = load("res://scenes/tree_of_knowledge.tscn").instantiate()
+			root.add_child(tree)
+			var leaves: Dictionary = tree.get_leaf_statuses()
+			check(tree._completed_count == count, "Wrong completed count")
+			check(tree._current_scene == order[count % 6], "Wrong continue target")
+			for i in 6:
+				var expected := "completed" if i < count else ("current" if i == count else "locked")
+				check(leaves[order[i]] == expected, "Wrong status %d after %d" % [i, count])
+				check(SaveGame.is_level_unlocked(order[i], order) == (i <= count), "Launch guard mismatch")
+			tree.free()
+			if count < 6:
+				SaveGame.save_progress(order[count])
+				SaveGame.mark_level_completed(order[count])
+		SaveGame.clear_save()
+		SaveGame.mark_level_completed(order[4])
+		SaveGame.save_progress(order[5])
+		var legacy = load("res://scenes/tree_of_knowledge.tscn").instantiate()
+		root.add_child(legacy)
+		check(legacy._current_scene == order[0] and legacy.get_leaf_statuses()[order[4]] == "locked", "Legacy skip")
+		legacy._launch_level(order[5], true)
+		check(not legacy._loading, "Skipped prerequisites")
+		legacy.free()
+		SaveGame.clear_save()
+		print("PROGRESSION_OK=",ok)
 	var hub = load("res://scenes/tree_of_knowledge.tscn").instantiate()
 	root.add_child(hub)
 	await process_frame
 	var status: Dictionary = hub.get_leaf_statuses()
-	check(status.size() == 6 and status[hub.ELECTRIC] != "locked" and status[hub.SERIES] != "locked" and status[hub.MAGNET] != "locked","Six playable nodes, electricity independent")
+	check(status.size() == 6 and hub.LEVEL_ORDER.size() == 6, "Six campaign nodes")
 	check(not hub._details.visible, "No overlapping titles before selection")
 	for i in hub.LEVEL_ORDER.size():
-		var level = load(hub.LEVEL_ORDER[i]).instantiate()
-		check(level.next_level_scene == hub.LEVELS[i+1].scene,"Wrong next scene after " + level.scene_file_path)
-		level.free()
+		var packed: PackedScene = load(hub.LEVEL_ORDER[i])
+		var state := packed.get_state()
+		var props := {}
+		for j in state.get_node_property_count(0):
+			props[String(state.get_node_property_name(0, j))] = state.get_node_property_value(0, j)
+		var next: String = hub.LEVELS[i+1].scene if i < 5 else ""
+		check(not props.get("standalone_practice", false) and props.get("next_level_scene", "") == next, "Wrong next scene after " + packed.resource_path)
+		check(str(props.get("level_title", "")).contains("%d / 6" % (i + 1)), "Incorrect level number")
 	check(hub._ali_rect.name == "AliReading", "Reader missing")
 	var breeze: AudioStreamPlayer = hub.get_node("Breeze")
 	check(breeze.playing and breeze.stream.loop_end > 0 and breeze.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "Breeze loop missing")
@@ -63,7 +100,7 @@ func run() -> void:
 			click(point)
 			await process_frame
 			await process_frame
-			check(hub._selection == i and hub._details.visible and hub._title.text == hub.LEVELS[i].title,"Wrong selection %d" % i)
+			check(hub._selection == i and hub._details.visible and hub._title.text == "%d • %s" % [i + 1, LocaleManager.tr_text(hub.LEVELS[i].title)],"Wrong selection %d" % i)
 			check(hub._play.disabled == (status[hub.LEVELS[i].scene] == "locked"),"Incorrect lock")
 			check(not target.intersects(ali) and not hub._details.get_global_rect().intersects(ali),"Ali obscured")
 			check(not hub._details.get_global_rect().intersects(target),"Panel obscures lantern")

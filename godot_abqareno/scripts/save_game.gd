@@ -19,6 +19,7 @@ static func save_progress(scene_path: String, checkpoint_pos: Vector2 = Vector2.
 	cfg.set_value(SECTION, "checkpoint_y", checkpoint_pos.y)
 	cfg.set_value(SECTION, "section_title", section_title)
 	cfg.save(SAVE_PATH)
+	web_publish()
 
 
 static func mark_level_completed(scene_path: String) -> void:
@@ -31,6 +32,7 @@ static func mark_level_completed(scene_path: String) -> void:
 		completed.append(scene_path)
 	cfg.set_value(SECTION, "completed_levels", completed)
 	cfg.save(SAVE_PATH)
+	web_publish()
 
 
 static func get_completed_levels() -> Array[String]:
@@ -51,17 +53,13 @@ static func is_level_completed(scene_path: String) -> bool:
 
 static func is_level_unlocked(scene_path: String, order: Array[String]) -> bool:
 	var idx := order.find(scene_path)
-	if idx <= 0:
-		return true
+	if idx < 0:
+		return false
 	var completed := get_completed_levels()
-	if completed.has(order[idx - 1]) or completed.has(scene_path):
-		return true
-	var data := load_progress()
-	if not data.is_empty():
-		var cur_idx := order.find(String(data.get("scene_path", "")))
-		if cur_idx >= idx:
-			return true
-	return false
+	for i in idx:
+		if order[i] not in completed:
+			return false
+	return true
 
 
 static func _read_completed_array(cfg: ConfigFile) -> Array:
@@ -101,3 +99,40 @@ static func clear_save() -> void:
 	pending_continue = false
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	web_publish()
+
+# Only the Studio Web preset exchanges progress with the surrounding website.
+const WEB_LEVELS := ["level_1","level_2","level_3","conductors_1","series_switches","electromagnet"]
+
+static func web_restore() -> void:
+	if not OS.has_feature("studio") or not OS.has_feature("web") or not JavaScriptBridge.eval("!!window.studioSave", true):
+		return
+	var data = JSON.parse_string(str(JavaScriptBridge.eval("window.studioSave.read()",true)))
+	var cfg := ConfigFile.new()
+	if data is Dictionary and data.get("v") == 1:
+		var done := []
+		for id in data.get("done",[]):
+			if id in WEB_LEVELS:
+				done.append("res://scenes/" + str(id) + ".tscn")
+		cfg.set_value(SECTION,"completed_levels",done)
+		var cp = data.get("cp")
+		if cp is Dictionary and cp.get("id") in WEB_LEVELS.slice(0,3):
+			cfg.set_value(SECTION,"scene_path","res://scenes/" + str(cp.id) + ".tscn")
+			cfg.set_value(SECTION,"has_checkpoint",cp.active)
+			cfg.set_value(SECTION,"checkpoint_x",cp.x)
+			cfg.set_value(SECTION,"checkpoint_y",cp.y)
+	cfg.save(SAVE_PATH)
+
+static func web_publish() -> void:
+	if not OS.has_feature("studio") or not OS.has_feature("web"):
+		return
+	var data := load_progress()
+	var payload := {"v":1,"done":[],"cp":null}
+	for scene in get_completed_levels():
+		var id := scene.get_file().get_basename()
+		if id in WEB_LEVELS:
+			payload.done.append(id)
+	if not data.is_empty() and str(data.scene_path).get_file().get_basename() in WEB_LEVELS.slice(0,3):
+		var p: Vector2 = data.checkpoint_pos
+		payload.cp = {"id":str(data.scene_path).get_file().get_basename(),"x":p.x,"y":p.y,"active":data.has_checkpoint}
+	JavaScriptBridge.eval("window.studioSave && window.studioSave.write(" + JSON.stringify(payload) + ")",true)

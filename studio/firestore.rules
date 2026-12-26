@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  match /saves/{uid} {
+   function owner() {
+    return request.auth != null && request.auth.uid == uid && request.auth.token.firebase.sign_in_provider == 'google.com';
+   }
+   function validCP(cp) {
+    return cp == null || (cp is map && cp.keys().hasOnly(['id','active','x','y'])
+     && cp.id in ['level_1','level_2','level_3'] && cp.active is bool
+     && cp.x is number && cp.y is number
+     && cp.x >= -10000 && cp.x <= 10000 && cp.y >= -10000 && cp.y <= 10000);
+   }
+   function valid(d) {
+    return d.keys().hasOnly(['rev','v','done','cp']) && d.v == 1
+     && d.rev is int && d.rev > 0 && d.rev <= 9007199254740991
+     && d.done is list && d.done.size() <= 6 && d.done.toSet().size() == d.done.size()
+     && d.done.hasOnly(['level_1','level_2','level_3','conductors_1','series_switches','electromagnet'])
+     && validCP(d.cp);
+   }
+   allow get, delete: if owner();
+   allow create: if owner() && valid(request.resource.data) && request.resource.data.rev == 1;
+   allow update: if owner() && valid(request.resource.data) && request.resource.data.rev == resource.data.rev + 1;
+  }
+ }
+}

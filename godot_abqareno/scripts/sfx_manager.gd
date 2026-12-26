@@ -345,10 +345,11 @@ func set_muted(value: bool) -> void:
 
 
 func play_voice(stream: AudioStream, volume_db: float = 0.0) -> void:
-	if _voice_player == null or stream == null:
+	if _voice_player == null:
 		return
 	_voice_player.stop()
-	if muted:
+	stream = LocaleManager.get_voice_stream(stream)
+	if stream == null or muted:
 		return
 	_voice_player.stream = stream
 	_voice_player.volume_db = voice_volume_db + volume_db
@@ -366,6 +367,10 @@ func stop_voice() -> void:
 
 func is_voice_playing() -> bool:
 	return _voice_player != null and _voice_player.playing and not _voice_player.stream_paused
+
+
+func speaking_as(character: String) -> bool:
+	return is_voice_playing() and LocaleManager.get_voice_key(_voice_player.stream).begins_with(character + "_")
 
 
 func get_voice_playback_position() -> float:

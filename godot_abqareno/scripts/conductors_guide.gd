@@ -176,11 +176,11 @@ func pick_material(kind: String) -> bool:
 		sfx.play("climb_grab", -10.0, 1.05)
 	var label := String(info["label"])
 	if station1_material == "":
-		_set_goal("شايل: %s — امشِ للفراغ الأول (الطاولة) واضغط «ضع القطعة»." % label)
+		_set_goal(tr("شايل: %s — امشِ للفراغ الأول (الطاولة) واضغط «ضع القطعة».") % tr(label))
 	elif station2_material == "":
-		_set_goal("شايل: %s — امشِ للشبكة المكهربة في النص وافرشها فوقها." % label)
+		_set_goal(tr("شايل: %s — امشِ للشبكة المكهربة في النص وافرشها فوقها.") % tr(label))
 	else:
-		_set_goal("شايل: %s — عدّي فوق العازل وامشِ للفراغ اللي جنب الباب." % label)
+		_set_goal(tr("شايل: %s — عدّي فوق العازل وامشِ للفراغ اللي جنب الباب.") % tr(label))
 	return true
 
 
@@ -462,7 +462,7 @@ func _build_hud() -> void:
 	_goal_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_goal_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_goal_label.text_direction = Control.TEXT_DIRECTION_RTL
+	_goal_label.text_direction = LocaleManager.text_dir()
 	_goal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_goal_label.add_theme_font_size_override("font_size", 18)
 	_goal_label.add_theme_color_override("font_color", Color("#fef08a"))
@@ -484,14 +484,14 @@ func _build_hud() -> void:
 	_dialogue_panel.add_child(vbox)
 	_dialogue_name = Label.new()
 	_dialogue_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_dialogue_name.text_direction = Control.TEXT_DIRECTION_RTL
+	_dialogue_name.text_direction = LocaleManager.text_dir()
 	_dialogue_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_dialogue_name.add_theme_font_size_override("font_size", 17)
 	_dialogue_name.add_theme_color_override("font_color", Color("#f4c24d"))
 	vbox.add_child(_dialogue_name)
 	_dialogue_text = Label.new()
 	_dialogue_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_dialogue_text.text_direction = Control.TEXT_DIRECTION_RTL
+	_dialogue_text.text_direction = LocaleManager.text_dir()
 	_dialogue_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dialogue_text.add_theme_font_size_override("font_size", 21)
@@ -499,7 +499,7 @@ func _build_hud() -> void:
 	vbox.add_child(_dialogue_text)
 
 	# Materials are picked by tapping the rack itself; only the Place button remains.
-	_place_button = _make_button(layer, "ضع القطعة", Vector2(-188.0, -168.0), 170.0, func() -> void: place_at_nearest(), true)
+	_place_button = _make_button(layer, "ضع القطعة", Vector2(-188.0, -194.0), 170.0, func() -> void: place_at_nearest(), true)
 
 
 func _make_button(layer: CanvasLayer, text: String, offset: Vector2, width: float, action: Callable, right: bool) -> Button:
@@ -583,13 +583,13 @@ func _next_dialogue_line() -> void:
 		_mentor.show_flashback(_mentor.opening_law_title, "", String(line[1]), current_voice)
 		return
 	_salim.speaking = current_speaker == "سليم" and not powered
-	_dialogue_name.text = current_speaker
-	_dialogue_text.text = String(line[1])
+	_dialogue_name.text = LocaleManager.tr_text(current_speaker)
+	_dialogue_text.text = LocaleManager.tr_text(String(line[1]))
 	_dialogue_panel.visible = true
 	_dialogue_timer = 3.6
 	if current_voice != null and sfx != null:
 		sfx.play_voice(current_voice)
-		_dialogue_timer = maxf(2.6, current_voice.get_length() + 0.45)
+		_dialogue_timer = maxf(2.6, LocaleManager.voice_duration(current_voice) + 0.45)
 
 
 # --- Drawing: Dynamic painted sprites, glowing current pulses, electric arcs, sparks ---
@@ -635,12 +635,12 @@ func _draw_rack_items() -> void:
 		var kind := String(m["kind"])
 		if not is_material_installed(kind) and held_material != kind:
 			_draw_bar(Vector2(RACK_X, sy), 112.0, kind, 18.0)
-			draw_string_outline(ThemeDB.fallback_font, Vector2(RACK_X - 56, sy + 6), String(m["label"]), HORIZONTAL_ALIGNMENT_CENTER, 112, 17, 6, Color(0.05, 0.08, 0.1, 0.9), TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
-			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 56, sy + 6), String(m["label"]), HORIZONTAL_ALIGNMENT_CENTER, 112, 17, Color(1, 0.96, 0.85, 0.98), TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+			draw_string_outline(ThemeDB.fallback_font, Vector2(RACK_X - 56, sy + 6), tr(String(m["label"])), HORIZONTAL_ALIGNMENT_CENTER, 112, 17, 6, Color(0.05, 0.08, 0.1, 0.9), TextServer.JUSTIFICATION_NONE, LocaleManager.draw_dir())
+			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 56, sy + 6), tr(String(m["label"])), HORIZONTAL_ALIGNMENT_CENTER, 112, 17, Color(1, 0.96, 0.85, 0.98), TextServer.JUSTIFICATION_NONE, LocaleManager.draw_dir())
 		elif held_material == kind:
-			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 42, sy + 4), "في يدك", HORIZONTAL_ALIGNMENT_CENTER, 84, 12, LIVE, TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 42, sy + 4), tr("في يدك"), HORIZONTAL_ALIGNMENT_CENTER, 84, 12, LIVE, TextServer.JUSTIFICATION_NONE, LocaleManager.draw_dir())
 		else:
-			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 42, sy + 4), "✓ راكبة", HORIZONTAL_ALIGNMENT_CENTER, 84, 12, Color("#6bff9e"), TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 42, sy + 4), tr("✓ راكبة"), HORIZONTAL_ALIGNMENT_CENTER, 84, 12, Color("#6bff9e"), TextServer.JUSTIFICATION_NONE, LocaleManager.draw_dir())
 
 
 func _draw_station1() -> void:
@@ -696,7 +696,7 @@ func _draw_held_on_ali() -> void:
 	var hand_pos := _player.position + Vector2(facing * 24.0, -18.0)
 	_draw_bar(hand_pos, 64.0, held_material, 12.0)
 	var label := String(_mat_info(held_material).get("label", ""))
-	draw_string(ThemeDB.fallback_font, _player.position + Vector2(-34, -84), label, HORIZONTAL_ALIGNMENT_CENTER, 68, 15, LIVE, TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+	draw_string(ThemeDB.fallback_font, _player.position + Vector2(-34, -84), tr(label), HORIZONTAL_ALIGNMENT_CENTER, 68, 15, LIVE, TextServer.JUSTIFICATION_NONE, LocaleManager.draw_dir())
 
 
 func _draw() -> void:

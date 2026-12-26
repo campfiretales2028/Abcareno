@@ -41,7 +41,12 @@ func _key(code: Key) -> void:
 
 
 func _init() -> void:
-	var previous := SaveGame.load_progress()
+	if FileAccess.file_exists(SaveGame.SAVE_PATH):
+		push_error("Run this campaign test with an empty, isolated user directory")
+		quit(1)
+		return
+	for i in 3:
+		SaveGame.mark_level_completed(TreeOfKnowledge.LEVEL_ORDER[i])
 	var scene: PackedScene = load("res://scenes/conductors_1.tscn")
 	_check(scene != null, "conductors_1.tscn loads")
 	var level = scene.instantiate()
@@ -58,23 +63,28 @@ func _init() -> void:
 	mentor.dismiss()
 	await _wait_frames(30)
 	_check(not guide.door_open and not guide.powered and not guide.is_grate_live(), "door closed and grate safe before Station 1")
-	_check(SaveGame.load_progress() == previous, "practice leaves the current checkpoint intact")
+	_check(SaveGame.load_progress().get("scene_path") == scene.resource_path, "campaign enters level 4")
 
-	# Pick button touch reserved from MobileHUD swipes.
-	var btn: Button = guide._pick_buttons[0]
+	# Place button touch reserved from MobileHUD swipes.
+	var btn: Button = guide._place_button
 	var touch := InputEventScreenTouch.new()
 	touch.position = btn.get_global_rect().get_center()
 	touch.pressed = true
 	root.push_input(touch, true)
-	_check(level.get_node("HUD/MobileHUD").origins.is_empty(), "pick button touch reserved from swipes")
+	_check(level.get_node("HUD/MobileHUD").origins.is_empty(), "place button touch reserved from swipes")
 	touch.pressed = false
 	touch.canceled = true
 	root.push_input(touch, true)
 
 	# Station 1: wood fails -> Salim + Ali + Grandpa memory.
 	await _walk(player, guide.RACK_X)
-	_key(KEY_1)
-	_check(guide.held_material == "wood", "KEY_1 picks wood at rack")
+	touch.position = guide.get_canvas_transform() * Vector2(guide.RACK_X, guide.MATERIALS[0].rack_y)
+	touch.canceled = false
+	touch.pressed = true
+	root.push_input(touch, true)
+	touch.pressed = false
+	root.push_input(touch, true)
+	_check(guide.held_material == "wood", "tapping the rack picks wood")
 	await _walk(player, guide.STATION1_X)
 	_key(KEY_E)
 	await _wait_frames(15)
@@ -152,21 +162,25 @@ func _init() -> void:
 	_check(door.global_position.y < door_y_before - 120.0, "door slid open (y %.0f -> %.0f)" % [door_y_before, door.global_position.y])
 	_check(salim.animation == &"cheer", "Salim cheers on victory")
 
-	# Walk through exit portal and verify replay.
+	# Walk through exit portal and verify progression.
 	await _walk(player, 1165)
 	await _wait_frames(40)
 	_check(bool(level.get("_level_won")), "entering open door completes level")
 	_check(not guide._layer.visible, "HUD hidden on victory")
-	_check(SaveGame.load_progress() == previous, "victory retains previous checkpoint")
+	_check(SaveGame.is_level_completed(scene.resource_path) and SaveGame.is_level_unlocked(TreeOfKnowledge.SERIES, TreeOfKnowledge.LEVEL_ORDER), "victory unlocks level 5")
 	await _wait_frames(85)
-	_check(level._win_panel.visible, "replay available")
+	_check(level._win_panel.visible, "next level available")
 	var original_id := level.get_instance_id()
 	level._next_button.pressed.emit()
-	for frame in 240:
+	# Threaded scene loading needs wall time even under --fixed-fps.
+	var deadline := Time.get_ticks_msec() + 10000
+	while Time.get_ticks_msec() < deadline:
+		OS.delay_msec(5)
 		await process_frame
 		if current_scene != null and current_scene.get_instance_id() != original_id and not paused:
 			break
-	_check(current_scene != null and current_scene.get_instance_id() != original_id and current_scene.scene_file_path == scene.resource_path, "replay loads the same level")
+	_check(current_scene != null and current_scene.get_instance_id() != original_id and current_scene.scene_file_path == TreeOfKnowledge.SERIES, "next button loads level 5")
+	SaveGame.clear_save()
 	paused = false
 	if current_scene:
 		current_scene.queue_free()

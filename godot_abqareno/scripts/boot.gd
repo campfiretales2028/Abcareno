@@ -4,6 +4,8 @@ const FIRST_LEVEL := "res://scenes/level_1.tscn"
 const HUB_SCENE := "res://scenes/tree_of_knowledge.tscn"
 
 @export var version_check_url: String = ""
+## Enabled on standalone/Android builds; auto-skipped via feature tags on Steam, itch, and Web.
+@export var check_external_updates: bool = true
 
 @onready var retry: Button = $Center/Retry
 
@@ -14,9 +16,14 @@ var _saved_data: Dictionary = {}
 
 
 func _ready() -> void:
+	LocaleManager.prepare_translations()
+	SaveGame.web_restore()
 	retry.pressed.connect(func(): _launch(_target_scene))
 	_show_splash()
-	await get_tree().create_timer(1.6).timeout
+	await get_tree().create_timer(0.6 if OS.has_feature("web") else 1.6).timeout
+	if not check_external_updates or OS.has_feature("steam") or OS.has_feature("web") or OS.has_feature("itch"):
+		_proceed_after_check()
+		return
 	var checker := UpdateChecker.new()
 	add_child(checker)
 	checker.finished.connect(_on_update_checked)
@@ -36,7 +43,7 @@ func _show_splash() -> void:
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(logo)
 	var title := Label.new()
-	title.text = "عبقرينو"
+	title.text = LocaleManager.tr_pair("الشجرة", "TREE")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.set_anchors_preset(Control.PRESET_CENTER)
 	title.offset_left = -300
@@ -72,8 +79,11 @@ func _proceed_after_check() -> void:
 		_update_panel.queue_free()
 		_update_panel = null
 	SaveGame.pending_continue = false
-	_target_scene = HUB_SCENE
-	_launch.call_deferred(HUB_SCENE)
+	var completed := SaveGame.get_completed_levels()
+	var saved := SaveGame.load_progress()
+	var has_progress := not completed.is_empty() or bool(saved.get("has_checkpoint", false))
+	_target_scene = HUB_SCENE if has_progress else FIRST_LEVEL
+	_launch.call_deferred(_target_scene)
 
 
 func _show_update_panel(info: Dictionary, forced: bool) -> void:
@@ -103,14 +113,16 @@ func _show_update_panel(info: Dictionary, forced: bool) -> void:
 	_update_panel.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "تحديث إجباري" if forced else "يتوفر تحديث جديد"
+	title.text = LocaleManager.tr_pair("تحديث إجباري", "Update Required") if forced else LocaleManager.tr_pair("يتوفر تحديث جديد", "Update Available")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", Color("#fef08a"))
 	vbox.add_child(title)
 
 	var msg := Label.new()
-	msg.text = String(info.get("message_ar", "يتوفر تحديث جديد للعبة، يرجى التحديث للمتابعة."))
+	var msg_ar := String(info.get("message_ar", "يتوفر تحديث جديد للعبة، يرجى التحديث للمتابعة."))
+	var msg_en := String(info.get("message_en", "A new game update is available. Please update to continue."))
+	msg.text = LocaleManager.tr_pair(msg_ar, msg_en)
 	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg.add_theme_font_size_override("font_size", 18)
@@ -118,7 +130,7 @@ func _show_update_panel(info: Dictionary, forced: bool) -> void:
 	vbox.add_child(msg)
 
 	var url := String(info.get("update_url", ""))
-	var btn_update := _make_button("تحديث الآن", Color("#f4a261"))
+	var btn_update := _make_button(LocaleManager.tr_pair("تحديث الآن", "Update Now"), Color("#f4a261"))
 	btn_update.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn_update.pressed.connect(func():
 		if url != "":
@@ -128,7 +140,7 @@ func _show_update_panel(info: Dictionary, forced: bool) -> void:
 	btn_update.grab_focus()
 
 	if not forced:
-		var btn_later := _make_button("لاحقًا", Color(0.16, 0.22, 0.30, 0.92))
+		var btn_later := _make_button(LocaleManager.tr_pair("لاحقًا", "Later"), Color(0.16, 0.22, 0.30, 0.92))
 		btn_later.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		btn_later.pressed.connect(_proceed_after_check)
 		vbox.add_child(btn_later)
@@ -186,7 +198,7 @@ func _build_menu() -> void:
 	_menu_panel.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "عبقرينو"
+	title.text = LocaleManager.tr_pair("الشجرة", "TREE")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 36)
 	title.add_theme_color_override("font_color", Color("#fef08a"))
@@ -195,19 +207,19 @@ func _build_menu() -> void:
 	var subtitle_text: String = String(_saved_data.get("section_title", ""))
 	if subtitle_text != "":
 		var sub := Label.new()
-		sub.text = subtitle_text
+		sub.text = LocaleManager.tr_text(subtitle_text)
 		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		sub.add_theme_font_size_override("font_size", 17)
 		sub.add_theme_color_override("font_color", Color("#e2e8f0"))
 		vbox.add_child(sub)
 
-	var btn_continue := _make_button("متابعة اللعب", Color("#f4a261"))
+	var btn_continue := _make_button(LocaleManager.tr_pair("متابعة اللعب", "Continue"), Color("#f4a261"))
 	btn_continue.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn_continue.pressed.connect(_continue_game)
 	vbox.add_child(btn_continue)
 
-	var btn_new := _make_button("ابدأ من البداية", Color(0.16, 0.22, 0.30, 0.92))
+	var btn_new := _make_button(LocaleManager.tr_pair("ابدأ من البداية", "New Game"), Color(0.16, 0.22, 0.30, 0.92))
 	btn_new.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn_new.pressed.connect(_new_game)
 	vbox.add_child(btn_new)
@@ -217,6 +229,9 @@ func _build_menu() -> void:
 
 func _continue_game() -> void:
 	var saved_scene: String = String(_saved_data.get("scene_path", FIRST_LEVEL))
+	if not SaveGame.is_level_unlocked(saved_scene, TreeOfKnowledge.LEVEL_ORDER):
+		_launch(HUB_SCENE)
+		return
 	SaveGame.pending_continue = true
 	_target_scene = saved_scene
 	if _menu_panel != null:

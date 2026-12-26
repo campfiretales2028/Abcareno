@@ -167,7 +167,7 @@ func run() -> void:
 	check(guide.lock_bolt >= 1.0 and not guide.bridge2_shape.disabled and guide.salim_reunited and guide.portal.monitoring, "Transfer check: N (Red) attracts S bolt, opens Bridge 2, reunites Salim")
 	await walk(1188.0)
 	await frames(20)
-	check(level._level_won, "Ali exits Level 3")
+	check(level._level_won, "Ali exits Level 6")
 
 	paused = false
 	level.free()

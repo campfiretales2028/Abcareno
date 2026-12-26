@@ -59,7 +59,7 @@ func _ready() -> void:
 	)
 
 func _hint(text: String) -> void:
-	get_parent()._hint_label.text = text
+	get_parent()._hint_label.text = LocaleManager.tr_text(text)
 
 # Listen alongside MobileHUD. A drag, including a drag starting on Salim,
 # remains a movement gesture for Ali.
@@ -111,6 +111,10 @@ func _tap(point: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	if sfx != null and sfx.is_voice_playing():
+		salim.speaking = sfx.speaking_as("salim")
+	elif _offer_left <= 0.0 and not lifting:
+		salim.speaking = false
 	for i in PADS.size():
 		var by_ali := ali.is_on_floor() and absf(ali.position.x - PADS[i]) <= HALF_WIDTH
 		var by_salim: bool = absf(salim.feet.x - PADS[i]) <= HALF_WIDTH
@@ -165,7 +169,8 @@ func _physics_process(delta: float) -> void:
 		mentor.dismiss()
 		portal.monitoring = true
 		salim.run_to(1150.0)
-		sfx.play_voice(EVEN)
+		# Never substitute Selim's victory line for Ali's instruction.
+		sfx.play_voice(LocaleManager.dialogue_cue("ali_run"))
 		_hint("علي • البابين مفتوحين! اجري ورايا يا سليم قبل ما الباب الأخير يقفل!")
 
 	if salim_escaping:
@@ -205,7 +210,7 @@ func _finish_celebration() -> void:
 		sfx.play_voice(EVEN)
 		_hint("سليم • كده بقينا خالصين! يلا نطلع من الباب يا علي!")
 	)
-	t.tween_interval(EVEN.get_length() + 0.35)
+	t.tween_interval(LocaleManager.voice_duration(EVEN) + 0.35)
 	t.tween_callback(func():
 		salim.speaking = false
 		portal.monitoring = true
@@ -215,7 +220,7 @@ func _teach(delta: float) -> void:
 	if not _tried and pressed.has(true) and not mentor.is_showing():
 		_tried = true
 		salim.speaking = true
-		_offer_left = OFFER.get_length() + 0.25
+		_offer_left = LocaleManager.voice_duration(OFFER) + 0.25
 		sfx.play_voice(OFFER)
 		_hint("سليم • طب ما أنا واقف بتفرج عليك ليه؟ قولّي أعمل إيه!")
 	if _offer_left > 0:
@@ -280,7 +285,7 @@ func _unlock() -> void:
 		sfx.play_voice(EVEN)
 		_hint("سليم • كده بقينا خالصين يا عبقري! إيد لوحدها متسقفش!")
 	)
-	lift.tween_interval(EVEN.get_length() + 0.15)
+	lift.tween_interval(LocaleManager.voice_duration(EVEN) + 0.15)
 	lift.tween_callback(func():
 		salim.speaking = false
 		_hint("الباب اتثبّت مفتوح. عدّي من البوابة يا علي!")

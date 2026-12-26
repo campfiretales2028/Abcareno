@@ -36,12 +36,11 @@ radius = 46.0
 
 [node name="ConductorsLevel1" type="Node2D"]
 script = ExtResource("1_main")
-level_title = "الكهرباء • الطريق المقطوع (الموصلات والعوازل)"
+level_title = "المرحلة 4 / 6 • الطريق المقطوع (الموصلات والعوازل)"
 level_hint = "خذ خامة من الرف وضعها في الفراغ لتوصيل الكهرباء."
-next_level_scene = ""
+next_level_scene = "res://scenes/series_switches.tscn"
 world_height = 760.0
 auto_explain_law = false
-standalone_practice = true
 foreground_grass = false
 
 [node name="Background" type="CanvasLayer" parent="."]

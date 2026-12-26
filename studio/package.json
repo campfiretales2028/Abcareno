@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/saves.mjs",
+    "bundle": "esbuild tools/firebase.js --bundle --format=esm --minify --outfile=site/firebase.bundle.js"
+  },
+  "dependencies": {
+    "firebase": "11.10.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

@@ -1,0 +1,8 @@
+reference/
+site/config.local.json
+node_modules/
+.wrangler/
+.firebase/
+*.log
+site/firebase.bundle.js
+__pycache__/

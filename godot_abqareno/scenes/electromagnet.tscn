@@ -54,12 +54,11 @@ radius = 46.0
 
 [node name="Electromagnet" type="Node2D"]
 script = ExtResource("1_main")
-level_title = "الكهرباء • قوة المغناطيس"
+level_title = "المرحلة 6 / 6 • قوة المغناطيس"
 level_hint = "المس سليم ثم المفتاح الأرضي لتشغيل الونش المغناطيسي."
 next_level_scene = ""
 world_height = 760.0
 auto_explain_law = false
-standalone_practice = true
 foreground_grass = false
 
 [node name="Background" type="CanvasLayer" parent="."]

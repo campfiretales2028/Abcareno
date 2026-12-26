@@ -1,0 +1,140 @@
+[
+  {
+    "id": "electromagnets",
+    "art": "workshop.png",
+    "en": [
+      "Electricity",
+      "Why doesn’t the crate stick to the magnet?",
+      "A magnetic crane can lift steel. Holding it still across an air gap takes another trick.",
+      [
+        "Start with the switch",
+        "When Salim steps on the plate, he closes a circuit. Current flows through a coil and creates a magnetic field. An iron core concentrates the field and helps the crane attract the steel crate. The switch controls the current. The power supply provides the energy."
+      ],
+      [
+        "Follow the shrinking gap",
+        "Imagine the crate moving a little closer to the crane. The magnetic pull usually gets stronger as the gap shrinks, while the weight stays almost the same. Even if the two forces balance at one height, a small nudge can upset that balance. A plain lifting magnet would normally pull the crate right up against it."
+      ],
+      [
+        "Design a safe stopping point",
+        "Draw a rail on either side of the crate. Add a stop that catches a tab on each side before the crate reaches the coil. Now the stops can push down against the extra pull. That is one way an engineer could build the floating platform you see in the puzzle. Another uses a sensor and adjusts the current many times a second."
+      ],
+      [
+        "Before Salim moves",
+        "Predict what happens if the circuit opens. The field weakens, and any remaining magnetism may be too weak to hold the load. Lower the bridge first so Salim has a separate path. Which parts of your drawing would need to change if the crate were made of wood?"
+      ]
+    ],
+    "ar": [
+      "الكهرباء",
+      "ليه الصندوق ما بيلزقش في المغناطيس؟",
+      "رفع صندوق حديد سهل على ونش مغناطيسي. لكن إزاي نسيب مسافة ثابتة بينه وبين الصندوق؟",
+      [
+        "ابدأ بالمفتاح",
+        "لما سليم يقف على المفتاح، الدائرة بتتقفل. التيار بيمر في ملف وبيعمل مجال مغناطيسي. قلب الحديد جوّه الملف بيركّز المجال وبيساعد الونش يجذب الصندوق. المفتاح بيتحكم في مرور التيار ومصدر الكهرباء هو اللي بيدي الدائرة طاقة."
+      ],
+      [
+        "راقب المسافة",
+        "تخيّل الصندوق طلع لفوق شوية. في العادة قوة الجذب بتزيد كل ما المسافة بتقل، ووزن الصندوق تقريبًا ثابت. حتى لو القوتين اتساووا عند ارتفاع معين، زقّة صغيرة ممكن تخلّ بالتوازن. عشان كده الونش العادي غالبًا هيسحب الصندوق لحد ما يلمسه."
+      ],
+      [
+        "صمّم نقطة توقّف",
+        "ارسم مجرى على كل جنب من الصندوق، وركّب حاجز يمسك بروز في الجنب قبل ما الصندوق يوصل للملف. الحاجز هيضغط لتحت ويوازن قوة الجذب الزيادة. دي طريقة ممكن نحقق بيها فكرة المنصة المعلّقة في اللعبة. وفيه طريقة تانية باستخدام حسّاس بيقيس المسافة ونظام بيعدّل التيار بسرعة."
+      ],
+      [
+        "قبل ما سليم يتحرك",
+        "لو الدائرة اتفتحت، المجال هيضعف والمغناطيسية اللي فضلت ممكن ما تكفيش عشان تشيل الصندوق. نزّل الجسر الأول عشان سليم يبقى له طريق تاني. تفتكر هتغيّر إيه في الرسم لو الصندوق خشب؟"
+      ]
+    ]
+  },
+  {
+    "id": "buoyancy",
+    "art": "river.jpg",
+    "en": [
+      "Buoyancy",
+      "How can a heavy raft float?",
+      "Give the same piece of foil two shapes and see what changes at the waterline.",
+      [
+        "A push from below",
+        "Water pressure increases with depth. The bottom of a raft feels more pressure than the top. Add up the pushes from all directions and the result is an upward force equal to the weight of the water the raft displaces."
+      ],
+      [
+        "Build a foil ferry",
+        "With a grown-up, put a little water in a tray away from electronics. Fold a palm-sized sheet of foil into a wide boat with raised edges. Float it, then add small spoonfuls of water inside. Watch the outside waterline climb up the sides. Dry the tray when you finish."
+      ],
+      [
+        "Find the limit",
+        "As the boat gets heavier it sits deeper, pushing more water aside. When the rim dips below the surface, water can pour in faster than the boat can recover. Try a narrower boat with taller sides using the same sheet. Which shape carries more before taking on water?"
+      ],
+      [
+        "Back at the river",
+        "In TREE, look at how much of a floating object remains above water. Imagine adding a passenger near one edge. The raft can tip and flood even if it could carry the same weight placed in the middle."
+      ]
+    ],
+    "ar": [
+      "الطفو",
+      "إزاي طوف تقيل بيطفو؟",
+      "جرّب شكلين لنفس قطعة الفويل وراقب مكان سطح الميّه على الجوانب.",
+      [
+        "دفعة من تحت",
+        "ضغط الميّه بيزيد مع العمق. الضغط عند قاع الطوف أكبر من الضغط فوقه. لو جمعنا تأثير الضغط من كل الاتجاهات، هنلاقي قوة لفوق بتساوي وزن الميّه اللي الطوف أزاحها."
+      ],
+      [
+        "اعمل مركب فويل",
+        "مع حد كبير، حط شوية ميّه في صينية بعيد عن الأجهزة. اطوي قطعة فويل قد كف إيدك على شكل مركب عريض بجوانب مرفوعة. خلّيه يطفو وضيف جوّه المركب معلقة ميّه صغيرة كل مرة. راقب سطح الميّه من برّه وهو بيقرب من حافة المركب. نشّف الصينية لما تخلص."
+      ],
+      [
+        "فين آخره؟",
+        "كل ما المركب يتقل بينزل أكتر في الميّه، فبيزيح ميّه أكتر. لما الحافة تغطس، الميّه ممكن تدخل بسرعة وتغرّقه. جرّب بنفس الورقة مركب أضيق وجوانبه أعلى. أنهي شكل بيشيل أكتر قبل ما الميّه تدخله؟"
+      ],
+      [
+        "ارجع للنهر",
+        "في الشجرة بصّ على الجزء اللي فوق الميّه من أي جسم طافي. تخيّل راكب وقف على الطرف. الطوف ممكن يميل ويغرق حتى لو كان يقدر يشيل نفس الوزن في النص."
+      ]
+    ]
+  },
+  {
+    "id": "levers",
+    "art": "valley.jpg",
+    "en": [
+      "Forces",
+      "Where should Ali push?",
+      "A ruler and a pencil can reveal why the far end of a lever feels easier.",
+      [
+        "Make a tiny seesaw",
+        "Lay a pencil flat on a table. Balance a ruler across it and put a folded paper pad near one end. Press gently on the opposite end, then try again closer to the pencil. Keep the pad resting on the ruler throughout."
+      ],
+      [
+        "Measure the turn",
+        "The pencil acts as the pivot. For a downward push on a horizontal ruler, multiply the force by the horizontal distance from the pivot. That turning effect is called torque. A push twice as far away needs only half the force for the same torque."
+      ],
+      [
+        "What do you trade?",
+        "Watch how far your finger travels when the pad rises by a centimetre. The long end moves farther. The lever helps you apply a smaller force over a longer distance. In a real mechanism, friction also takes some energy."
+      ],
+      [
+        "Try it in the workshop",
+        "Find the pivot before moving a heavy object in the game. Picture moving the pivot closer to the load. Which side gets longer? Where would Salim stand to give Ali the greatest help?"
+      ]
+    ],
+    "ar": [
+      "القوى",
+      "علي يضغط فين؟",
+      "مسطرة وقلم يوضّحوا ليه الضغط على الطرف البعيد من الرافعة أسهل.",
+      [
+        "اعمل ميزان صغير",
+        "حط قلم رصاص على الترابيزة ووازن مسطرة بالعرض فوقه. حط ورقة مطوية كذا مرة قرب طرف المسطرة. اضغط بهدوء على الطرف التاني وبعدين قرّب صباعك من القلم وجرّب تاني. خلّي الورقة على المسطرة طول التجربة."
+      ],
+      [
+        "قيس تأثير القوة",
+        "القلم هو نقطة الارتكاز. لما تضغط لتحت على مسطرة أفقية، اضرب القوة في المسافة الأفقية بينها وبين نقطة الارتكاز. التأثير اللي بيلف المسطرة اسمه عزم القوة. لو ضاعفت المسافة هتحتاج نص القوة عشان تعمل نفس العزم."
+      ],
+      [
+        "إيه المقابل؟",
+        "راقب صباعك بيتحرك قد إيه لما الورقة تطلع سنتيمتر. الطرف الطويل بيتحرك مسافة أكبر. الرافعة بتخلّيك تستخدم قوة أقل على مسافة أطول. وفي أي آلة حقيقية الاحتكاك كمان بيستهلك جزء من الطاقة."
+      ],
+      [
+        "جرّب في الورشة",
+        "دوّر على نقطة الارتكاز قبل ما تحرك جسم تقيل في اللعبة. تخيّل إنك قرّبتها من الحمل. أنهي ناحية هتطول؟ وسليم يقف فين عشان يساعد علي بأكبر قدر ممكن؟"
+      ]
+    ]
+  }
+]

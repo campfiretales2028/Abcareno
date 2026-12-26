@@ -1,6 +1,10 @@
 extends Control
 
 # InputEventScreenDrag positions are already in the stretched viewport's units.
+const PAD_SIZE := 104
+const PAD_GAP := 18
+const PAD_MARGIN := 20
+const PAD_WIDTH := PAD_SIZE * 2 + PAD_GAP
 const ENGAGE := 40.0
 const RELEASE := 18.0
 const CONFIRM_SECONDS := 0.05
@@ -12,14 +16,72 @@ var axes := {}
 var offsets := {}
 var pending_time := {}
 var arrows := Node2D.new()
+var _btn_left := false
+var _btn_right := false
+var _btn_up := false
+var _btn_down := false
+var _pad_left: HBoxContainer
+var _pad_right: HBoxContainer
 
 func _ready() -> void:
 	arrows.z_index = 1
 	arrows.draw.connect(_draw_arrows)
 	add_child(arrows, false, Node.INTERNAL_MODE_BACK)
+	if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available():
+		_build_touch_buttons()
 	process_physics_priority = -1 # Resolve held touches before player movement.
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+
+func _make_pad_btn(direction: Vector2, label: String, on_down: Callable, on_up: Callable) -> Button:
+	var b := Button.new()
+	b.accessibility_name = label
+	b.draw.connect(func():
+		var center := b.size * 0.5
+		var tail := center - direction * 14.0
+		var side := direction.orthogonal() * 20.0
+		b.draw_colored_polygon(PackedVector2Array([center + direction * 20.0, tail + side, tail - side]), Color("#fff6dc"))
+	)
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2.ONE * PAD_SIZE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.16, 0.22, 0.52)
+	sb.border_color = Color(1.0, 0.89, 0.48, 0.65)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(PAD_SIZE / 2)
+	b.add_theme_stylebox_override("normal", sb)
+	b.add_theme_stylebox_override("hover", sb)
+	var sb_down := sb.duplicate()
+	sb_down.bg_color = Color(0.95, 0.72, 0.22, 0.75)
+	b.add_theme_stylebox_override("pressed", sb_down)
+	b.button_down.connect(on_down)
+	b.button_up.connect(on_up)
+	return b
+
+func _build_touch_buttons() -> void:
+	_pad_left = HBoxContainer.new()
+	_pad_left.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_pad_left.offset_left = PAD_MARGIN
+	_pad_left.offset_top = -PAD_MARGIN - PAD_SIZE
+	_pad_left.offset_right = PAD_MARGIN + PAD_WIDTH
+	_pad_left.offset_bottom = -PAD_MARGIN
+	_pad_left.add_theme_constant_override("separation", PAD_GAP)
+	_pad_left.add_child(_make_pad_btn(Vector2.LEFT, LocaleManager.tr_pair("شمال", "Left"), func(): _btn_left = true; _merge(), func(): _btn_left = false; _merge()))
+	_pad_left.add_child(_make_pad_btn(Vector2.RIGHT, LocaleManager.tr_pair("يمين", "Right"), func(): _btn_right = true; _merge(), func(): _btn_right = false; _merge()))
+	add_child(_pad_left)
+	button_zones.append(_pad_left)
+
+	_pad_right = HBoxContainer.new()
+	_pad_right.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_pad_right.offset_left = -PAD_MARGIN - PAD_WIDTH
+	_pad_right.offset_top = -PAD_MARGIN - PAD_SIZE
+	_pad_right.offset_right = -PAD_MARGIN
+	_pad_right.offset_bottom = -PAD_MARGIN
+	_pad_right.add_theme_constant_override("separation", PAD_GAP)
+	_pad_right.add_child(_make_pad_btn(Vector2.DOWN, LocaleManager.tr_pair("تحت", "Down"), func(): _btn_down = true; _merge(), func(): _btn_down = false; _merge()))
+	_pad_right.add_child(_make_pad_btn(Vector2.UP, LocaleManager.tr_pair("نط", "Jump"), func(): _btn_up = true; _merge(), func(): _btn_up = false; _merge()))
+	add_child(_pad_right)
+	button_zones.append(_pad_right)
 
 func _layout() -> void:
 	_clear()
@@ -46,6 +108,10 @@ func _clear() -> void:
 	axes.clear()
 	offsets.clear()
 	pending_time.clear()
+	_btn_left = false
+	_btn_right = false
+	_btn_up = false
+	_btn_down = false
 	if is_instance_valid(player):
 		player.swipe = Vector2i.ZERO
 
@@ -125,9 +191,19 @@ func _update_horizontal(index: int, delta: float) -> void:
 	axes[index] = axis
 
 func _merge() -> void:
+	if not is_instance_valid(player):
+		return
 	var combined := Vector2i.ZERO
 	for axis in axes.values():
 		combined += Vector2i(axis)
+	if _btn_left:
+		combined.x -= 1
+	if _btn_right:
+		combined.x += 1
+	if _btn_up:
+		combined.y -= 1
+	if _btn_down:
+		combined.y += 1
 	combined = combined.sign()
 	if combined.y < 0 and player.swipe.y >= 0:
 		player.request_jump()

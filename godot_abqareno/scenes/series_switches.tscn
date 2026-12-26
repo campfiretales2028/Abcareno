@@ -56,12 +56,11 @@ bounce = 0.0
 
 [node name="SeriesSwitches" type="Node2D"]
 script = ExtResource("1_main")
-level_title = "الكهرباء • إيد واحدة متسقفش"
+level_title = "المرحلة 5 / 6 • إيد واحدة متسقفش"
 level_hint = "اسحب يمين أو شمال واثبت بإصبعك علشان تمشي. جرّب تقف على زر."
-next_level_scene = ""
+next_level_scene = "res://scenes/electromagnet.tscn"
 world_height = 760.0
 auto_explain_law = false
-standalone_practice = true
 foreground_grass = false
 
 [node name="Background" type="CanvasLayer" parent="."]

@@ -293,7 +293,7 @@ func _plaque(center: Vector2, caption: String, width: float, color := PAPER) -> 
 	var left := center - Vector2(width*0.5,15)
 	draw_rect(Rect2(left,Vector2(width,30)),INK)
 	draw_rect(Rect2(left,Vector2(width,30)),Color("#cd9950"),false,1.5)
-	draw_string(ThemeDB.fallback_font,left+Vector2(0,20),caption,HORIZONTAL_ALIGNMENT_CENTER,width,15,color)
+	draw_string(ThemeDB.fallback_font,left+Vector2(0,20),LocaleManager.tr_text(caption),HORIZONTAL_ALIGNMENT_CENTER,width,15,color)
 
 func _reeds(at: Vector2) -> void:
 	for i in 8:
