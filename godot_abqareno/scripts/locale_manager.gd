@@ -127,7 +127,7 @@ const AR_TO_EN := {
 	"الحديد كثافته أكبر بكتير من الميه، فبيغوص لتحت مهما كان... أما الخشب فكثافته أقل، عشان كده بيطفو على السطح.": "This solid iron weight is denser than water and sinks. This wood is less dense and floats.",
 	"وقّع الثقل الحديدي في الميه عشان يغوص ويضغط المفتاح ويفتح البوابة، وبعدها زُق الطوف الخشبي ونُط فوقه للناحية التانية.": "Drop the iron weight onto the underwater switch. Then push the raft in and hop aboard.",
 	"المرحلة 5 / 6 • إيد واحدة متسقفش": "Level 5 / 6 • Better together",
-	"اسحب يمين أو شمال واثبت بإصبعك علشان تمشي. جرّب تقف على زر.": "Swipe left or right and hold to walk. Try standing on a switch.",
+	"جرّب تقف على زر وشوف إيه اللي بيتغيّر.": "Stand on a switch and see what changes.",
 	"ذكرى الجد حكيم • المفاتيح على التوالي": "Grandpa Hakim • Switches in series",
 	"يا علي، المفتاحين دول على التوالي. لازم الاتنين يتقفلوا في نفس الوقت علشان التيار يعدّي.": "Ali, these switches are in series. Both must close together for current to flow.",
 	"تحديث إجباري": "Update required",

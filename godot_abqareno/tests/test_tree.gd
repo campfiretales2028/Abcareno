@@ -65,6 +65,7 @@ func run() -> void:
 			props[String(state.get_node_property_name(0, j))] = state.get_node_property_value(0, j)
 		var next: String = hub.LEVELS[i+1].scene if i < 5 else ""
 		check(not props.get("standalone_practice", false) and props.get("next_level_scene", "") == next, "Wrong next scene after " + packed.resource_path)
+		check(not props.get("teach_gestures", false), "Movement tutorial enabled in " + packed.resource_path)
 		check(str(props.get("level_title", "")).contains("%d / 6" % (i + 1)), "Incorrect level number")
 	check(hub._ali_rect.name == "AliReading", "Reader missing")
 	var breeze: AudioStreamPlayer = hub.get_node("Breeze")

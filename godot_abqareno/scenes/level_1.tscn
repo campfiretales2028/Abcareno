@@ -137,7 +137,6 @@ level_title = "المرحلة 1 / 6 • وادي الروافع"
 level_hint = "زُق الصندوق على طرف الجذع الشمال، عشان الطرف التاني يرفعك وتعدّي الوادي!"
 next_level_scene = "res://scenes/level_2.tscn"
 world_height = 760.0
-teach_gestures = true
 
 [node name="SfxManager" type="Node" parent="." unique_id=254923765]
 script = ExtResource("2_sfx")
