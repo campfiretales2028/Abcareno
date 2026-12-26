@@ -1,7 +1,7 @@
 extends Node2D
 
 @export var level_title: String = "الفيزياء • وادي الروافع"
-@export var level_hint: String = "ادفع الصندوق على الطرف الأيسر للرافعة لترفع الطرف الأيمن وتقفز نحو المخرج."
+@export var level_hint: String = "زُق الصندوق على طرف الجذع عشان الطرف التاني يرفعك."
 @export var next_level_scene: String = ""
 @export var standalone_practice := false
 @export var world_height: float = 780.0

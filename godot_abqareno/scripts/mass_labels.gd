@@ -26,7 +26,7 @@ func _process(_delta: float) -> void:
 func momentum_text(body: RigidBody2D) -> String:
 	# Same game units as the barricade threshold.
 	var value: Vector2 = body.momentum() if body.has_method("momentum") else body.mass * body.linear_velocity
-	return "الزخم %d" % roundi(value.length())
+	return "الدفعة %d" % roundi(value.length())
 
 
 func _draw() -> void:
@@ -43,7 +43,7 @@ func _draw() -> void:
 		var top := to_local(shape.global_position)
 		top.y -= shape.shape.get_rect().size.y * 0.5
 		var kg: float = body.total_mass() if body.has_method("total_mass") else body.mass
-		var caption := String.num(kg, 2).trim_suffix(".0") + " kg"
+		var caption := "تقيلة قوي" if kg >= 10.0 else ("تقيلة" if kg >= 3.0 else "خفيفة")
 		var momentum := momentum_text(body)
 		var size := Vector2(WIDTH, HEIGHT)
 		var rect := Rect2(top - Vector2(size.x * 0.5, HEIGHT + 10.0 + extra_lift), size)

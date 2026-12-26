@@ -182,7 +182,15 @@ func _draw() -> void:
 		pts.append(Vector2(cx, -half.y + wave))
 		x += step
 	pts.append(Vector2(half.x, half.y))
-	draw_colored_polygon(pts, Color(0.11, 0.67, 0.84, 0.56))
+	for band in 6:
+		var t0 := float(band) / 6.0
+		var band_pts := PackedVector2Array()
+		for p in pts:
+			band_pts.append(Vector2(p.x, lerpf(p.y, half.y, t0)) if p.y < half.y else p)
+		draw_colored_polygon(band_pts, Color(0.08, 0.55, 0.78, 0.16))
+	for side in [-1.0, 1.0]:
+		var fade := PackedVector2Array([Vector2(side * half.x, -half.y), Vector2(side * (half.x - 46.0), -half.y), Vector2(side * (half.x - 46.0), half.y), Vector2(side * half.x, half.y)])
+		draw_colored_polygon(fade, Color(0.75, 0.93, 0.97, 0.20))
 
 	for c in 5:
 		var rx := -half.x + 36.0 + float(c) * (size.x / 5.0) + sin(_time * 1.4 + float(c)) * 14.0
@@ -201,7 +209,7 @@ func _draw() -> void:
 		var wave := sin(cx * 0.05 + _time * 3.0) * 3.2 + cos(cx * 0.09 - _time * 2.1) * 1.6
 		foam.append(Vector2(cx, -half.y + wave))
 		x += step
-	draw_polyline(foam, Color(0.88, 0.98, 1.0, 0.92), 3.2, true)
+	draw_polyline(foam, Color(0.88, 0.98, 1.0, 0.95), 4.5, true)
 
 	for sp in _splashes:
 		var a := clampf(sp["life"] / 0.55, 0.0, 1.0)

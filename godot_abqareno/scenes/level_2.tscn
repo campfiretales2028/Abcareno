@@ -84,7 +84,7 @@ radius = 46.0
 [node name="Level2_Momentum" type="Node2D" unique_id=1987812982]
 script = ExtResource("1_main")
 level_title = "الفيزياء • ممرّ الغروب"
-level_hint = "اقفز فوق الصخرة وادفع الصندوق حتى يقترب من الحاجز. ارجع وادفع الصخرة لتكتسب زخمًا كافيًا لكسره!"
+level_hint = "قرّب الصندوق من الحاجز، وبعدين زُق الصخرة التقيلة عشان دفعتها تكسّره!"
 next_level_scene = "res://scenes/level_3.tscn"
 world_height = 760.0
 
@@ -119,8 +119,8 @@ floor_snap_length = 10.0
 script = ExtResource("3_player")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player" unique_id=1341287294]
-position = Vector2(0, -9)
-scale = Vector2(0.31, 0.31)
+position = Vector2(0, -44)
+scale = Vector2(0.5, 0.5)
 sprite_frames = ExtResource("14_kid_frames")
 animation = &"idle"
 frame_progress = 0.66822034

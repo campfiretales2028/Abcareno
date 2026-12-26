@@ -4,10 +4,10 @@ var instruction := Label.new()
 var demo := Control.new()
 const DIRECTIONS := [Vector2i.RIGHT, Vector2i.UP, Vector2i(1, -1), Vector2i(-1, -1)]
 const LESSONS := [
-	"جرّب المشي الآن\nاسحب يمينًا وثبّت إصبعك لتواصل المشي.\nاسحب يسارًا للرجوع، وارفع إصبعك لتتوقف.",
-	"أحسنت! جرّب القفز الآن\nاسحب لأعلى وثبّت إصبعك لتقفز عاليًا.\nأفلت مبكرًا لقفزة قصيرة، واسحب لأسفل لتنحني.",
-	"اقفز إلى اليمين\nاسحب لأعلى نحو اليمين بشكل مائل.\nثبّت إصبعك لتقفز لمسافة أطول.",
-	"اقفز إلى اليسار\nاسحب لأعلى نحو اليسار بشكل مائل.\nثبّت إصبعك لتقفز أبعد، وأفلت مبكرًا لتقفز أقرب.",
+	"اسحب يمين عشان علي يمشي، وسيب صباعك عشان يقف.",
+	"برافو! اسحب لفوق عشان تنط، ولتحت عشان توطّي.",
+	"نط يمين: اسحب لفوق ويمين مع بعض.",
+	"نط شمال: اسحب لفوق وشمال مع بعض.",
 ]
 var step := 0
 var held_time := 0.0
@@ -17,9 +17,9 @@ var elapsed := 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_CENTER_TOP)
-	offset_left = -344
-	offset_right = 344
-	offset_top = 150
+	offset_left = -250
+	offset_right = 250
+	offset_top = 108
 	var panel := StyleBoxFlat.new()
 	panel.bg_color = Color("#102e35f5")
 	panel.border_color = Color("#ffcf74")
@@ -30,7 +30,7 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(row)
-	demo.custom_minimum_size = Vector2(112, 104)
+	demo.custom_minimum_size = Vector2(64, 56)
 	demo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	demo.draw.connect(_draw_drag)
 	row.add_child(demo)
@@ -38,7 +38,7 @@ func _ready() -> void:
 	instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	instruction.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	instruction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	instruction.add_theme_font_size_override("font_size", 26)
+	instruction.add_theme_font_size_override("font_size", 20)
 	instruction.text = LESSONS[step]
 	row.add_child(instruction)
 

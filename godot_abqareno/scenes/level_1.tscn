@@ -131,7 +131,7 @@ radius = 46.0
 [node name="Level1_Lever" type="Node2D" unique_id=2122793720]
 script = ExtResource("1_main")
 level_title = "الفيزياء • وادي الروافع"
-level_hint = "ادفع الصندوق على جذع الشجرة المرتكز فوق الصخرة لترفع الطرف الآخر وتبدأ رحلتك في الوادي!"
+level_hint = "زُق الصندوق على طرف الجذع الشمال، عشان الطرف التاني يرفعك وتعدّي الوادي!"
 next_level_scene = "res://scenes/level_2.tscn"
 world_height = 760.0
 teach_gestures = true
@@ -166,8 +166,8 @@ floor_snap_length = 10.0
 script = ExtResource("3_player")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player" unique_id=841521007]
-position = Vector2(0, -9)
-scale = Vector2(0.31, 0.31)
+position = Vector2(0, -44)
+scale = Vector2(0.5, 0.5)
 sprite_frames = ExtResource("15_kid_frames")
 animation = &"idle"
 frame_progress = 0.9762731
@@ -286,7 +286,7 @@ position = Vector2(2000, 484)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("17_checkpoint")
-beat_hint = "ادفع الصندوق لتصعد الحافة ثم تسلّق الأعشاب المعلّقة نحو الهضبة!"
+beat_hint = "زُق الصندوق واطلع عليه، وبعدين اتسلّق العشب لحد الهضبة!"
 flashback_law_title = "الارتفاع وطاقة الوضع"
 flashback_formula = "طاقة الوضع = الكتلة × الجاذبية × الارتفاع"
 flashback_text = "برافو عليك يا بطل... وصلت للحافة العالية، بس نطّة واحدة مش هتكفي تطلّعك فوق."
