@@ -47,6 +47,7 @@ func _ready() -> void:
 		if "sfx" in mentor:
 			mentor.sfx = sfx
 	_build_foreground_layer()
+	_spawn_physics_salim()
 	hud.layer = 5
 	_build_hud()
 	_apply_or_record_save()
@@ -404,7 +405,34 @@ func _on_player_died() -> void:
 		_show_retry_prompt()
 
 
+var _physics_salim: Node = null
+
+const SALIM_LINES := {
+	"level_1": ["أنا اللي وقّعت الصندوق هنا يا علي... ساعدني نعدّي الوادي!", "إيه ده! الجذع رفعك زي الأسانسير!", "عدّينا! إيد واحدة ما تسقفش يا عبقري!"],
+	"level_2": ["الصخرة دي تقيلة قوي... هنحرّكها إزاي؟", "الدفعة بتكبر! كمّل زق يا علي!", "اتكسّر الحاجز! أنا كنت عارف إنك هتقدر!"],
+	"level_3": ["أنا بخاف من المية يا علي... الطوف ده هيشيلنا؟", "بيطفو! بيطفو فعلًا!", "وصلنا الضفة التانية! أنا ما خفتش خالص... تقريبًا"],
+}
+
+func _spawn_physics_salim() -> void:
+	var key := scene_file_path.get_file().get_basename()
+	if not SALIM_LINES.has(key):
+		return
+	var salim = preload("res://scripts/physics_salim.gd").new()
+	salim.name = "Salim"
+	salim.ali = player
+	var lines: Array = SALIM_LINES[key]
+	salim.opening_line = lines[0]
+	salim.mid_line = lines[1]
+	salim.win_line = lines[2]
+	salim.mid_x = player.global_position.x + 420.0
+	salim.global_position = player.global_position + Vector2(95.0, 6.0)
+	add_child(salim)
+	_physics_salim = salim
+
+
 func _on_level_complete() -> void:
+	if _physics_salim != null:
+		_physics_salim.celebrate()
 	if _level_won or _loading or player.is_dead:
 		return
 	if scene_file_path != "":
