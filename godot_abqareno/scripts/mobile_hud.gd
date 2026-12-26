@@ -23,11 +23,16 @@ var _btn_down := false
 var _pad_left: HBoxContainer
 var _pad_right: HBoxContainer
 
+func _is_mobile_touch_device() -> bool:
+	if OS.has_feature("web"):
+		return bool(JavaScriptBridge.eval("window.matchMedia('(hover: none) and (pointer: coarse)').matches", true))
+	return OS.has_feature("mobile")
+
 func _ready() -> void:
 	arrows.z_index = 1
 	arrows.draw.connect(_draw_arrows)
 	add_child(arrows, false, Node.INTERNAL_MODE_BACK)
-	if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available():
+	if _is_mobile_touch_device():
 		_build_touch_buttons()
 	process_physics_priority = -1 # Resolve held touches before player movement.
 	get_viewport().size_changed.connect(_layout)

@@ -13,9 +13,9 @@ dest_files=["res://.godot/imported/ali_wait.wav-eae2b7450104c2c4ad5cb08bfdfa27ac
 [params]
 
 force/8_bit=false
-force/mono=false
-force/max_rate=false
-force/max_rate_hz=44100
+force/mono=true
+force/max_rate=true
+force/max_rate_hz=22050
 edit/trim=false
 edit/normalize=false
 edit/loop_mode=0

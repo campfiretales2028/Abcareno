@@ -19,29 +19,16 @@ for name,path in {
     shutil.copy2(root/path,assets/name)
 for f in source.iterdir():
     if f.suffix in ('.css','.js','.mjs'):shutil.copy2(f,site/f.name)
-play_id=hashlib.sha256((source/'play.js').read_bytes()).hexdigest()[:12]
-css_id=hashlib.sha256((source/'style.css').read_bytes()).hexdigest()[:12]
 config=source/'config.local.json'
 cfg=json.loads(config.read_text('utf8')) if config.exists() else {}
 (site/'config.json').write_text(json.dumps({k:cfg[k] for k in ('firebase','ads','contact') if k in cfg}),'utf8')
 (site/'_headers').write_text('''/*
+  Cache-Control: no-cache, must-revalidate
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /admin/*
   X-Robots-Tag: noindex, nofollow
-/game/blobs/*
-  Cache-Control: public, max-age=31536000, immutable
-/game/*/manifest.json
-  Cache-Control: no-cache
-/game/*/index.js
-  Cache-Control: public, max-age=86400, stale-while-revalidate=86400
-/art/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
-/*.js
-  Cache-Control: public, max-age=86400, stale-while-revalidate=86400
-/*.css
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 ''')
 def package(lang):
     web=out/'web'/lang
@@ -128,12 +115,12 @@ for lang in ['en','ar']:
         scripts='<script type="module" src="/app.js"></script>'
         if route=='play/abqareno':
             header=footer=''
-            scripts=f'<script type="module" src="/play.js?v={play_id}"></script>'
+            scripts=f'<script type="module" src="/play.js"></script>'
         ad='<aside id="ad" hidden></aside>' if ads else ''
         put(lang+'/'+route,f'''<html lang="{lang}" dir="{t("ltr","rtl")}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{label} · Abcareno Studios</title><meta name="description" content="{escape(desc or intro)}">
-<meta name="theme-color" content="#071633"><link rel="icon" href="/art/mark.png"><link rel="stylesheet" href="/style.css?v={css_id}">
+<meta name="theme-color" content="#071633"><link rel="icon" href="/art/mark.png"><link rel="stylesheet" href="/style.css">
 </head><body class="{route.split('/')[0] or 'home'}">{header}<main>{body}{ad}</main>{footer}
 <dialog id="modal" aria-labelledby="heading"></dialog><div role="status" id="toast" hidden></div>{scripts}</body></html>''')
     def launch():
@@ -173,5 +160,7 @@ for lang in ['en','ar']:
         page(label,textpage(label,(source/(key+'.'+lang+'.html')).read_text('utf8')))
     route='play/abqareno'
     page(full_title,f'''<div class="player"><div class="tools"><a id="back" href="{base}">{t("Exit game","اخرج من اللعبة")}</a><b>{title}</b><span id="sync"></span><button id="expand" aria-label="{t("Full screen","ملء الشاشة")}">{icon("full")}</button></div>
-<div class="stage"><canvas id="canvas" tabindex="0" aria-label="{full_title}"></canvas><div id="loading"><img src="/art/mark.png" alt=""><strong>{title} <span class="subtitle">{subtitle}</span></strong><progress max="100" value="0"></progress><span role="status"></span><button hidden>{t("Retry","حاول تاني")}</button></div></div></div>''')
+<div class="stage"><iframe id="game-view" title="{full_title}" allow="autoplay; fullscreen"></iframe><div id="loading"><img src="/art/mark.png" alt=""><strong>{title} <span class="subtitle">{subtitle}</span></strong><progress max="100" value="0"></progress><span role="status"></span><button hidden>{t("Retry","حاول تاني")}</button></div></div></div>''')
+from release import publish_version
+publish_version(site)
 print(site)

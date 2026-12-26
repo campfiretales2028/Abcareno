@@ -13,9 +13,9 @@ dest_files=["res://.godot/imported/crouch_slide_1.wav-236a6f2b7bd86a11b97e9fd547
 [params]
 
 force/8_bit=false
-force/mono=false
-force/max_rate=false
-force/max_rate_hz=44100
+force/mono=true
+force/max_rate=true
+force/max_rate_hz=22050
 edit/trim=false
 edit/normalize=false
 edit/loop_mode=0

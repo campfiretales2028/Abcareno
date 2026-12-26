@@ -13,9 +13,9 @@ dest_files=["res://.godot/imported/climb_grab_1.wav-0b0f79e7790fa82cbe456b317734
 [params]
 
 force/8_bit=false
-force/mono=false
-force/max_rate=false
-force/max_rate_hz=44100
+force/mono=true
+force/max_rate=true
+force/max_rate_hz=22050
 edit/trim=false
 edit/normalize=false
 edit/loop_mode=0

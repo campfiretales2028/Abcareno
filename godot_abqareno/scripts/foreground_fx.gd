@@ -6,13 +6,24 @@ var grass_enabled := true
 var _time: float = 0.0
 var _cam_x: float = 0.0
 var _cam: Camera2D = null
+var _redraw_accum: float = 0.0
 var _tri_pts: PackedVector2Array = PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 
 
+func _ready() -> void:
+	if not Engine.is_editor_hint() and not grass_enabled:
+		set_process(false)
+	queue_redraw()
+
+
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint():
+	if Engine.is_editor_hint() or not grass_enabled:
 		return
 	_time += delta
+	_redraw_accum += delta
+	if _redraw_accum < 0.041:
+		return
+	_redraw_accum = 0.0
 	if _cam == null or not is_instance_valid(_cam):
 		_cam = get_viewport().get_camera_2d()
 	if _cam != null:
@@ -30,9 +41,9 @@ func _draw() -> void:
 		var fg_col := Color(0.06, 0.09, 0.06, 0.88)
 		var fg_soft := Color(0.08, 0.12, 0.07, 0.65)
 		var span := vp.x + 280.0
-		var count := 38
+		var count := 24
 		for i in count:
-			var world_x := float(i) * 44.0
+			var world_x := float(i) * 68.0
 			var sx := fmod(world_x - _cam_x * 0.65 + 6400.0, span) - 140.0
 			# Leave center lower area slightly shorter so player/controls stay unobscured
 			var edge_factor := clampf(absf((sx / vp.x) - 0.5) * 2.0, 0.25, 1.0)

@@ -7,11 +7,16 @@ const TURN_TIME := 2.0
 # Center the softer, slower rustle on the fastest part of the turn.
 const RUSTLE_AT := TURN_START + TURN_TIME * 0.5 - 0.45
 const SPINE := Vector2(639, 875)
+const PAGE_SOUNDS := [
+	preload("res://assets/sfx/page_turn_1.wav"),
+	preload("res://assets/sfx/page_turn_2.wav"),
+]
 var elapsed := 0.0
+var _turning := false
 var _page_sound := AudioStreamPlayer.new()
 
 func _init() -> void:
-	_page_sound.stream = preload("res://assets/sfx/page_turn_1.wav")
+	_page_sound.stream = PAGE_SOUNDS[0]
 	_page_sound.bus = &"Foley"
 	_page_sound.volume_db = -26.0
 	add_child(_page_sound)
@@ -23,7 +28,7 @@ func _init() -> void:
 
 func _process(delta: float) -> void:
 	if elapsed < RUSTLE_AT and elapsed + delta >= RUSTLE_AT:
-		_page_sound.stream = [preload("res://assets/sfx/page_turn_1.wav"), preload("res://assets/sfx/page_turn_2.wav")].pick_random()
+		_page_sound.stream = PAGE_SOUNDS.pick_random()
 		_page_sound.pitch_scale = randf_range(0.80, 0.86)
 		_page_sound.play()
 	elapsed += delta
@@ -32,7 +37,11 @@ func _process(delta: float) -> void:
 		period = randf_range(4.4, 6.8)
 	pivot_offset = size * Vector2(0.5, 1)
 	scale.y = 1.0 + sin(elapsed * TAU / period) * 0.006
-	queue_redraw()
+	var progress := (elapsed - TURN_START) / TURN_TIME
+	var active := progress > 0.0 and progress < 1.0
+	if active or _turning:
+		_turning = active
+		queue_redraw()
 
 # u runs from spine to outer edge, v from the far edge toward Ali's hands.
 func _point(u: float, v: float, t: float) -> Vector2:
@@ -62,9 +71,9 @@ func _draw() -> void:
 		var strip := PackedVector2Array([edge[i], edge[i+1], edge[48-i], edge[49-i]])
 		draw_primitive(strip, PackedColorArray([sheet]), PackedVector2Array())
 	edge.append(edge[0])
-	draw_polyline(edge, Color("#bd874b"), 4.0, true)
+	draw_polyline(edge, Color("#bd874b"), 4.0, false)
 	for row in [0.23, 0.48, 0.72]:
 		var ink := PackedVector2Array()
 		for j in range(2, 16):
 			ink.append(_point(j / 17.0, row, t))
-		draw_polyline(ink, Color("#975d365e"), 3, true)
+		draw_polyline(ink, Color("#975d365e"), 3, false)

@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/jump_fall.png-c3fae4e125d044f99d61d9f2c62f161
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

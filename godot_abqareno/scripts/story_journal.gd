@@ -22,10 +22,10 @@ var diagram: Control
 var minus: Button
 var plus: Button
 var panorama: Control
-const LANDSCAPES := [
-	preload("res://assets/bg_meadow.jpg"),
-	preload("res://assets/bg_sunset.jpg"),
-	preload("res://assets/bg_river.jpg")
+const LANDSCAPE_PATHS := [
+	"res://assets/bg_meadow.jpg",
+	"res://assets/bg_sunset.jpg",
+	"res://assets/bg_river.jpg"
 ]
 
 func _label(parent: Control, rect: Rect2, size: int, color: Color) -> Label:
@@ -103,7 +103,7 @@ func open(index: int, moment: int) -> void:
 	panorama.position = Vector2(40, 121)
 	panorama.size = Vector2(920, 144)
 	panorama.clip_contents = true
-	_picture(panorama, LANDSCAPES[index], Rect2(0, 0, 920, 144))
+	_picture(panorama, load(LANDSCAPE_PATHS[index]), Rect2(0, 0, 920, 144))
 	_picture(panorama, preload("res://assets/sprites/kid/idle_1.png"), Rect2(24, -42, 205, 205))
 	_picture(panorama, preload("res://assets/sprites/mentor/idle.png"), Rect2(712, 0, 174, 174))
 	body = _label(panel, Rect2(52, 272, 896, 236), 24, PAPER)

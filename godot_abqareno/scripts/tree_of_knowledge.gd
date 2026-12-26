@@ -544,10 +544,11 @@ func _process(delta: float) -> void:
 		if float(lf["y"]) > 1.05 or float(lf["x"]) < -0.05:
 			lf["y"] = randf_range(-0.08, 0.25)
 			lf["x"] = randf_range(0.25, 1.0)
-	for entry in _leaf_nodes:
-		entry.node.queue_redraw()
-	if _overlay != null:
-		_overlay.queue_redraw()
+	if int(floor(_time * 30.0)) != int(floor((_time - delta) * 30.0)):
+		for entry in _leaf_nodes:
+			entry.node.queue_redraw()
+		if _overlay != null:
+			_overlay.queue_redraw()
 
 
 func _show_toast(msg: String) -> void:

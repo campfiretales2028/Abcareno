@@ -33,12 +33,21 @@ await run('document.querySelector(".lang").click()')
 await sleep(900)
 await shot('mobile')
 if(process.argv.includes('play')){
-await size(1024,620)
+await size(390,844,true)
 for(let l of ['en','ar']){
 await send("Page.navigate",{url:base+l+"/play/abqareno/?from=games"})
 await sleep(4000)
-for(let i=0;i<45;i++){if(await run('document.querySelector("#loading")?.hidden'))break;await sleep(1000)}
-await sleep(17000);await shot('game-'+l)
+for(let i=0;i<45;i++){if(await run('document.querySelector("#loading")?.hidden || document.querySelector("#loading button")?.hidden===false'))break;await sleep(1000)}
+if(!await run('document.querySelector("#loading")?.hidden'))throw Error("Launch failed")
+await sleep(6000)
+const landscape="document.querySelector('#game-view').contentWindow.innerWidth>document.querySelector('#game-view').contentWindow.innerHeight && !document.querySelector('#rotate-gate')"
+if(!await run(landscape))throw Error("Portrait phone did not auto-start in landscape")
+await shot('portrait-'+l)
+await size(844,390,true)
+await sleep(1200)
+if(!await run(landscape))throw Error("Game lost landscape after resize")
+await shot('game-'+l)
+await size(390,844,true)
 if(!await run('document.querySelector("#loading")?.hidden'))throw Error("Launch failed")
 if(!await run("performance.getEntriesByType('resource').some(r=>r.name.endsWith('.gzip.chunk') && r.transferSize>0)"))throw Error("No compressed game assets loaded")
 console.log("Save",await run('studioSave.read()'))

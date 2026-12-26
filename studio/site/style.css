@@ -144,3 +144,17 @@ nav.open{display:flex;position:absolute;top:100%;inset-inline:0;background:#0715
 .motion.paused:before,.motion.paused:after{animation-play-state:paused}
 @keyframes fall{to{background-position:50% 183.333%}}
 @keyframes drift{to{transform:translate(8%,-11%)}}
+
+/* Rotate the entire viewport, including controls, before the game starts. */
+body.play{overscroll-behavior:none}
+#game-view{position:absolute;inset:0;border:0;width:100%;height:100%;touch-action:none;display:block}
+@media (orientation:portrait){
+ body.play .player{position:fixed;top:0;left:100%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform-origin:0 0;transform:rotate(90deg)}
+ body.play #loading img{height:min(18vw,90px)}
+ body.play .tools{padding-inline:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-bottom))}
+}
+body.play .stage{min-width:0}
+@media (max-height:450px),(orientation:portrait){
+ body.play #loading{gap:6px}
+ body.play #loading strong{font-size:21px}
+}

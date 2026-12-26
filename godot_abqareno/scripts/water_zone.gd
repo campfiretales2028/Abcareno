@@ -15,6 +15,7 @@ var _splash_cooldowns: Dictionary = {}
 var _last_size: Vector2 = Vector2.ZERO
 var _cached_size: Vector2 = Vector2(340, 210)
 var _cam: Camera2D = null
+var _draw_tick: int = 0
 
 
 func get_zone_size() -> Vector2:
@@ -166,34 +167,41 @@ func _physics_process(delta: float) -> void:
 		var half_w := get_viewport_rect().size.x * 0.5 / maxf(0.1, _cam.zoom.x) + size.x * 0.6 + 80.0
 		if absf(global_position.x - _cam.get_screen_center_position().x) > half_w:
 			return
-	queue_redraw()
+	_draw_tick += 1
+	if (_draw_tick & 1) == 0 or not _splashes.is_empty():
+		queue_redraw()
 
 
 func _draw() -> void:
 	var size := get_zone_size()
 	var half := size * 0.5
-	var pts := PackedVector2Array()
-	pts.append(Vector2(-half.x, half.y))
-	var step := 18.0
+	var step := 28.0
+	var top_pts := PackedVector2Array()
 	var x := -half.x
 	while x <= half.x + step:
 		var cx := minf(x, half.x)
 		var wave := sin(cx * 0.05 + _time * 3.0) * 3.2 + cos(cx * 0.09 - _time * 2.1) * 1.6
-		pts.append(Vector2(cx, -half.y + wave))
+		top_pts.append(Vector2(cx, -half.y + wave))
 		x += step
-	pts.append(Vector2(half.x, half.y))
-	for band in 6:
-		var t0 := float(band) / 6.0
-		var band_pts := PackedVector2Array()
-		for p in pts:
-			band_pts.append(Vector2(p.x, lerpf(p.y, half.y, t0)) if p.y < half.y else p)
-		draw_colored_polygon(band_pts, Color(0.08, 0.55, 0.78, 0.16))
+	# Single vertex-colored water polygon (1x overdraw instead of 6 overlapping bands)
+	var poly := PackedVector2Array()
+	var cols := PackedColorArray()
+	var top_col := Color(0.10, 0.58, 0.80, 0.34)
+	var bot_col := Color(0.06, 0.44, 0.68, 0.72)
+	poly.append(Vector2(-half.x, half.y))
+	cols.append(bot_col)
+	for p in top_pts:
+		poly.append(p)
+		cols.append(top_col)
+	poly.append(Vector2(half.x, half.y))
+	cols.append(bot_col)
+	draw_polygon(poly, cols)
 	for side in [-1.0, 1.0]:
 		var fade := PackedVector2Array([Vector2(side * half.x, -half.y), Vector2(side * (half.x - 46.0), -half.y), Vector2(side * (half.x - 46.0), half.y), Vector2(side * half.x, half.y)])
 		draw_colored_polygon(fade, Color(0.75, 0.93, 0.97, 0.20))
 
-	for c in 5:
-		var rx := -half.x + 36.0 + float(c) * (size.x / 5.0) + sin(_time * 1.4 + float(c)) * 14.0
+	for c in 4:
+		var rx := -half.x + 40.0 + float(c) * (size.x / 4.0) + sin(_time * 1.4 + float(c)) * 14.0
 		var caustic := PackedVector2Array([
 			Vector2(rx, -half.y + 6.0),
 			Vector2(rx + 22.0, -half.y + 6.0),
@@ -202,14 +210,7 @@ func _draw() -> void:
 		])
 		draw_colored_polygon(caustic, Color(0.85, 0.99, 1.0, 0.12))
 
-	var foam := PackedVector2Array()
-	x = -half.x
-	while x <= half.x + step:
-		var cx := minf(x, half.x)
-		var wave := sin(cx * 0.05 + _time * 3.0) * 3.2 + cos(cx * 0.09 - _time * 2.1) * 1.6
-		foam.append(Vector2(cx, -half.y + wave))
-		x += step
-	draw_polyline(foam, Color(0.88, 0.98, 1.0, 0.95), 4.5, true)
+	draw_polyline(top_pts, Color(0.88, 0.98, 1.0, 0.95), 4.0, false)
 
 	for sp in _splashes:
 		var a := clampf(sp["life"] / 0.55, 0.0, 1.0)

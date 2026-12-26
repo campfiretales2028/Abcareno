@@ -13,9 +13,9 @@ dest_files=["res://.godot/imported/wood_hit_3.wav-495ba3f133e0fc0db1940dd09de660
 [params]
 
 force/8_bit=false
-force/mono=false
-force/max_rate=false
-force/max_rate_hz=44100
+force/mono=true
+force/max_rate=true
+force/max_rate_hz=22050
 edit/trim=false
 edit/normalize=false
 edit/loop_mode=0

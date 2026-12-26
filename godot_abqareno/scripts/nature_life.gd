@@ -21,6 +21,8 @@ var _populated: bool = false
 var _cam: Camera2D = null
 var _vis_min_x: float = -100000.0
 var _vis_max_x: float = 100000.0
+var _redraw_accum: float = 0.0
+var _sticks_node: Node2D = null
 var _beak_pts: PackedVector2Array = PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 var _leaf_pts: PackedVector2Array = PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 
@@ -28,7 +30,21 @@ var _leaf_pts: PackedVector2Array = PackedVector2Array([Vector2.ZERO, Vector2.ZE
 func _ready() -> void:
 	_resolve_refs()
 	_populate_scene()
+	if not Engine.is_editor_hint():
+		_sticks_node = Node2D.new()
+		_sticks_node.draw.connect(_draw_static_sticks)
+		add_child(_sticks_node)
+		_sticks_node.queue_redraw()
 	queue_redraw()
+
+
+func _draw_static_sticks() -> void:
+	for st in _sticks:
+		_sticks_node.draw_line(st["sh0"], st["sh1"], Color(0.08, 0.12, 0.06, 0.30), 4.0, false)
+		_sticks_node.draw_line(st["p0"], st["p1"], Color("#634124"), 3.2, false)
+		_sticks_node.draw_line(st["hi0"], st["hi1"], Color("#8a5d36"), 1.4, false)
+		if st["has_fork"]:
+			_sticks_node.draw_line(st["pos"], st["fork_tip"], Color("#634124"), 2.1, false)
 
 
 func _resolve_refs() -> void:
@@ -257,20 +273,24 @@ func _process(delta: float) -> void:
 				rb["y"] = float(info["y"])
 				rb["facing"] = -1
 
-	queue_redraw()
+	_redraw_accum += delta
+	if _redraw_accum >= 0.033:
+		_redraw_accum = 0.0
+		queue_redraw()
 
 
 func _draw() -> void:
-	# 1. Fallen sticks & branched twigs (frustum culled, precomputed endpoints)
-	for st in _sticks:
-		var sx: float = float(st["x"])
-		if sx < _vis_min_x or sx > _vis_max_x:
-			continue
-		draw_line(st["sh0"], st["sh1"], Color(0.08, 0.12, 0.06, 0.30), 4.0, false)
-		draw_line(st["p0"], st["p1"], Color("#634124"), 3.2, false)
-		draw_line(st["hi0"], st["hi1"], Color("#8a5d36"), 1.4, false)
-		if st["has_fork"]:
-			draw_line(st["pos"], st["fork_tip"], Color("#634124"), 2.1, false)
+	# 1. Fallen sticks & branched twigs (drawn once in _sticks_node at runtime)
+	if _sticks_node == null:
+		for st in _sticks:
+			var sx: float = float(st["x"])
+			if sx < _vis_min_x or sx > _vis_max_x:
+				continue
+			draw_line(st["sh0"], st["sh1"], Color(0.08, 0.12, 0.06, 0.30), 4.0, false)
+			draw_line(st["p0"], st["p1"], Color("#634124"), 3.2, false)
+			draw_line(st["hi0"], st["hi1"], Color("#8a5d36"), 1.4, false)
+			if st["has_fork"]:
+				draw_line(st["pos"], st["fork_tip"], Color("#634124"), 2.1, false)
 
 	# 2. Interactive swaying meadow reeds & wildflowers
 	for r in _reeds:

@@ -13,9 +13,9 @@ dest_files=["res://.godot/imported/ali_push.wav-aeae4046a1c60eb7613ebfa60a7d4403
 [params]
 
 force/8_bit=false
-force/mono=false
-force/max_rate=false
-force/max_rate_hz=44100
+force/mono=true
+force/max_rate=true
+force/max_rate_hz=22050
 edit/trim=false
 edit/normalize=false
 edit/loop_mode=0

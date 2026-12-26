@@ -13,9 +13,9 @@ dest_files=["res://.godot/imported/jump_3.wav-7dccebc02c0c5e92f9aed6466f715107.s
 [params]
 
 force/8_bit=false
-force/mono=false
-force/max_rate=false
-force/max_rate_hz=44100
+force/mono=true
+force/max_rate=true
+force/max_rate_hz=22050
 edit/trim=false
 edit/normalize=false
 edit/loop_mode=0

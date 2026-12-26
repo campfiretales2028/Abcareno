@@ -10,6 +10,8 @@ const INK := Color("#21313b")
 const PAPER := Color("#fff3cd")
 @export var extra_lift := 0.0
 var badge := StyleBoxFlat.new()
+var _last_sig: String = ""
+var _check_accum: float = 0.0
 
 
 func _ready() -> void:
@@ -17,10 +19,24 @@ func _ready() -> void:
 	badge.border_color = PAPER
 	badge.set_border_width_all(1)
 	badge.set_corner_radius_all(6)
-
-
-func _process(_delta: float) -> void:
 	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	_check_accum += delta
+	if _check_accum < 0.033:
+		return
+	_check_accum = 0.0
+	var sig := ""
+	for body in bodies:
+		if not is_instance_valid(body) or not body.is_visible_in_tree():
+			continue
+		var p := body.global_position
+		var v: Vector2 = body.momentum() if body.has_method("momentum") else body.mass * body.linear_velocity
+		sig += "%d,%d,%d;" % [roundi(p.x), roundi(p.y), roundi(v.length())]
+	if sig != _last_sig:
+		_last_sig = sig
+		queue_redraw()
 
 
 func momentum_text(body: RigidBody2D) -> String:

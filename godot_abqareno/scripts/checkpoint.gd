@@ -24,6 +24,7 @@ var _last_has_sprite: bool = false
 var _cached_has_sprite: bool = false
 var _ready_cached: bool = false
 var _cam: Camera2D = null
+var _redraw_accum: float = 0.0
 
 
 func _has_sprite_tex() -> bool:
@@ -62,7 +63,10 @@ func _process(delta: float) -> void:
 		if absf(global_position.x - _cam.get_screen_center_position().x) > half_w:
 			return
 	_time += delta
-	queue_redraw()
+	_redraw_accum += delta
+	if _redraw_accum >= 0.05:
+		_redraw_accum = 0.0
+		queue_redraw()
 
 
 func _on_body_entered(body: Node2D) -> void:
