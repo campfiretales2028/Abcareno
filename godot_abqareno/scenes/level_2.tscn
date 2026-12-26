@@ -83,8 +83,8 @@ radius = 46.0
 
 [node name="Level2_Momentum" type="Node2D" unique_id=1987812982]
 script = ExtResource("1_main")
-level_title = "المرحلة 2 / 3 • ⚡ الطاقة والزخم (الزخم = الكتلة × السرعة)"
-level_hint = "اقفز فوق الصخرة وادفع الصندوق حتى يقترب من الحاجز. ارجع وادفع الصخرة لتكتسب زخمًا كافيًا لكسره!"
+level_title = "Level 2 / 3 • Energy & Momentum (Momentum = Mass × Velocity)"
+level_hint = "Jump onto the boulder and push the crate closer to the barrier. Go back and push the boulder to build enough momentum to smash it!"
 next_level_scene = "res://scenes/level_3.tscn"
 world_height = 760.0
 
@@ -335,11 +335,11 @@ texture = ExtResource("12_portal")
 shape = SubResource("CircleShape2D_portal")
 
 [node name="FlashbackMentor" parent="." unique_id=41273439 instance=ExtResource("16_mentor")]
-opening_law_title = "حفظ الطاقة والزخم"
-opening_formula = "الزخم = الكتلة × السرعة"
-opening_arabic_text = "المرحلة دي بتفكرني بتجربة الكورة التقيلة اللي عملناها سوا... هنا هنستخدم قانون حفظ الطاقة والزخم."
+opening_law_title = "Conservation of Energy & Momentum"
+opening_formula = "Momentum = Mass × Velocity"
+opening_arabic_text = "This pass reminds me of our heavy-ball experiment... here we will use the conservation of energy and momentum."
 opening_voice = ExtResource("17_voice_momentum")
-opening_captions = PackedStringArray("المرحلة دي بتفكرني بتجربة الكورة التقيلة اللي عملناها سوا... هنا هنستخدم قانون حفظ الطاقة والزخم.", "الزخم بيساوي الكتلة مضروبة في السرعة، يعني كل ما الجسم يكون تقيل وسريع، قوة تصادمه بتبقى هايلة.", "لو حاولت تكسر الحاجز بنفسك مش هتقدر، لأن وزنك صغير... لكن الصخرة التقيلة فوق المنحدر عندها طاقة جاهزة.", "نُط بحذر فوق الصخرة، وزُق السدادة الخشبية لقدّام، عشان تنطلق الصخرة وتكتسب سرعة وزخم يحطّموا الحاجز بالكامل.")
-opening_caption_times = PackedFloat32Array(0.08, 9.98, 20.56, 31.38)
+opening_captions = PackedStringArray("This pass reminds me of our heavy-ball experiment... here we will use the conservation of energy and momentum.", "Momentum equals mass multiplied by velocity, so the heavier and faster an object moves, the stronger its impact.", "You cannot break the barrier by yourself because you are light... but the heavy boulder above the slope has energy waiting.", "Jump carefully behind the boulder and push the wooden stopper forward, so it rolls down with enough momentum to shatter the wall.")
+opening_caption_times = PackedFloat32Array(0.08, 12.05, 24.16, 35.04)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1737611775]

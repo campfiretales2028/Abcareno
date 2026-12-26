@@ -1,6 +1,6 @@
 extends Node2D
 
-## Standalone cinematic Arabic "قريباً" promotional teaser for عبقرينو.
+## Standalone cinematic Arabic "Coming Soon" promotional teaser for Abqareno.
 ## Render with Godot Movie Maker:
 ##   Godot_v4.8-stable_win64.exe --path godot_abqareno --write-movie promo.avi --fixed-fps 30 res://scenes/promo_teaser.tscn
 
@@ -111,7 +111,7 @@ func _make_arabic_label(
 	lbl.size = Vector2(VIEW_W - 160.0, 120.0)
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.text_direction = Control.TEXT_DIRECTION_RTL
+	lbl.text_direction = Control.TEXT_DIRECTION_LTR
 	lbl.add_theme_font_size_override("font_size", font_size)
 	lbl.add_theme_color_override("font_color", color)
 	lbl.add_theme_color_override("font_outline_color", outline_color)
@@ -151,7 +151,7 @@ func _build_shot_1() -> void:
 	s.add_child(_shot1_kid)
 
 	var line := _make_arabic_label(
-		"في عالمٍ تحكمه قوانين الفيزياء...",
+		"In a world ruled by the laws of physics...",
 		50,
 		Color(1.0, 0.95, 0.84),
 		515.0,
@@ -179,8 +179,8 @@ func _build_shot_2() -> void:
 	_shot2_kid = _make_sprite("res://assets/kid_run.png", Vector2(200, 230), Vector2(220, 300))
 	s.add_child(_shot2_kid)
 
-	s.add_child(_make_arabic_label("الرافعة  •  التوازن  •  العزم", 54, Color(1.0, 0.88, 0.56), 115.0, 10))
-	s.add_child(_make_arabic_label("فكّر، اختبر، واكتشف الحل", 34, Color(0.95, 0.96, 0.98), 535.0, 7))
+	s.add_child(_make_arabic_label("Levers  •  Balance  •  Torque", 54, Color(1.0, 0.88, 0.56), 115.0, 10))
+	s.add_child(_make_arabic_label("Think, experiment, and discover the solution", 34, Color(0.95, 0.96, 0.98), 535.0, 7))
 
 
 func _build_shot_3() -> void:
@@ -192,8 +192,8 @@ func _build_shot_3() -> void:
 	_shot3_kid = _make_sprite("res://assets/kid_jump.png", Vector2(240, 260), Vector2(520, 230))
 	s.add_child(_shot3_kid)
 
-	s.add_child(_make_arabic_label("الزخم  •  الحركة  •  الاندفاع", 54, Color(1.0, 0.82, 0.48), 115.0, 10))
-	s.add_child(_make_arabic_label("كل خطوة تصنع فارقاً", 34, Color(1.0, 0.95, 0.88), 535.0, 7))
+	s.add_child(_make_arabic_label("Momentum  •  Motion  •  Impact", 54, Color(1.0, 0.82, 0.48), 115.0, 10))
+	s.add_child(_make_arabic_label("Every step makes a difference", 34, Color(1.0, 0.95, 0.88), 535.0, 7))
 
 
 func _build_shot_4() -> void:
@@ -206,8 +206,8 @@ func _build_shot_4() -> void:
 	_shot4_portal.modulate = Color(1.0, 0.95, 0.82, 0.92)
 	s.add_child(_shot4_portal)
 
-	s.add_child(_make_arabic_label("الطفو  •  الألغاز  •  المغامرة", 54, Color(0.72, 0.95, 1.0), 115.0, 10))
-	s.add_child(_make_arabic_label("رحلة شيّقة بانتظارك", 34, Color(0.92, 0.97, 1.0), 535.0, 7))
+	s.add_child(_make_arabic_label("Buoyancy  •  Puzzles  •  Adventure", 54, Color(0.72, 0.95, 1.0), 115.0, 10))
+	s.add_child(_make_arabic_label("An exciting journey awaits", 34, Color(0.92, 0.97, 1.0), 535.0, 7))
 
 
 func _build_shot_5() -> void:
@@ -231,7 +231,7 @@ func _build_shot_5() -> void:
 	s.add_child(_shot5_title_box)
 
 	var title := _make_arabic_label(
-		"عبقرينو",
+		"Abqareno",
 		122,
 		Color(1.0, 0.91, 0.60),
 		160.0,
@@ -241,7 +241,7 @@ func _build_shot_5() -> void:
 	_shot5_title_box.add_child(title)
 
 	var subtitle := _make_arabic_label(
-		"مغامرة ألغاز فيزيائية",
+		"A Physics Puzzle Adventure",
 		36,
 		Color(0.95, 0.96, 0.99),
 		318.0,
@@ -249,7 +249,7 @@ func _build_shot_5() -> void:
 	)
 	_shot5_title_box.add_child(subtitle)
 
-	# Glowing "قريباً" badge
+	# Glowing "Coming Soon" badge
 	_shot5_badge = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.88, 0.56, 0.14, 0.96)
@@ -265,8 +265,8 @@ func _build_shot_5() -> void:
 	_shot5_badge.add_theme_stylebox_override("panel", sb)
 
 	var badge_lbl := Label.new()
-	badge_lbl.text = "قريباً"
-	badge_lbl.text_direction = Control.TEXT_DIRECTION_RTL
+	badge_lbl.text = "Coming Soon"
+	badge_lbl.text_direction = Control.TEXT_DIRECTION_LTR
 	badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	badge_lbl.add_theme_font_size_override("font_size", 48)
 	badge_lbl.add_theme_color_override("font_color", Color(0.08, 0.05, 0.02))
@@ -431,7 +431,7 @@ func _update_visuals(t: float) -> void:
 	_shot4_portal.scale = Vector2.ONE * lerpf(0.92, 1.08, p4)
 	_shot4_portal.modulate.a = 0.85 + sin(t * 3.2) * 0.12
 
-	# Shot 5 title reveal & pulsing "قريباً" badge
+	# Shot 5 title reveal & pulsing "Coming Soon" badge
 	var p5 := clampf((t - 16.9) / 1.4, 0.0, 1.0)
 	var ease_p5 := 1.0 - pow(1.0 - p5, 3.0)
 	_shot5_title_box.scale = Vector2.ONE * lerpf(0.92, 1.0, ease_p5)

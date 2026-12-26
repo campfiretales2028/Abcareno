@@ -39,13 +39,13 @@ static func evaluate_manifest(current_version: String, manifest: Dictionary) -> 
 	var min_v := String(manifest.get("min_version", "0.0.0"))
 	var latest_v := String(manifest.get("latest_version", min_v))
 	var update_url := String(manifest.get("update_url", ""))
-	var message_ar := String(manifest.get("message_ar", "يتوفر تحديث جديد للعبة، يرجى التحديث للمتابعة."))
+	var message_en := String(manifest.get("message_en", manifest.get("message_ar", "A new game update is available. Please update to continue.")))
 	if update_url == "":
 		return {"status": "ok"}
 	if compare_versions(current_version, min_v) < 0:
-		return {"status": "forced", "latest_version": latest_v, "update_url": update_url, "message_ar": message_ar}
+		return {"status": "forced", "latest_version": latest_v, "update_url": update_url, "message_en": message_en}
 	if compare_versions(current_version, latest_v) < 0:
-		return {"status": "optional", "latest_version": latest_v, "update_url": update_url, "message_ar": message_ar}
+		return {"status": "optional", "latest_version": latest_v, "update_url": update_url, "message_en": message_en}
 	return {"status": "ok"}
 
 

@@ -57,11 +57,8 @@ var _push_dust_timer: float = 0.0
 var _slide_dust_timer: float = 0.0
 var _strain_time: float = 0.0
 var _push_pose_time := 0.0
-const PUSH_LINES := [
-	preload("res://assets/sfx/voice/ali_push.wav"), # يلا، زقّة كمان! (Egyptian child voice)
-	preload("res://assets/sfx/voice/ali_push_more.wav"), # قربت أوصل، أنا أقدر! (Egyptian child voice)
-]
-const STRAIN_LINE := preload("res://assets/sfx/voice/ali_effort.wav") # أوف، ده تقيل أوي! (Egyptian child voice)
+const PUSH_LINES: Array[AudioStream] = []
+const STRAIN_LINE: AudioStream = null
 var _push_duration := 0.0
 var _push_voice_cooldown := 0.0
 var _next_push_line := 0
@@ -943,8 +940,9 @@ func _update_push_voice(delta: float) -> void:
 	if sfx == null or sfx.muted or sfx.is_voice_playing():
 		return
 	if is_straining:
-		sfx.play_voice(STRAIN_LINE)
-	else:
+		if STRAIN_LINE != null:
+			sfx.play_voice(STRAIN_LINE)
+	elif not PUSH_LINES.is_empty():
 		sfx.play_voice(PUSH_LINES[_next_push_line])
 		_next_push_line = (_next_push_line + 1) % PUSH_LINES.size()
 	_push_voice_cooldown = 8.0

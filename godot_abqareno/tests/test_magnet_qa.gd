@@ -1,5 +1,5 @@
 extends SceneTree
-## Permanent QA Player-Bot Audit for Level 3 («قوة المغناطيس»).
+## Permanent QA Player-Bot Audit for Level 3 («Magnetic Power»).
 ## Drives ONLY real player inputs (HUD button clicks, keyboard, swipe movement) — zero internal helper calls.
 ## Audits: Solve Path, No-Bypass (Anti-Cheese), Soft-Lock Recovery, Crush Protection, Audio Integrity.
 ## Run: Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --script tests/test_magnet_qa.gd

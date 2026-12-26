@@ -1,6 +1,6 @@
 class_name ConductorsGuide
 extends Node2D
-## «الطريق المقطوع» — 3-station conductors & insulators workshop.
+## «The Broken Circuit» — 3-station conductors & insulators workshop.
 ## Left -> Right along a single visible copper power line:
 ## 1. Parts Rack (wood, rubber, iron, copper): Ali carries one piece at a time.
 ## 2. Station 1 (Open Wire Gap): needs a conductor (iron or copper) to send power forward.
@@ -20,34 +20,34 @@ const TERMINAL3_POS := Vector2(1106, 408)
 const REACH := 95.0
 
 const MATERIALS: Array[Dictionary] = [
-	{"kind": "wood", "label": "خشب", "conducts": false, "tex": preload("res://assets/conductors/bar_wood.png"), "rack_y": 356.0},
-	{"kind": "rubber", "label": "مطاط", "conducts": false, "tex": preload("res://assets/conductors/bar_rubber.png"), "rack_y": 383.0},
-	{"kind": "iron", "label": "حديد", "conducts": true, "tex": preload("res://assets/conductors/bar_iron.png"), "rack_y": 410.0},
-	{"kind": "copper", "label": "نحاس", "conducts": true, "tex": preload("res://assets/conductors/bar_copper.png"), "rack_y": 437.0},
+	{"kind": "wood", "label": "Wood", "conducts": false, "tex": preload("res://assets/conductors/bar_wood.png"), "rack_y": 356.0},
+	{"kind": "rubber", "label": "Rubber", "conducts": false, "tex": preload("res://assets/conductors/bar_rubber.png"), "rack_y": 383.0},
+	{"kind": "iron", "label": "Iron", "conducts": true, "tex": preload("res://assets/conductors/bar_iron.png"), "rack_y": 410.0},
+	{"kind": "copper", "label": "Copper", "conducts": true, "tex": preload("res://assets/conductors/bar_copper.png"), "rack_y": 437.0},
 ]
 
 const INTRO_DIALOGUE: Array = [
-	["سليم", "إيه ده! ما أنا وصلت الطرفين أهو!", preload("res://assets/conductors/voice/salim_confused.wav")],
-	["علي", "استنى يا سليم… أنا فاكر جدو حكيم كان بيقول لي حاجة عن الكهرباء.", preload("res://assets/conductors/voice/ali_remember.wav")],
-	["الجد حكيم", "مش كل المواد بتسمح للتيار الكهربائي إنه يعدي خلالها يا علي.", preload("res://assets/conductors/voice/grandpa_conductors.wav")],
+	["Salim", "What? I connected both ends!", null],
+	["Ali", "Wait, Salim... Grandpa Hakim told me something about electricity.", null],
+	["Grandpa Hakim", "Ali, only certain materials let electric current pass through them.", null],
 ]
 const RUBBER_DIALOGUE: Array = [
-	["الجد حكيم", "المطاط عازل برضه يا علي… التيار مش هيعدي. جرّب مادة تانية!", preload("res://assets/conductors/voice/grandpa_rubber.wav")],
+	["Grandpa Hakim", "Rubber is an insulator too, Ali... current won't pass. Try a different material!", null],
 ]
 const STATION1_OK_DIALOGUE: Array = [
-	["سليم", "برافو! المعدن وصّل الكهرباء… بس استنى! الشبكة اللي في الأرض بدأت تطلّع شرارة!", preload("res://assets/conductors/voice/salim_grate_live.wav")],
-	["علي", "الأرض بقت بتكهرب! لازم نفرش عليها مادة عازلة (مطاط أو خشب) عشان نعدّي بأمان.", preload("res://assets/conductors/voice/ali_grate_insulate.wav")],
+	["Salim", "Great, the metal conducts! But wait—the floor grate is sparking!", null],
+	["Ali", "The grate is live! We need to cover it with an insulator (rubber or wood) to cross safely.", null],
 ]
 const ZAP_DIALOGUE: Array = [
-	["علي", "آخ! الأرض بتكهرب! محتاجين نفرش فوقها مادة عازلة تمنع الكهرباء عن رجلينا.", preload("res://assets/conductors/voice/ali_zap.wav")],
+	["Ali", "Ouch! The floor is live! We need an insulator between our feet and the grate.", null],
 ]
 const INSULATED_DIALOGUE: Array = [
-	["سليم", "الله! العازل غطّى الكهرباء وبقيت تقدر تمشي فوقها بأمان!", preload("res://assets/conductors/voice/salim_insulated.wav")],
-	["الجد حكيم", "شاطر يا علي! العازل مش بس بيوقف التيار، ده كمان بيحمينا من الكهرباء.", preload("res://assets/conductors/voice/grandpa_insulator_safety.wav")],
-	["علي", "فاضل آخر فراغ جنب الباب… هجيب المعدن التاني علشان أوصّل التيار للمحرك!", preload("res://assets/conductors/voice/ali_second_metal.wav")],
+	["Salim", "It worked! The insulator covered the current and we can walk across safely!", null],
+	["Grandpa Hakim", "Good work, Ali! Insulators don't just block current—they protect us from electricity.", null],
+	["Ali", "One gap left by the door... I'll grab the other metal to power the motor!", null],
 ]
 const SUCCESS_DIALOGUE: Array = [
-	["سليم", "يا سلام عليك يا عبقري! طب ما كنت تقول من الأول!", preload("res://assets/conductors/voice/salim_cheer.wav")],
+	["Salim", "Nice one, genius! You could have told me sooner!", null],
 ]
 
 var sfx: Node = null
@@ -103,7 +103,7 @@ func _ready() -> void:
 	_mentor.flashback_finished.connect(_memory_finished)
 	get_parent().ready.connect(_bind_controls, CONNECT_ONE_SHOT)
 	_build_hud()
-	_set_goal("١/٣ • خذ خامة من الرف وضعها في الفراغ الأول لتوصيل الكهرباء.")
+	_set_goal("1/3 • Pick a material from the shelf and place it in the first gap.")
 
 
 func _bind_controls() -> void:
@@ -113,7 +113,7 @@ func _bind_controls() -> void:
 	if _place_button != null:
 		hud.button_zones.append(_place_button)
 		if not OS.has_feature("mobile"):
-			_place_button.text = "ضع القطعة  E"
+			_place_button.text = "Place piece  E"
 	$"../ExitPortal".player_reached.connect(_finish)
 
 
@@ -165,7 +165,7 @@ func pick_material(kind: String) -> bool:
 	if busy or door_open or not _near_x(RACK_X, 98.0):
 		return false
 	if is_material_installed(kind):
-		_set_goal("القطعة دي راكبة بالفعل… اختار خامة تانية من الرف.")
+		_set_goal("That piece is already in use... choose another from the shelf.")
 		return false
 	var info := _mat_info(kind)
 	if info.is_empty():
@@ -176,11 +176,11 @@ func pick_material(kind: String) -> bool:
 		sfx.play("climb_grab", -10.0, 1.05)
 	var label := String(info["label"])
 	if station1_material == "":
-		_set_goal("شايل: %s — امشِ للفراغ الأول (الطاولة) واضغط «ضع القطعة»." % label)
+		_set_goal("Holding: %s — walk to the first gap (workbench) and press "Place piece"." % label)
 	elif station2_material == "":
-		_set_goal("شايل: %s — امشِ للشبكة المكهربة في النص وافرشها فوقها." % label)
+		_set_goal("Holding: %s — walk to the live grate in the middle and lay it on top." % label)
 	else:
-		_set_goal("شايل: %s — عدّي فوق العازل وامشِ للفراغ اللي جنب الباب." % label)
+		_set_goal("Holding: %s — cross the insulator and walk to the gap by the door." % label)
 	return true
 
 
@@ -204,7 +204,7 @@ func place_at_station(st: int) -> bool:
 
 	if st == 1:
 		if station1_material != "":
-			_set_goal("الفراغ الأول متوصّل بالفعل! كمّل ناحية الشبكة.")
+			_set_goal("The first gap is already connected! Head toward the grate.")
 			return false
 		if sfx != null and sfx.has_method("play"):
 			sfx.play("dull_thud", -5.0, 0.8 if conducts else 1.05)
@@ -219,7 +219,7 @@ func place_at_station(st: int) -> bool:
 				_dialogue_queue.clear()
 				_dialogue_timer = 0.0
 				_queue_dialogue([INSULATED_DIALOGUE[2]])
-				_set_goal("٣/٣ • ممتاز! الكهرباء عدّت بأمان تحت العازل. هات المعدن التاني وعدّي بيه للباب.")
+				_set_goal("3/3 • Great! Current flows safely under the insulator. Bring the other metal to the door.")
 			else:
 				if not _station1_talk_done:
 					_station1_talk_done = true
@@ -227,7 +227,7 @@ func place_at_station(st: int) -> bool:
 					_dialogue_queue.clear()
 					_dialogue_timer = 0.0
 					_queue_dialogue(STATION1_OK_DIALOGUE)
-				_set_goal("٢/٣ • الكهرباء وصلت للشبكة وبقت بتكهرب! هات عازل (مطاط أو خشب) وافرشه فوقها.")
+				_set_goal("2/3 • Power reached the grate and it's live! Bring an insulator (rubber or wood) to cover it.")
 			return true
 		_salim.react()
 		_reject_pos = Vector2(STATION1_X, 430)
@@ -238,12 +238,12 @@ func place_at_station(st: int) -> bool:
 		elif kind == "rubber" and not _rubber_tried:
 			_rubber_tried = true
 			_queue_dialogue(RUBBER_DIALOGUE)
-		_set_goal("المادة دي عازلة مش بتوصّل التيار! ارجع للرف وجرّب معدن (حديد أو نحاس).")
+		_set_goal("That material is an insulator! Go back to the shelf and try metal (iron or copper).")
 		return false
 
 	if st == 2:
 		if station2_material != "":
-			_set_goal("الشبكة معزولة بأمان! عدّي فوقها للفراغ اللي جنب الباب.")
+			_set_goal("The grate is safely insulated! Cross over to the gap by the door.")
 			return false
 		if not conducts:
 			station2_material = kind
@@ -258,7 +258,7 @@ func place_at_station(st: int) -> bool:
 					_dialogue_queue.clear()
 					_dialogue_timer = 0.0
 					_queue_dialogue([INSULATED_DIALOGUE[0], INSULATED_DIALOGUE[1]])
-				_set_goal("جميل! فرشت العازل على الشبكة. دلوقتي وصّل الفراغ الأول بمعدن (حديد أو نحاس).")
+				_set_goal("Nice! You covered the grate. Now connect the first gap with metal (iron or copper).")
 			else:
 				if not _insulated_talk_done:
 					_insulated_talk_done = true
@@ -266,7 +266,7 @@ func place_at_station(st: int) -> bool:
 					_dialogue_queue.clear()
 					_dialogue_timer = 0.0
 					_queue_dialogue(INSULATED_DIALOGUE)
-				_set_goal("٣/٣ • ممتاز! العازل حماك من الكهرباء. هات المعدن التاني وعدّي بيه للباب.")
+				_set_goal("3/3 • Great! The insulator protects you. Bring the other metal across to the door.")
 			return true
 		_spawn_sparks(Vector2(GRATE_X, 535), 24)
 		_salim.react()
@@ -274,12 +274,12 @@ func place_at_station(st: int) -> bool:
 		_reject_timer = 1.6
 		if sfx != null and sfx.has_method("play"):
 			sfx.play("switch_lock", -4.0, 1.35)
-		_set_goal("لأ! المعدن بيوصّل الكهرباء فهيكهربك برضه! هات عازل (مطاط أو خشب) من الرف.")
+		_set_goal("No! Metal conducts electricity and will shock you too! Grab rubber or wood from the shelf.")
 		return false
 
 	if st == 3:
 		if station1_material == "":
-			_set_goal("وصّل الفراغ الأول قبل ما توصّل المحرك!")
+			_set_goal("Connect the first gap before powering the motor!")
 			return false
 		if conducts:
 			station3_material = kind
@@ -291,7 +291,7 @@ func place_at_station(st: int) -> bool:
 		_reject_timer = 1.6
 		if sfx != null and sfx.has_method("play"):
 			sfx.play("dull_thud", -5.0, 1.05)
-		_set_goal("المادة دي عازلة مش هتوصّل للمحرك! هات المعدن التاني (حديد أو نحاس).")
+		_set_goal("That's an insulator and won't power the motor! Bring the other metal (iron or copper).")
 		return false
 
 	return false
@@ -308,7 +308,7 @@ func _on_all_connected() -> void:
 	_dialogue_queue.clear()
 	_dialogue_timer = 0.0
 	_queue_dialogue(SUCCESS_DIALOGUE)
-	_set_goal("المعدن التاني أكمل الدائرة! المحرك بيرفع الباب.")
+	_set_goal("The second metal completed the circuit! The motor is raising the door.")
 	if _door != null:
 		var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 		tween.tween_property(_door, "position:y", _door_closed_y - 235.0, 1.4) \
@@ -322,7 +322,7 @@ func _door_raised() -> void:
 	door_open = true
 	busy = false
 	$"../ExitPortal".set_deferred("monitoring", true)
-	_set_goal("الباب مفتوح. امشِ ناحية المخرج يا علي!")
+	_set_goal("The door is open. Walk to the exit, Ali!")
 
 
 func _spawn_sparks(origin: Vector2, count: int = 20) -> void:
@@ -408,7 +408,7 @@ func _physics_process(delta: float) -> void:
 				if not _zap_talk_done:
 					_zap_talk_done = true
 					_queue_dialogue(ZAP_DIALOGUE)
-				_set_goal("آخ! الشبكة بتكهرب! ارجع للرف وهات عازل (مطاط أو خشب) وافرشه فوقها.")
+				_set_goal("Ouch! The grate is live! Go back to the shelf and cover it with rubber or wood.")
 
 
 func _process(delta: float) -> void:
@@ -425,9 +425,9 @@ func _process(delta: float) -> void:
 		var can_place := not busy and not door_open and held_material != "" and st != 0
 		_place_button.disabled = not can_place
 		if st == 2 and can_place:
-			_place_button.text = "افرش العازل" if OS.has_feature("mobile") else "افرش هنا  E"
+			_place_button.text = "Cover grate" if OS.has_feature("mobile") else "Cover here  E"
 		else:
-			_place_button.text = "ضع القطعة" if OS.has_feature("mobile") else "ضع القطعة  E"
+			_place_button.text = "Place piece" if OS.has_feature("mobile") else "Place piece  E"
 	for i in range(_sparks.size() - 1, -1, -1):
 		var sp: Dictionary = _sparks[i]
 		sp["life"] = float(sp["life"]) - delta
@@ -462,7 +462,7 @@ func _build_hud() -> void:
 	_goal_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_goal_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_goal_label.text_direction = Control.TEXT_DIRECTION_RTL
+	_goal_label.text_direction = Control.TEXT_DIRECTION_LTR
 	_goal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_goal_label.add_theme_font_size_override("font_size", 18)
 	_goal_label.add_theme_color_override("font_color", Color("#fef08a"))
@@ -484,14 +484,14 @@ func _build_hud() -> void:
 	_dialogue_panel.add_child(vbox)
 	_dialogue_name = Label.new()
 	_dialogue_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_dialogue_name.text_direction = Control.TEXT_DIRECTION_RTL
+	_dialogue_name.text_direction = Control.TEXT_DIRECTION_LTR
 	_dialogue_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_dialogue_name.add_theme_font_size_override("font_size", 17)
 	_dialogue_name.add_theme_color_override("font_color", Color("#f4c24d"))
 	vbox.add_child(_dialogue_name)
 	_dialogue_text = Label.new()
 	_dialogue_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_dialogue_text.text_direction = Control.TEXT_DIRECTION_RTL
+	_dialogue_text.text_direction = Control.TEXT_DIRECTION_LTR
 	_dialogue_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dialogue_text.add_theme_font_size_override("font_size", 21)
@@ -505,7 +505,7 @@ func _build_hud() -> void:
 		var label := String(m["label"])
 		var btn := _make_button(layer, label, Vector2(18.0 + i * 94.0, -168.0), 86.0, func() -> void: pick_material(kind), false)
 		_pick_buttons.append(btn)
-	_place_button = _make_button(layer, "ضع القطعة", Vector2(-188.0, -168.0), 170.0, func() -> void: place_at_nearest(), true)
+	_place_button = _make_button(layer, "Place piece", Vector2(-188.0, -168.0), 170.0, func() -> void: place_at_nearest(), true)
 
 
 func _make_button(layer: CanvasLayer, text: String, offset: Vector2, width: float, action: Callable, right: bool) -> Button:
@@ -561,8 +561,8 @@ func _memory_started(_title: String) -> void:
 	_dialogue_panel.hide()
 	_dialogue_timer = 0.0
 	_salim.speaking = false
-	current_speaker = "الجد حكيم"
-	if not _dialogue_queue.is_empty() and _dialogue_queue.front()[0] == "الجد حكيم" and _dialogue_queue.front()[2] == _mentor._current_voice:
+	current_speaker = "Grandpa Hakim"
+	if not _dialogue_queue.is_empty() and _dialogue_queue.front()[0] == "Grandpa Hakim" and _dialogue_queue.front()[2] == _mentor._current_voice:
 		_dialogue_queue.pop_front()
 	current_voice = _mentor._current_voice
 
@@ -585,10 +585,10 @@ func _next_dialogue_line() -> void:
 	var line: Array = _dialogue_queue.pop_front()
 	current_speaker = String(line[0])
 	current_voice = line[2] as AudioStream
-	if current_speaker == "الجد حكيم":
+	if current_speaker == "Grandpa Hakim":
 		_mentor.show_flashback(_mentor.opening_law_title, "", String(line[1]), current_voice)
 		return
-	_salim.speaking = current_speaker == "سليم" and not powered
+	_salim.speaking = current_speaker == "Salim" and not powered
 	_dialogue_name.text = current_speaker
 	_dialogue_text.text = String(line[1])
 	_dialogue_panel.visible = true
@@ -641,11 +641,11 @@ func _draw_rack_items() -> void:
 		var kind := String(m["kind"])
 		if not is_material_installed(kind) and held_material != kind:
 			_draw_bar(Vector2(RACK_X, sy), 96.0, kind, 16.0)
-			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 42, sy + 5), String(m["label"]), HORIZONTAL_ALIGNMENT_CENTER, 84, 13, Color(1, 0.96, 0.85, 0.95), TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 42, sy + 5), String(m["label"]), HORIZONTAL_ALIGNMENT_CENTER, 84, 13, Color(1, 0.96, 0.85, 0.95), TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_LTR)
 		elif held_material == kind:
-			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 42, sy + 4), "في يدك", HORIZONTAL_ALIGNMENT_CENTER, 84, 12, LIVE, TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 42, sy + 4), "Holding", HORIZONTAL_ALIGNMENT_CENTER, 84, 12, LIVE, TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_LTR)
 		else:
-			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 42, sy + 4), "✓ راكبة", HORIZONTAL_ALIGNMENT_CENTER, 84, 12, Color("#6bff9e"), TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 42, sy + 4), "✓ Placed", HORIZONTAL_ALIGNMENT_CENTER, 84, 12, Color("#6bff9e"), TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_LTR)
 
 
 func _draw_station1() -> void:
@@ -701,7 +701,7 @@ func _draw_held_on_ali() -> void:
 	var hand_pos := _player.position + Vector2(facing * 24.0, -18.0)
 	_draw_bar(hand_pos, 64.0, held_material, 12.0)
 	var label := String(_mat_info(held_material).get("label", ""))
-	draw_string(ThemeDB.fallback_font, _player.position + Vector2(-34, -84), label, HORIZONTAL_ALIGNMENT_CENTER, 68, 15, LIVE, TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+	draw_string(ThemeDB.fallback_font, _player.position + Vector2(-34, -84), label, HORIZONTAL_ALIGNMENT_CENTER, 68, 15, LIVE, TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_LTR)
 
 
 func _draw() -> void:

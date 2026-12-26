@@ -1,5 +1,5 @@
 extends SceneTree
-## Logic test for redesigned «الطريق المقطوع» (3-station conductors & insulators):
+## Logic test for redesigned «The Broken Circuit» (3-station conductors & insulators):
 ## 1. Station 1 (Open Wire Gap): wood & rubber fail (with Salim + Grandpa memories); iron conducts.
 ## 2. Station 2 (Electrified Floor Grate): walking on live grate zaps Ali back; copper rejected; rubber insulates.
 ## 3. Station 3 (Door Motor Gap): carry copper across the insulated grate to power the motor and open the exit.
@@ -79,7 +79,7 @@ func _init() -> void:
 	_key(KEY_E)
 	await _wait_frames(15)
 	_check(guide.station1_material == "", "Station 1 rejects wood (insulator)")
-	_check(guide.current_speaker == "سليم" and salim.animation == &"talk", "wood fail triggers Salim dialogue")
+	_check(guide.current_speaker == "Salim" and salim.animation == &"talk", "wood fail triggers Salim dialogue")
 	_check(level.sfx.is_voice_playing(), "Salim voice is actually playing on wood fail")
 	for i in 720:
 		if mentor.is_showing():

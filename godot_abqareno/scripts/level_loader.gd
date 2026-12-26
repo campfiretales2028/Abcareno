@@ -23,7 +23,7 @@ func start(path: String) -> void:
 	box.add_theme_constant_override("separation",18)
 	center.add_child(box)
 	caption = Label.new()
-	caption.text = "جارٍ تحميل المرحلة…"
+	caption.text = "Loading level…"
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.add_theme_font_size_override("font_size",28)
 	caption.add_theme_color_override("font_color",Color("#fff1cd"))
@@ -76,7 +76,7 @@ func _fade(alpha: float) -> void:
 	await create_tween().tween_property(cover,"modulate:a",alpha,0.23).finished
 
 func _error() -> void:
-	caption.text = "تعذّر تحميل المرحلة. حاول مرة أخرى."
+	caption.text = "Couldn't load the level. Try again."
 	bar.hide()
 	await get_tree().create_timer(1.6).timeout
 	await _fade(0.0)

@@ -5,8 +5,8 @@ const CASES = preload("res://scripts/story_cases.gd").CHAPTERS
 const GOLD := Color("#ffda82")
 const MINT := Color("#92e7c4")
 const PAPER := Color("#fff5df")
-const UNITS := ["نيوتن متر", "كغ·م/ث", "نيوتن"]
-const TITLES := ["وادي الروافع", "ممرّ الغروب", "معبر الطاحونة"]
+const UNITS := ["N·m", "kg·m/s", "N"]
+const TITLES := ["Lever Valley", "Sunset Pass", "Mill Crossing"]
 var chapter: int
 var beat: int
 var puzzle: Dictionary
@@ -37,7 +37,7 @@ func _label(parent: Control, rect: Rect2, size: int, color: Color) -> Label:
 	label.add_theme_color_override("font_color", color)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.text_direction = Control.TEXT_DIRECTION_RTL
+	label.text_direction = Control.TEXT_DIRECTION_LTR
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return label
 
@@ -96,7 +96,7 @@ func open(index: int, moment: int) -> void:
 	paper.set_border_width_all(2)
 	paper.set_corner_radius_all(28)
 	panel.add_theme_stylebox_override("panel", paper)
-	_label(panel, Rect2(50, 15, 900, 44), 21, MINT).text = "%s   •   المشهد %d من 3" % [TITLES[index], moment + 1]
+	_label(panel, Rect2(50, 15, 900, 44), 21, MINT).text = "%s   •   Scene %d of 3" % [TITLES[index], moment + 1]
 	_label(panel, Rect2(50, 54, 900, 60), 37, GOLD).text = puzzle.title
 	panorama = Control.new()
 	panel.add_child(panorama)
@@ -120,7 +120,7 @@ func open(index: int, moment: int) -> void:
 	plus = _button(experiment, Rect2(820, 343, 76, 60), "+", _change.bind(1))
 	reading = _label(experiment, Rect2(186, 332, 628, 87), 22, MINT)
 	feedback = _label(experiment, Rect2(48, 418, 904, 94), 21, GOLD)
-	action = _button(panel, Rect2(320, 526, 360, 70), "جرّب مع علي", _advance)
+	action = _button(panel, Rect2(320, 526, 360, 70), "Try with Ali", _advance)
 	action.grab_focus()
 
 func _change(step: int) -> void:
@@ -128,11 +128,11 @@ func _change(step: int) -> void:
 	minus.disabled = value == 1
 	plus.disabled = value == 8
 	feedback.text = ""
-	var quantity := ["العزم", "الزخم", "قوة الطفو"][chapter] as String
+	var quantity := ["Torque", "Momentum", "Buoyancy"][chapter] as String
 	if puzzle.mode == "sink":
-		quantity = "الوزن"
+		quantity = "Weight"
 	elif puzzle.mode == "float":
-		quantity = "أقصى قوة طفو"
+		quantity = "Max Buoyancy"
 	reading.text = "%s  ·  %d\n%s  ·  %d %s" % [puzzle.factor, value, quantity, value * puzzle.fixed, UNITS[chapter]]
 	diagram.queue_redraw()
 
@@ -152,12 +152,12 @@ func _advance() -> void:
 		body.text = puzzle.task
 		body.size.y = 90
 		experiment.visible = true
-		action.text = "اختبر الحل"
+		action.text = "Test Solution"
 		_change(0)
 	elif page == 1:
 		if not solved():
 			var result: int = value * puzzle.fixed
-			feedback.text = ("جرّب قيمة أصغر. " if result > puzzle.goal else "جرّب قيمة أكبر. ") + puzzle.hint
+			feedback.text = ("Try a smaller value. " if result > puzzle.goal else "Try a larger value. ") + puzzle.hint
 			return
 		page = 2
 		experiment.visible = false
@@ -166,7 +166,7 @@ func _advance() -> void:
 		body.size.y = 236
 		body.add_theme_font_size_override("font_size", 24)
 		body.text = puzzle.end
-		action.text = "تابع الرحلة" if beat < 2 else "اختتم الفصل"
+		action.text = "Continue Journey" if beat < 2 else "Finish Chapter"
 	else:
 		hide()
 		panel.get_parent().queue_free()

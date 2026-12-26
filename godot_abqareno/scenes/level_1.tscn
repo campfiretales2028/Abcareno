@@ -130,8 +130,8 @@ radius = 46.0
 
 [node name="Level1_Lever" type="Node2D" unique_id=2122793720]
 script = ExtResource("1_main")
-level_title = "الفصل 1 • 🌿 رحلة الوادي الأخضر"
-level_hint = "ادفع الصندوق على جذع الشجرة المرتكز فوق الصخرة لترفع الطرف الآخر وتبدأ رحلتك في الوادي!"
+level_title = "Chapter 1 • Green Valley Journey"
+level_hint = "Push the crate onto the log resting on the boulder to lift the other end and begin your journey!"
 next_level_scene = "res://scenes/level_2.tscn"
 world_height = 760.0
 teach_gestures = true
@@ -286,13 +286,13 @@ position = Vector2(2000, 484)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("17_checkpoint")
-beat_hint = "ادفع الصندوق لتصعد الحافة ثم تسلّق الأعشاب المعلّقة نحو الهضبة!"
-flashback_law_title = "الارتفاع وطاقة الوضع"
-flashback_formula = "طاقة الوضع = الكتلة × الجاذبية × الارتفاع"
-flashback_text = "برافو عليك يا بطل... وصلت للحافة العالية، بس نطّة واحدة مش هتكفي تطلّعك فوق."
+beat_hint = "Push the crate to reach the ledge, then climb the hanging vines to the plateau!"
+flashback_law_title = "Height & Potential Energy"
+flashback_formula = "Potential Energy = Mass × Gravity × Height"
+flashback_text = "Well done, Ali... you reached the high ledge, but a single jump will not carry you up to the top."
 flashback_voice = ExtResource("23_voice_climb")
-flashback_captions = PackedStringArray("برافو عليك يا بطل... وصلت للحافة العالية، بس نطّة واحدة مش هتكفي تطلّعك فوق.", "في الفيزياء، عشان تتغلب على الجاذبية وتوصل لارتفاع أكبر، لازم تبذل شغل وتخزّن طاقة وضع خطوة بخطوة.", "لو قسمت المسافة العالية لدرجات صغيرة، جسمك يقدر يرفع نفسه بسهولة من غير ما يتعب.", "زُق الصندوق الخشبي جنب الحافة واستخدمه كدرجة، وبعدها امسك في الأعشاب المعلّقة واتسلّق لفوق لحد الهضبة.")
-flashback_caption_times = PackedFloat32Array(0.08, 8.64, 19.79, 28.13)
+flashback_captions = PackedStringArray("Well done, Ali... you reached the high ledge, but a single jump will not carry you up to the top.", "In physics, to overcome gravity and climb higher, you must do work and store potential energy step by step.", "When you break a tall climb into smaller steps, your body lifts itself easily without wearing out.", "Push the wooden crate next to the cliff to use it as a step, then grab the hanging vines and climb to the plateau.")
+flashback_caption_times = PackedFloat32Array(0.08, 9.1, 21.74, 31.44)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Checkpoint1" unique_id=1647583694]
 shape = SubResource("RectangleShape2D_checkpoint")
@@ -332,13 +332,13 @@ position = Vector2(2820, 214)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("17_checkpoint")
-beat_hint = "حرر الصخرة الكبيرة بإبعاد السدادة الخشبية لتحطم السد القديم أسفل التل!"
-flashback_law_title = "الطاقة والزخم"
-flashback_formula = "طاقة الوضع ← طاقة الحركة والزخم"
-flashback_text = "استنّى يا علي وبُص كويس على الصخرة الكبيرة اللي واقفة فوق قمة التل."
+beat_hint = "Move the wooden stopper to release the boulder and smash the old dam below!"
+flashback_law_title = "Energy & Momentum"
+flashback_formula = "Potential Energy → Kinetic Energy & Momentum"
+flashback_text = "Hold on, Ali, and look closely at that large boulder resting at the top of the hill."
 flashback_voice = ExtResource("24_voice_momentum")
-flashback_captions = PackedStringArray("استنّى يا علي وبُص كويس على الصخرة الكبيرة اللي واقفة فوق قمة التل.", "طول ما الصخرة عالية كده، هي مخزّنة جواها طاقة وضع كبيرة جداً بسبب ارتفاعها ووزنها التقيل.", "أول ما تسيبها تتدحرج على المنحدر، الجاذبية بتحوّل طاقة الوضع دي لسرعة عالية وزخم قوي جداً.", "ابعد السدادة الخشبية الصغيرة من قدامها، وسيب الصخرة تنزل بكل زخمها وتكسّر السد الخشبي القديم وتفتحلك الطريق.")
-flashback_caption_times = PackedFloat32Array(0.08, 6.7, 16.1, 25.79)
+flashback_captions = PackedStringArray("Hold on, Ali, and look closely at that large boulder resting at the top of the hill.", "While it sits up high, it stores a huge amount of potential energy from its height and heavy mass.", "The moment you let it roll down the slope, gravity turns that potential energy into speed and powerful momentum.", "Push the small wooden stopper out of its way, and let the boulder smash through the old timber dam to clear your path.")
+flashback_caption_times = PackedFloat32Array(0.08, 7.88, 17.14, 26.81)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Checkpoint2" unique_id=1386921371]
 shape = SubResource("RectangleShape2D_checkpoint")
@@ -503,11 +503,11 @@ position = Vector2(0, -14)
 shape = SubResource("CircleShape2D_portal")
 
 [node name="FlashbackMentor" parent="." unique_id=400020539 instance=ExtResource("21_mentor")]
-opening_law_title = "قانون الرافعة والعزم"
-opening_formula = "العزم = القوة × المسافة"
-opening_arabic_text = "أهلاً يا علي... فاكر لما كنا في الورشة بنجرّب نرفع الحجر التقيل بعصاية خشب صغيرة؟"
+opening_law_title = "Law of Levers & Torque"
+opening_formula = "Torque = Force × Distance"
+opening_arabic_text = "Hello, Ali... remember when we tried to lift that heavy stone in the workshop with a small wooden stick?"
 opening_voice = ExtResource("22_voice_lever")
-opening_captions = PackedStringArray("أهلاً يا علي... فاكر لما كنا في الورشة بنجرّب نرفع الحجر التقيل بعصاية خشب صغيرة؟", "وقتها علّمتك قانون الرافعة والعزم... العزم بيساوي القوة مضروبة في المسافة بينها وبين نقطة الارتكاز.", "يعني كل ما تحط الوزن على الطرف البعيد عن الصخرة، قوتك بتتضاعف من غير ما تحتاج مجهود كبير.", "دلوقتي زُق الصندوق الخشبي على الطرف الشمال لجذع الشجرة، عشان يضغط لتحت ويرفعلك الطرف التاني وتعبر الوادي.")
-opening_caption_times = PackedFloat32Array(0.08, 8.83, 20.52, 30.27)
+opening_captions = PackedStringArray("Hello, Ali... remember when we tried to lift that heavy stone in the workshop with a small wooden stick?", "That day I taught you the law of levers and torque... torque equals force multiplied by distance from the pivot.", "So the farther you place the weight from the rock, the more your strength multiplies without extra effort.", "Now push the wooden crate onto the left end of the log, so it presses down and lifts the other side to cross the valley.")
+opening_caption_times = PackedFloat32Array(0.08, 10.39, 20.97, 29.04)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=604569268]

@@ -1,5 +1,5 @@
 extends Node2D
-## «قوة المغناطيس» — Discovery-First Open-System Electromagnet Workshop.
+## «Magnetic Power» — Discovery-First Open-System Electromagnet Workshop.
 ## No linear phase-locking or auto-selected answers:
 ## 1. Free Crane (Q/F or buttons + ON/OFF): ignores wood, lifts iron when close, drops in chasm -> respawns,
 ##    drops on orange latch -> opens Bridge 1.
@@ -38,15 +38,15 @@ const TEX_IRON_CRATE := preload("res://assets/conductors/magnet_crate_iron.png")
 const TEX_HEAVY := preload("res://assets/conductors/magnet_heavy_block.png")
 const TEX_CART := preload("res://assets/conductors/magnet_cart.png")
 
-const V_OK := preload("res://assets/conductors/voice/salim_ok.wav")
-const V_WOOD := preload("res://assets/conductors/voice/salim_magnet_wood.wav")
-const V_LATCH := preload("res://assets/conductors/voice/ali_magnet_latch.wav")
-const V_WEAK := preload("res://assets/conductors/voice/salim_magnet_weak.wav")
-const V_BOOST := preload("res://assets/conductors/voice/ali_magnet_boost.wav")
-const V_POLE_SAME := preload("res://assets/conductors/voice/salim_pole_same.wav")
-const V_TRANSFER_WIN := preload("res://assets/conductors/voice/ali_transfer_win.wav")
-const V_STRANDED := preload("res://assets/conductors/voice/salim_stranded.wav")
-const V_GRANDPA_BOOST := preload("res://assets/conductors/voice/grandpa_magnet_boost.wav")
+const V_OK: AudioStream = null
+const V_WOOD: AudioStream = null
+const V_LATCH: AudioStream = null
+const V_WEAK: AudioStream = null
+const V_BOOST: AudioStream = null
+const V_POLE_SAME: AudioStream = null
+const V_TRANSFER_WIN: AudioStream = null
+const V_STRANDED: AudioStream = null
+const V_GRANDPA_BOOST: AudioStream = null
 
 @onready var ali: AbqarenoPlayer = $"../Player"
 @onready var salim = $"../Salim"
@@ -117,7 +117,7 @@ func _on_parent_ready() -> void:
 	for b in _btns:
 		hud.button_zones.append(b)
 	portal.player_reached.connect(func(): _hud_layer.hide())
-	_hint("استكشف أدوات الورشة المغناطيسية مع سليم.")
+	_hint("Explore the magnetic workshop with Salim.")
 
 
 func _hint(line: String) -> void:
@@ -162,7 +162,7 @@ func _near_lock() -> bool:
 
 func move_crane(dir: int) -> void:
 	if not pad1_down:
-		_hint("الونش محتاج كهرباء من المفتاح الأرضي.")
+		_hint("The crane needs power from the floor switch.")
 		return
 	_idle = 0.0
 	crane_target_x = clampf(crane_target_x + dir * 72.0, CRANE_MIN_X, CRANE_MAX_X)
@@ -179,7 +179,7 @@ func set_crane_x(x: float) -> void:
 
 func toggle_crane_magnet() -> void:
 	if not pad1_down:
-		_hint("شغّل المفتاح الأرضي الأول لتوصيل الكهرباء للونش.")
+		_hint("Activate the floor switch first to power the crane.")
 		return
 	_idle = 0.0
 	crane_on = not crane_on
@@ -190,7 +190,7 @@ func toggle_crane_magnet() -> void:
 			_wood_tries += 1
 			if _wood_tries == 1:
 				_play_voice(V_WOOD)
-				_hint("الخشب مش بيتحرك! المغناطيس بيجذب الحديد بس.")
+				_hint("The wood stays put! The magnet only attracts iron.")
 		elif not latch1_hit and absf(crane_x - crate_pos.x) <= 44.0:
 			crate_held = true
 			crate_vel_y = 0.0
@@ -209,18 +209,18 @@ func set_booster(level: int) -> void:
 		_weak_tries += 1
 		if _weak_tries == 1:
 			_play_voice(V_WEAK)
-			_hint("1x: الصندوق التقيل بيتهز بس! جرّب تزوّد شدة التيار.")
+			_hint("1x only shakes the heavy box! Try increasing the current.")
 	elif booster_level == 2 and not _boost_explained:
 		_boost_explained = true
 		if sfx != null:
 			sfx.play("checkpoint_ignite", -6.0, 1.1)
 		_play_voice(V_BOOST)
 		# Wait for Ali's line to finish before Grandpa's flashback starts (no voice cutoff).
-		get_tree().create_timer(V_BOOST.get_length() + 0.25).timeout.connect(func():
+		get_tree().create_timer((V_BOOST.get_length() + 0.25 if V_BOOST != null else 2.2)).timeout.connect(func():
 			if is_instance_valid(self) and is_instance_valid(mentor) and not mentor.is_showing():
 				mentor.show_flashback(
-					"شدة المغناطيس والأقطاب", "",
-					"كل ما تزوّد التيار الكهربائي، قوة المغناطيس بتزيد… ولما تعكس الأقطاب، التجاذب بيتحول لتنافر يا علي!",
+					"Magnetic Strength & Poles", "",
+					"More current makes this magnet stronger, Ali! And when you reverse the poles, attraction turns into repulsion!",
 					V_GRANDPA_BOOST
 				)
 		)
@@ -243,13 +243,13 @@ func set_coil_pole(pole: int) -> void:
 		_wrong_pole_tries += 1
 		if _wrong_pole_tries >= 2:
 			_play_voice(V_POLE_SAME)
-			_hint("القطبين أحمر (N) زي بعض فبيتنافروا! إيه القطب اللي بيجذب الأحمر؟")
+			_hint("Both poles are red (N) so they repel! Which pole attracts red?")
 	elif coil_pole == -1 and rail_cart.position.x <= CART_LEFT_X + 4.0 and _on_cart():
 		cart_bump_timer = 0.45
 		_wrong_pole_tries += 1
 		if _wrong_pole_tries >= 2:
 			_play_voice(V_POLE_SAME)
-			_hint("الأزرق (S) بيجذب الأحمر (N) فالعربية ثابتة مكانها! ازاي تزُقّها؟")
+			_hint("Blue (S) attracts red (N) and holds the cart in place! How can you push it away?")
 
 
 func set_lock_pole(pole: int) -> void:
@@ -267,7 +267,7 @@ func set_lock_pole(pole: int) -> void:
 			sfx.play("iron_hit", -11.0, 0.8)
 		if _wrong_lock_tries >= 2:
 			_play_voice(V_POLE_SAME)
-			_hint("القفل لونه أزرق (S)… لما تشغّل أزرق (S) بيتنافر ويقفل أكتر!")
+			_hint("The lock is blue (S)... turning on blue (S) repels it and locks it tighter!")
 
 
 func _input(event: InputEvent) -> void:
@@ -380,8 +380,8 @@ func _physics_process(delta: float) -> void:
 			_idle = 0.0
 			salim.speaking = true
 			_play_voice(V_STRANDED)
-			_hint("سليم على الجزيرة… بص على القفل المغناطيسي الأزرق (S) جنب الباب!")
-			get_tree().create_timer(V_STRANDED.get_length() + 0.2).timeout.connect(func(): salim.speaking = false)
+			_hint("Salim is on the island... look at the blue (S) magnetic lock by the door!")
+			get_tree().create_timer((V_STRANDED.get_length() + 0.2 if V_STRANDED != null else 2.4)).timeout.connect(func(): salim.speaking = false)
 
 	# Left pressure pad
 	pad1_down = absf(salim.feet.x - PAD1_POS.x) < 55.0 or (ali.is_on_floor() and absf(ali.position.x - PAD1_POS.x) < 55.0)
@@ -422,7 +422,7 @@ func _physics_process(delta: float) -> void:
 						crane_on = false
 						_idle = 0.0
 						_play_voice(V_LATCH)
-						_hint("الصندوق الحديدي ضغط القفل البرتقالي وفتح الجسر الأول!")
+						_hint("The iron box pressed the orange switch and opened the first bridge!")
 
 	# Bridge 1 extends once latch1_hit
 	if latch1_hit and bridge1_ext < 1.0:
@@ -475,7 +475,7 @@ func _physics_process(delta: float) -> void:
 			if sfx != null:
 				sfx.play("checkpoint_ignite", -6.0, 1.15)
 			_play_voice(V_TRANSFER_WIN)
-			_hint("فهمتها! القطبين المختلفين (N و S) بيتجاذبوا — الجسر التاني بيتمدّد!")
+			_hint("Got it! Opposite poles (N & S) attract—the second bridge is extending!")
 
 	if lock_bolt >= 1.0 and bridge2_ext < 1.0:
 		bridge2_ext = move_toward(bridge2_ext, 1.0, delta / 1.0)
@@ -490,7 +490,7 @@ func _physics_process(delta: float) -> void:
 		salim_reunited = true
 		salim.celebrate()
 		portal.monitoring = true
-		_hint("سليم وصل! ادخل الباب يا علي!")
+		_hint("Salim made it! Go through the door, Ali!")
 
 	# Coil audio hum when any electromagnet is energized
 	if (pad1_down and crane_on) or booster_level > 0 or coil_pole != 0 or lock_pole != 0:
@@ -504,13 +504,13 @@ func _physics_process(delta: float) -> void:
 			_nudge_stage = stage_id
 			match stage_id:
 				0:
-					_hint("تلميح: أي صندوق بيتأثر بالمغناطيس؟ وفين القفل اللي بيفتح الجسر الأول؟")
+					_hint("Hint: Which box is magnetic? And where is the switch that opens the first bridge?")
 				1:
-					_hint("تلميح: الصندوق التقيل محتاج مغناطيس أقوى… بص على صندوق 0 / 1x / 2x.")
+					_hint("Hint: The heavy box needs a stronger magnet... check the 0 / 1x / 2x control.")
 				2:
-					_hint("تلميح: بص على لون القطب اللي على العربية (أحمر N)… الأقطاب المختلفة بتتجاذب والمتشابهة بتتنافر!")
+					_hint("Hint: Look at the cart's pole (red N)... opposite poles attract and like poles repel!")
 				3:
-					_hint("تلميح: القفل اللي جنب الباب لونه أزرق (S)… أي قطب يجذبه ويفتحه؟")
+					_hint("Hint: The lock by the door is blue (S)... which pole attracts and opens it?")
 
 	_update_hud_buttons()
 	queue_redraw()
@@ -522,13 +522,13 @@ func _build_hud() -> void:
 	_hud_layer = CanvasLayer.new()
 	_hud_layer.layer = 6
 	add_child(_hud_layer)
-	var b_left := _make_btn("◀ ونش Q", Vector2(18, -162), 112.0, func(): move_crane(-1), false, Color(0.14, 0.36, 0.28, 0.90))
-	var b_right := _make_btn("ونش F ▶", Vector2(138, -162), 112.0, func(): move_crane(1), false, Color(0.14, 0.36, 0.28, 0.90))
-	var b_crane := _make_btn("مغناطيس E", Vector2(258, -162), 130.0, func(): toggle_crane_magnet(), false, Color(0.20, 0.34, 0.44, 0.92))
-	var b_n := _make_btn("قطب N أحمر", Vector2(-330, -162), 146.0, func(): _press_pole(1), true, Color("#992622"))
-	var b_s := _make_btn("قطب S أزرق", Vector2(-174, -162), 146.0, func(): _press_pole(-1), true, Color("#1c5b99"))
-	var b_boost := _make_btn("شدة التيار: 0", Vector2(-210, -162), 190.0, func(): set_booster((booster_level + 1) % 3), true, Color(0.18, 0.36, 0.30, 0.92))
-	var b_salim := _make_btn("نادي سليم  E", Vector2(18, -162), 160.0, func(): _tap(PAD1_POS if selected else salim.position), false, Color(0.18, 0.36, 0.30, 0.92))
+	var b_left := _make_btn("◀ Crane Q", Vector2(18, -162), 112.0, func(): move_crane(-1), false, Color(0.14, 0.36, 0.28, 0.90))
+	var b_right := _make_btn("Crane F ▶", Vector2(138, -162), 112.0, func(): move_crane(1), false, Color(0.14, 0.36, 0.28, 0.90))
+	var b_crane := _make_btn("Magnet E", Vector2(258, -162), 130.0, func(): toggle_crane_magnet(), false, Color(0.20, 0.34, 0.44, 0.92))
+	var b_n := _make_btn("Red N", Vector2(-330, -162), 146.0, func(): _press_pole(1), true, Color("#992622"))
+	var b_s := _make_btn("Blue S", Vector2(-174, -162), 146.0, func(): _press_pole(-1), true, Color("#1c5b99"))
+	var b_boost := _make_btn("Current: 0", Vector2(-210, -162), 190.0, func(): set_booster((booster_level + 1) % 3), true, Color(0.18, 0.36, 0.30, 0.92))
+	var b_salim := _make_btn("Call Salim  E", Vector2(18, -162), 160.0, func(): _tap(PAD1_POS if selected else salim.position), false, Color(0.18, 0.36, 0.30, 0.92))
 	_btns = [b_left, b_right, b_crane, b_n, b_s, b_boost, b_salim]
 
 
@@ -566,7 +566,7 @@ func _update_hud_buttons() -> void:
 	_btns[0].visible = show_crane
 	_btns[1].visible = show_crane
 	_btns[2].visible = show_crane
-	_btns[2].text = "مغناطيس: شغال" if crane_on else "مغناطيس: مطفي"
+	_btns[2].text = "Magnet: ON" if crane_on else "Magnet: OFF"
 
 	var show_poles := (_near_polarity() and heavy_block.position.y <= HEAVY_LIFT_Y + 25.0) or (_near_lock() and lock_bolt < 1.0)
 	_btns[3].visible = show_poles
@@ -577,12 +577,12 @@ func _update_hud_buttons() -> void:
 
 	var show_boost := _near_booster() and not show_poles
 	_btns[5].visible = show_boost
-	var labels := ["شدة التيار: 0 (مقفول)", "شدة التيار: 1x (ضعيف)", "شدة التيار: 2x (قوي)"]
+	var labels := ["Current: 0 (off)", "Current: 1x (low)", "Current: 2x (high)"]
 	_btns[5].text = labels[booster_level]
 
 	var show_salim := not pad1_down and not latch1_hit and _on_left_platform()
 	_btns[6].visible = show_salim
-	_btns[6].text = "المفتاح الأرضي  E" if selected else "نادي سليم  E"
+	_btns[6].text = "Floor switch  E" if selected else "Call Salim  E"
 
 
 # --- Drawing: Sprites, Pole Badges (N Red / S Blue), Magnetic Field Lines, Bridges ---

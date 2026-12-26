@@ -1,7 +1,7 @@
 extends Node2D
 
-@export var level_title: String = "المرحلة 1 • قانون الرافعة (العزم = القوة × المسافة)"
-@export var level_hint: String = "ادفع الصندوق على الطرف الأيسر للرافعة لترفع الطرف الأيمن وتقفز نحو المخرج."
+@export var level_title: String = "Level 1 • Law of Levers (Torque = Force × Distance)"
+@export var level_hint: String = "Push the crate onto the left end of the lever to lift the right end and jump to the exit."
 @export var next_level_scene: String = ""
 @export var standalone_practice := false
 @export var world_height: float = 780.0
@@ -204,19 +204,19 @@ func _build_hud() -> void:
 	util_box.add_theme_constant_override("separation", 10)
 	root.add_child(util_box)
 
-	var btn_tree := _make_touch_button("🌳 الشجرة", Vector2(106, 46), Color(0.14, 0.36, 0.28, 0.86))
+	var btn_tree := _make_touch_button("Tree", Vector2(106, 46), Color(0.14, 0.36, 0.28, 0.86))
 	btn_tree.pressed.connect(func(): _load_level("res://scenes/tree_of_knowledge.tscn"))
 	util_box.add_child(btn_tree)
 
 	if mentor != null:
-		var btn_mentor := _make_touch_button("💡 الجد", Vector2(96, 46), Color(0.55, 0.36, 0.10, 0.86))
+		var btn_mentor := _make_touch_button("Grandpa", Vector2(96, 46), Color(0.55, 0.36, 0.10, 0.86))
 		btn_mentor.pressed.connect(func():
 			if mentor != null and mentor.has_method("toggle_or_replay"):
 				mentor.toggle_or_replay()
 		)
 		util_box.add_child(btn_mentor)
 
-	var btn_restart := _make_touch_button("إعادة ↻", Vector2(110, 46), Color(0.12, 0.16, 0.24, 0.78))
+	var btn_restart := _make_touch_button("Retry ↻", Vector2(110, 46), Color(0.12, 0.16, 0.24, 0.78))
 	btn_restart.pressed.connect(_restart_scene)
 	util_box.add_child(btn_restart)
 
@@ -261,21 +261,21 @@ func _build_hud() -> void:
 
 	var has_next := next_level_scene != ""
 	var win_lbl := Label.new()
-	win_lbl.text = "✨ أحسنت يا علي! أكملت المرحلة!" if has_next or standalone_practice else "🎉 مبروك يا علي! أنهيت جميع المراحل!"
+	win_lbl.text = "Well done, Ali! Level complete!" if has_next or standalone_practice else "Congratulations, Ali! All levels complete!"
 	win_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	win_lbl.add_theme_font_size_override("font_size", 24)
 	win_vbox.add_child(win_lbl)
 
-	var next_text := "المرحلة التالية ←" if has_next else "العب من البداية ↻"
+	var next_text := "Next Level →" if has_next else "Play Again ↻"
 	if standalone_practice:
-		next_text = "أعد التجربة ↻"
+		next_text = "Retry Puzzle ↻"
 	var next_btn := _make_touch_button(next_text, Vector2(220, 52), Color("#f4a261"))
 	next_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_next_button = next_btn
 	next_btn.pressed.connect(_continue_level)
 	win_vbox.add_child(next_btn)
 
-	var tree_win_btn := _make_touch_button("🌳 شجرة المعرفة", Vector2(220, 44), Color(0.14, 0.36, 0.28, 0.90))
+	var tree_win_btn := _make_touch_button("Knowledge Tree", Vector2(220, 44), Color(0.14, 0.36, 0.28, 0.90))
 	tree_win_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tree_win_btn.pressed.connect(func():
 		get_tree().paused = false
@@ -300,12 +300,12 @@ func _build_hud() -> void:
 	_retry_panel.add_child(retry_vbox)
 
 	var retry_lbl := Label.new()
-	retry_lbl.text = "لم تنجح المحاولة • أعد من جديد"
+	retry_lbl.text = "Try again"
 	retry_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	retry_lbl.add_theme_font_size_override("font_size", 20)
 	retry_vbox.add_child(retry_lbl)
 
-	var retry_btn := _make_touch_button("إعادة ↻", Vector2(160, 48), Color("#f4a261"))
+	var retry_btn := _make_touch_button("Retry ↻", Vector2(160, 48), Color("#f4a261"))
 	retry_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	retry_btn.pressed.connect(_restart_scene)
 	retry_vbox.add_child(retry_btn)
@@ -380,7 +380,7 @@ func _on_checkpoint_flashback(law_title: String, formula: String, arabic_text: S
 
 func _show_retry_prompt() -> void:
 	if _hint_label != null:
-		_hint_label.text = "اضغط «إعادة ↻» للمحاولة من جديد"
+		_hint_label.text = "Press "Retry ↻" to try again"
 	if _retry_panel != null:
 		_retry_panel.visible = true
 

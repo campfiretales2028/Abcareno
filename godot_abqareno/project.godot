@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="عبقرينو - Abqareno"
-config/description="لعبة ألغاز فيزيائية مستوحاة من Limbo بأسلوب كرتوني بسيط"
+config/name="Abqareno"
+config/description="A physics puzzle adventure inspired by Limbo in a hand-painted cartoon style"
 config/version="1.0.0"
 run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
@@ -30,7 +30,7 @@ window/stretch/aspect="expand"
 
 [dotnet]
 
-project/assembly_name="عبقرينو - Abqareno"
+project/assembly_name="Abqareno"
 
 [editor_plugins]
 

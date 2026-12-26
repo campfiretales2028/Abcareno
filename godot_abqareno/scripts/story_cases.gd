@@ -4,80 +4,80 @@ extends RefCounted
 const CHAPTERS = [
 	[
 		{
-			"title": "جرس بلا صوت",
-			"story": "كل صباح، كان جرس الطاحونة يوقظ علي قبل المدرسة. اليوم سمع بدلاً منه طرقات على النافذة. عصفور الجد حكيم يحمل شريطاً أزرق، وفي طرفه مفتاح صغير.\nفتح علي صندوق الجد، لكن غطاءه الثقيل علق. دسّ عصاً تحته، وتذكّر لعبة الميزان التي كانا يلعبانها في الورشة.",
-			"task": "يقاوم الغطاء بعزم ١٠ نيوتن متر. أين تضغط بقوة ٤ نيوتن لتتغلب عليه بأقصر ذراع ممكنة؟",
-			"factor": "طول الذراع بالمتر", "fixed": 4, "goal": 10, "start": 1, "mode": "lift",
-			"hint": "أبعد يدك عن نقطة الارتكاز. كل متر إضافي يزيد العزم بمقدار ٤ نيوتن متر.",
-			"end": "ارتفع الغطاء. في الداخل خريطة للوادي وعليها خط أزرق ينتهي عند الطاحونة. كتب الجد تحتها «إذا سكت الجرس، اتبع مجرى الماء». انطلق علي نحو الجذع الكبير."
+			"title": "The Silent Bell",
+			"story": "Every morning, the mill bell woke Ali before school. Today he heard tapping on the window instead. Grandpa Hakim's bird carried a blue ribbon with a small key tied to the end.\nAli unlocked Grandpa's chest, but the heavy lid was stuck. He wedged a stick beneath it and remembered the balance game they used to play in the workshop.",
+			"task": "The lid resists with 10 N·m of torque. Where should you push with 4 N of force to lift it using the shortest lever arm?",
+			"factor": "Lever arm length (m)", "fixed": 4, "goal": 10, "start": 1, "mode": "lift",
+			"hint": "Move your hand farther from the pivot. Each extra meter adds 4 N·m of torque.",
+			"end": "The lid lifted. Inside lay a map of the valley with a blue line ending at the mill. Grandpa had written below: 'If the bell falls silent, follow the stream.' Ali set off toward the giant log."
 		},
 		{
-			"title": "سرّ الجسر المائل",
-			"story": "بعد النفق، وجد علي عربة البريد عالقة على جسر صغير. كانت الرسائل تنزلق واحدة تلو الأخرى نحو الشق بين اللوحين.\nأمسك علي بحبل العربة. ناداه ساعي البريد «لو رفعت الطرف أكثر من اللازم، وقعت الرسائل في الجهة الثانية!»",
-			"task": "عزم العربة ١٢ نيوتن متر. اضبط القوة على بُعد مترين حتى يصبح الجسر أفقياً.",
-			"factor": "القوة بالنيوتن", "fixed": 2, "goal": 12, "start": 3, "mode": "balance",
-			"hint": "يجب أن يتساوى العزمان تماماً. اقسم عزم العربة على طول الذراع.",
-			"end": "مرّت العربة بسلام. ناول الساعي علياً رسالة مبتلّة من الجد. لم يبقَ واضحاً منها سوى رسم لثلاثة أسنان نحاسية وعبارة «تحت شجرة التين»."
+			"title": "Secret of the Tilted Bridge",
+			"story": "Past the tunnel, Ali found the mail cart stuck on a small seesaw bridge. Letters were sliding one by one toward the crack between the planks.\nAli grabbed the cart's rope. The postman called out: 'If you lift that end too high, the letters will spill out the other side!'",
+			"task": "The cart exerts 12 N·m of torque. Set the force at a distance of 2 meters so the bridge levels out.",
+			"factor": "Force (N)", "fixed": 2, "goal": 12, "start": 3, "mode": "balance",
+			"hint": "Both torques must match exactly. Divide the cart's torque by the lever arm length.",
+			"end": "The cart crossed safely. The postman handed Ali a damp letter from Grandpa. All that remained legible was a sketch of three brass gear teeth and the words: 'Under the fig tree.'"
 		},
 		{
-			"title": "تحت شجرة التين",
-			"story": "تحت الجذور لمح علي طرف ترس نحاسي. حاول سحبه، فتحرّك فوقه حجر كبير وسمع زقزقة خافتة. كان عش العصفور في الجهة الأخرى!\nغرس علي عصاً بين الحجر والجذر. عليه أن يرفع الحجر قليلاً فقط، قبل أن يتدحرج نحو العش.",
-			"task": "استخدم قوة ٣ نيوتن. اختر أقصر ذراع يتجاوز عزمها ١٢ نيوتن متر.",
-			"factor": "طول الذراع بالمتر", "fixed": 3, "goal": 12, "start": 2, "mode": "lift",
-			"hint": "عند التساوي يتزن الحجر. تحتاج إلى خطوة واحدة بعد نقطة التوازن.",
-			"end": "التقط علي الترس وأعاد الحجر برفق. بين أسنان الترس وجد رملاً أحمر من ممرّ الغروب. هناك، خلف التلال، دوّى صوت صخرة تتدحرج ثم انقطع فجأة."
+			"title": "Under the Fig Tree",
+			"story": "Beneath the roots, Ali spotted the edge of a brass gear. When he tugged it, a heavy stone shifted above it and he heard a faint chirp—a bird's nest was on the other side!\nAli wedged a stick between the stone and the root. He had to lift the stone just enough before it could roll toward the nest.",
+			"task": "Using 3 N of force, pick the shortest lever arm whose torque exceeds 12 N·m.",
+			"factor": "Lever arm length (m)", "fixed": 3, "goal": 12, "start": 2, "mode": "lift",
+			"hint": "At equality the stone balances. You need one step past the balance point.",
+			"end": "Ali picked up the gear and lowered the stone gently. Between its teeth was red sand from Sunset Pass. Beyond the hills, a rolling boulder rumbled—and then stopped dead."
 		}
 	],
 	[
 		{
-			"title": "طرق من خلف الصخور",
-			"story": "وصل علي إلى الممر عند الغروب. طرق على سكة العربات ثلاث مرات، فردّ عليه أحدهم من بعيد بنفس الإيقاع. كان الجد على الطرف الآخر!\nعلى السكة عربة صغيرة تحمل جرس إنذار. إذا وصلته الدقّة الصحيحة سيعرف الجد أن علياً سمعه.",
-			"task": "كتلة العربة ٣ كغ. اضبط سرعتها ليبلغ زخمها ١٢ كغ·م/ث عند الجرس.",
-			"factor": "السرعة بالمتر في الثانية", "fixed": 3, "goal": 12, "start": 1, "mode": "speed",
-			"hint": "اضرب الكتلة في السرعة. كل زيادة في السرعة بمقدار متر في الثانية تضيف ٣ وحدات إلى الزخم.",
-			"end": "رنّ الجرس. صاح الجد «أنا بخير يا علي! انهيار الصخور سدّ القناة. افتح الممر أولاً، وانتبه للسدادة الخشبية عند المنحدر»."
+			"title": "Knocks Behind the Rocks",
+			"story": "Ali reached the pass at sunset. He tapped the mine rail three times, and someone far away tapped back the same rhythm—Grandpa was on the other side!\nA small cart with a signal bell sat on the rails. If it arrived with the right impact, Grandpa would know Ali heard him.",
+			"task": "The cart has a mass of 3 kg. Set its speed so its momentum reaches 12 kg·m/s at the bell.",
+			"factor": "Speed (m/s)", "fixed": 3, "goal": 12, "start": 1, "mode": "speed",
+			"hint": "Multiply mass by speed. Each extra 1 m/s adds 3 units of momentum.",
+			"end": "The bell rang out. Grandpa shouted: 'I'm okay, Ali! A rockslide blocked the channel. Clear the pass first, and watch the wooden stopper on the slope!'"
 		},
 		{
-			"title": "عربة الحجارة",
-			"story": "تناثر خشب الحاجز، وظهر خلف الغبار صف من عربات المحجر. كان الجد يلوّح بمصباحه من الشرفة المقابلة.\nوجد علي على أول عربة صندوق أدوات الجد. لا يستطيع تغيير سرعة الحبل الذي يجرّها، لكنه يستطيع تغيير حمولتها.",
-			"task": "السرعة ثابتة عند ٤ م/ث. اختر الكتلة الكلية التي تعطي العربة زخماً مقداره ٢٠ كغ·م/ث.",
-			"factor": "الكتلة الكلية بالكيلوغرام", "fixed": 4, "goal": 20, "start": 2, "mode": "mass",
-			"hint": "تدخل كتلة العربة نفسها في الحساب. إذا ضاعفت الكتلة تضاعف الزخم عند نفس السرعة.",
-			"end": "وصل الصندوق إلى الجد. أخرج منه مفتاحاً طويلاً وفكّ قفل القناة. انتظر الاثنان خرير الماء، لكنهما لم يسمعا إلا صفير الريح."
+			"title": "The Quarry Cart",
+			"story": "The timber barrier splintered, revealing a line of quarry carts through the dust. Grandpa waved his lantern from the opposite ledge.\nOn the first cart sat Grandpa's toolbox. Ali couldn't change the speed of the tow rope, but he could change the cart's load.",
+			"task": "Speed is fixed at 4 m/s. Choose the total mass that gives the cart a momentum of 20 kg·m/s.",
+			"factor": "Total mass (kg)", "fixed": 4, "goal": 20, "start": 2, "mode": "mass",
+			"hint": "The cart's own mass counts too. Doubling mass doubles momentum at the same speed.",
+			"end": "The toolbox reached Grandpa. He pulled out a long wrench and unlocked the sluice gate. Both waited for rushing water, but heard only the whistling wind."
 		},
 		{
-			"title": "الحمولة الأخيرة",
-			"story": "أضاء الجد قاع القناة. كتلة من الطين تسدّ فتحة التصريف، وخلفها أنبوب فخاري هش. بقيت عربة واحدة على السكة.\nقال علي «أعرف كيف أزيد الزخم، لكن هذه المرة نحتاج إلى أن نخففه». وضع يده على مكبح العربة.",
-			"task": "كتلة العربة ٦ كغ. خفّض سرعتها حتى يصل زخمها إلى ١٨ كغ·م/ث بالضبط.",
-			"factor": "السرعة بالمتر في الثانية", "fixed": 6, "goal": 18, "start": 7, "mode": "speed",
-			"hint": "الحمولة أثقل من عربة الجرس. قلّل السرعة حتى تتطابق العلامتان.",
-			"end": "اندفع الطين وخرج الماء صافياً. ركض علي بمحاذاة التيار حتى رأى الشريط الأزرق يلتف حول عمود عند النهر. فوقه لافتة قديمة «معبر الطاحونة»."
+			"title": "The Final Load",
+			"story": "Grandpa shone his lantern down the channel. A plug of mud blocked the drain right in front of a fragile clay pipe. One cart remained on the track.\n'I know how to build momentum,' Ali said, 'but this time we need to dial it back.' He placed his hand on the cart's brake.",
+			"task": "The cart's mass is 6 kg. Reduce its speed until its momentum is exactly 18 kg·m/s.",
+			"factor": "Speed (m/s)", "fixed": 6, "goal": 18, "start": 7, "mode": "speed",
+			"hint": "This load is heavier than the bell cart. Lower the speed until both marks match.",
+			"end": "The mud cleared and fresh water poured through. Ali ran beside the stream until he spotted the blue ribbon tied to a post by the river under an old sign: 'Mill Crossing.'"
 		}
 	],
 	[
 		{
-			"title": "قارب من صندوق",
-			"story": "كان النهر عريضاً، والمعبر الذي رسمه الجد على الخريطة اختفى تحت الماء. وضع علي الترس في صندوق خشبي، فهبط الصندوق قليلاً ثم استقر.\nنقش الجد على الغطاء خطوطاً صغيرة لقياس حجم الماء المزاح. تذكّر علي كيف كانا يختبران قوارب الورق في حوض الورشة.",
-			"task": "وزن الصندوق وحمولته ٤٠ نيوتن. كل لتر ماء مزاح يعطي نحو ١٠ نيوتن من الطفو. كم لتراً يلزم للاتزان؟",
-			"factor": "حجم الماء المزاح باللتر", "fixed": 10, "goal": 40, "start": 2, "mode": "volume",
-			"hint": "عند الطفو الساكن تساوي قوة الطفو الوزن. احسب عدد مجموعات العشرة.",
-			"end": "استقر الترس جافاً. لمح علي مفتاحاً في القاع وحبلاً مشدوداً بين الضفتين. كيف يصل إلى المفتاح ويعبر بالترس من دون أن يبتل؟"
+			"title": "A Boat from a Crate",
+			"story": "The river was wide, and the crossing Grandpa drew on the map lay underwater. Ali placed the gear inside a wooden crate; it dipped slightly and steadied.\nGrandpa had etched measurement lines on the side for displaced water. Ali remembered testing paper boats in the workshop basin.",
+			"task": "The crate and gear weigh 40 N. Each liter of displaced water gives about 10 N of buoyancy. How many liters are needed to balance?",
+			"factor": "Displaced water volume (L)", "fixed": 10, "goal": 40, "start": 2, "mode": "volume",
+			"hint": "When floating steadily, buoyant force equals weight. Count how many tens make 40.",
+			"end": "The gear stayed dry. Ali spotted a switch on the riverbed and a rope stretched between the banks. How could he trip the switch and cross without getting the gear wet?"
 		},
 		{
-			"title": "ثقل في الأعماق",
-			"story": "بعد جسر الجذوع وجد علي باب الهويس موصداً. فوقه ثقل معلّق، وعلى الماء عوامة تحرّر المزلاج إذا ارتفعت إلى العلامة. بقي في الحوض مكان لكتلتين فقط.\nخلف الهويس عبّارة تجرّها سلة غاطسة. فتح علي دفتر الجد وقرأ عن تجربة كيس الثقل.",
-			"task": "عند الغمر الكامل يدفع الماء الكيس لأعلى بقوة ٣٠ نيوتن. اختر أقل وزن متاح يجعله يغوص.",
-			"factor": "الوزن بعشرات النيوتن", "fixed": 10, "goal": 30, "start": 1, "mode": "sink",
-			"hint": "عند ٣٠ نيوتن تتعادل القوتان. يجب أن يزيد الوزن على قوة الطفو ليتجه الكيس إلى القاع.",
-			"end": "غاص الكيس. كتب الجد تحته «لكي تدور البكرة يجب أن يتبقى من وزن الثقل بعد الطفو ما يكفي للتغلب على الاحتكاك». خلف العبّارة قنطرة ضيقة. كم يحمل الطوف ليعبر من تحتها ويبقى سطحه جافاً؟"
+			"title": "Weight in the Deep",
+			"story": "Past the log bridge, Ali found the mill lock shut. Above it hung a counterweight, and a float would trip the latch if the water rose to the mark. Only two blocks could fit in the basin.\nBeyond the lock sat a ferry pulled by a sunken basket. Ali opened Grandpa's notebook to read about the weight-bag experiment.",
+			"task": "When fully submerged, water pushes the bag upward with 30 N of buoyancy. Choose the smallest weight that makes it sink.",
+			"factor": "Weight (in tens of N)", "fixed": 10, "goal": 30, "start": 1, "mode": "sink",
+			"hint": "At 30 N both forces balance. Weight must exceed buoyancy for the bag to sink to the bottom.",
+			"end": "The bag sank. Grandpa had noted underneath: 'For the pulley to turn, the weight remaining after buoyancy must overcome friction.' Beyond the ferry lay a low arch. How much load could the raft carry to pass beneath it while keeping its deck dry?"
 		},
 		{
-			"title": "عودة الجرس",
-			"story": "ركّب علي الترس في قلب الطاحونة. دارت العجلة نصف دورة ثم توقفت. أشار الجد إلى عوامة صغيرة تتحكم في مدخل الماء. كان غطاؤها مثقوباً.\nجمع علي قطع الفلين وربطها معاً. كل قطعة تضيف لتراً إلى الحجم الذي يمكن أن تزيحه العوامة قبل غمرها بالكامل.",
-			"task": "وزن المجموعة ثابت تقريباً عند ٥٠ نيوتن. اختر أقل حجم كلي يسمح لها بالطفو مع بقاء جزء فوق الماء.",
-			"factor": "الحجم الكلي باللتر", "fixed": 10, "goal": 50, "start": 3, "mode": "float",
-			"hint": "يجب أن تتجاوز قوة الطفو القصوى الوزن. خمسة لترات تكفي فقط عند الغمر الكامل.",
-			"end": "ارتفعت العوامة، وانفتح المجرى. دارت العجلة ودقّ الجرس ثلاث مرات. ردّ أطفال القرية بثلاث طرقات على السور.\nفي الصباح التالي استيقظ علي قبل الجرس. على باب الورشة علّق الجد لوحة جديدة بخط يده «ورشة حكيم وعلي»."
+			"title": "The Bell Returns",
+			"story": "Ali fitted the gear into the heart of the mill. The wheel turned halfway and stopped. Grandpa pointed to a small float controlling the water intake—its cap was punctured.\nAli gathered cork blocks and tied them together. Each block added 1 liter to the volume the float could displace before submerging.",
+			"task": "The assembly weighs about 50 N. Pick the smallest total volume that lets it float with part of it above water.",
+			"factor": "Total volume (L)", "fixed": 10, "goal": 50, "start": 3, "mode": "float",
+			"hint": "Maximum buoyant force must exceed the weight. Five liters only match the weight when fully submerged.",
+			"end": "The float rose and the sluice opened. The wheel spun and the bell rang three times. The village children answered with three knocks on the garden wall.\nThe next morning, Ali woke before the bell. On the workshop door, Grandpa had hung a new hand-painted sign: 'Hakim & Ali's Workshop.'"
 		}
 	]
 ]

@@ -23,4 +23,4 @@ grow_vertical = 2
 visible = false
 custom_minimum_size = Vector2(220, 60)
 theme_override_font_sizes/font_size = 24
-text = "إعادة المحاولة"
+text = "Retry"

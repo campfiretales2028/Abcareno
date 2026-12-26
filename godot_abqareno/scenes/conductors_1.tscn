@@ -11,7 +11,6 @@
 [ext_resource type="Texture2D" path="res://assets/conductors/bg_conductors_3station.jpg" id="12_bg"]
 [ext_resource type="SpriteFrames" path="res://assets/conductors/salim_frames.tres" id="13_salim"]
 [ext_resource type="Script" path="res://scripts/workshop_salim.gd" id="14_salim_motion"]
-[ext_resource type="AudioStream" path="res://assets/conductors/voice/grandpa_conductors.wav" id="15_memory"]
 [ext_resource type="Texture2D" path="res://assets/conductors/electric_door.png" id="17_door"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule_player"]
@@ -36,8 +35,8 @@ radius = 46.0
 
 [node name="ConductorsLevel1" type="Node2D"]
 script = ExtResource("1_main")
-level_title = "الكهرباء • الطريق المقطوع (الموصلات والعوازل)"
-level_hint = "خذ خامة من الرف وضعها في الفراغ لتوصيل الكهرباء."
+level_title = "Electricity • The Broken Circuit (Conductors & Insulators)"
+level_hint = "Take a material from the shelf and place it in the gap to connect power."
 next_level_scene = ""
 world_height = 760.0
 auto_explain_law = false
@@ -151,9 +150,8 @@ shape = SubResource("Circle_portal")
 script = ExtResource("10_guide")
 
 [node name="FlashbackMentor" parent="." instance=ExtResource("9_mentor")]
-opening_law_title = "ذكرى الجد حكيم • الموصلات والعوازل"
-opening_arabic_text = "مش كل المواد بتسمح للتيار الكهربائي إنه يعدي خلالها يا علي."
-opening_voice = ExtResource("15_memory")
+opening_law_title = "Grandpa Hakim • Conductors & Insulators"
+opening_arabic_text = "Ali, only certain materials let electric current pass through them."
 head_offset = Vector2(-215, -203)
 auto_play_on_start = true
 auto_play_delay = 0.5

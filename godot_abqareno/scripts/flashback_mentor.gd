@@ -169,7 +169,7 @@ func _build_ui() -> void:
 	_title_label = Label.new()
 	_title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title_label.text_direction = Control.TEXT_DIRECTION_RTL
+	_title_label.text_direction = Control.TEXT_DIRECTION_LTR
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_title_label.add_theme_font_size_override("font_size", 15)
 	_title_label.add_theme_color_override("font_color", Color("#8a4b08"))
@@ -198,7 +198,7 @@ func _build_ui() -> void:
 
 	_formula_label = Label.new()
 	_formula_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_formula_label.text_direction = Control.TEXT_DIRECTION_RTL
+	_formula_label.text_direction = Control.TEXT_DIRECTION_LTR
 	_formula_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_formula_label.add_theme_font_size_override("font_size", 13)
 	_formula_label.add_theme_color_override("font_color", Color("#fef08a"))
@@ -208,7 +208,7 @@ func _build_ui() -> void:
 	_body_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body_label.custom_minimum_size = Vector2(304.0, 0.0)
 	_body_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_body_label.text_direction = Control.TEXT_DIRECTION_RTL
+	_body_label.text_direction = Control.TEXT_DIRECTION_LTR
 	_body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body_label.add_theme_font_size_override("font_size", 14)
@@ -271,7 +271,7 @@ func show_flashback(law_title: String, formula: String, arabic_text: String, voi
 	_active_caption_idx = 0 if captions.size() > 0 else -1
 	_caption_fade_time = 1.0
 
-	_title_label.text = law_title if law_title != "" else "ذكرى الجد حكيم"
+	_title_label.text = law_title if law_title != "" else "Grandpa Hakim's Memory"
 	if captions.size() > 0:
 		_body_label.text = captions[0]
 		if captions.size() > 1:

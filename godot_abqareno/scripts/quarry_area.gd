@@ -9,16 +9,16 @@ enum Kind { LOADING, TIMBER, CROSSING, ESCAPE }
 @export var bridge_limit := 2500.0
 
 const INTRO := [
-	"عربة المنجم • حمّل الصندوقين، أزح المصدّ الخشبي ثم ادفع العربة.",
-	"الشجرة المائلة • مهّد الطريق للصخرة الصغيرة كي تُسقط الشجرة.",
-	"الجسر الهش • أبطئ العربة قبل الجسر من دون أن تفقد زخمها كله.",
-	"بوابة المحجر • انقل زخم الصخرة إلى العربة المحمّلة.",
+	"Mine Cart • Load both crates, push aside the wooden chock, then push the cart.",
+	"Leaning Tree • Clear the path for the small boulder to topple the tree.",
+	"Fragile Bridge • Slow the cart before the bridge without losing all its momentum.",
+	"Quarry Gate • Transfer the boulder's momentum into the loaded cart.",
 ]
 const HINTS := [
-	"اقفز أمام العربة وادفع المصدّ إلى اليمين، ثم ارجع خلف العربة.",
-	"سدّ الحفرة بالصندوق، ثم ارجع وادفع الصخرة الكبيرة نحو الصغيرة.",
-	"اقفز فوق العربة وادفع صندوقًا واحدًا من المنصة إلى السكة، ثم ارجع للعربة.",
-	"حمّل العربة واسدد الحفرة. قرّب العربة من الصخرة ثم ادفع الصخرة من أعلى.",
+	"Jump in front of the cart and push the chock right, then return behind the cart.",
+	"Plug the gap with the crate, then go back and push the large boulder into the small one.",
+	"Jump over the cart and push one crate from the deck onto the track, then return to the cart.",
+	"Load the cart and plug the gap. Bring the cart near the boulder, then push the boulder from above.",
 ]
 var sfx: SfxManager
 var active := false
@@ -146,11 +146,11 @@ func _physics_process(dt: float) -> void:
 		bridge_checked = true
 		entry_momentum = maxf(cart.momentum().x, 0.0)
 		if entry_momentum < 1500:
-			_finish(false, "العربة أبطأ من اللازم", entry_momentum)
+			_finish(false, "Cart too slow", entry_momentum)
 			return
 		if entry_momentum > bridge_limit:
 			$Bridge/CollisionShape2D.set_deferred("disabled", true)
-			_finish(false, "انهار الجسر", entry_momentum)
+			_finish(false, "Bridge collapsed", entry_momentum)
 			return
 
 	var striker: RigidBody2D = $RelayRock if kind == Kind.TIMBER else cart
@@ -168,14 +168,14 @@ func _physics_process(dt: float) -> void:
 		if kind == Kind.TIMBER or kind == Kind.ESCAPE:
 			enough = enough and relay_hit
 		if enough or impact > threshold * 0.3:
-			_finish(enough, "انفتح الطريق" if enough else "الزخم غير كافٍ", impact)
+			_finish(enough, "Path cleared!" if enough else "Not enough momentum", impact)
 			return
 	previous_momentum = incoming
 	var runner := rock if rock else cart
 	if runner.position.x > 600 and absf(runner.linear_velocity.x) < 8 and speed < 8:
 		stuck += dt
 		if stuck > 2.0:
-			_finish(false, "توقّفت الحركة", 0.0)
+			_finish(false, "Movement stopped", 0.0)
 	else:
 		stuck = 0.0
 
@@ -196,7 +196,7 @@ const WOOD := Color("#995131")
 const GOLD := Color("#ffcf65")
 const STEEL := Color("#918183")
 const PAPER := Color("#ffedc6")
-const TITLES := ["٢   •   عربة المنجم", "٣   •   الشجرة المائلة", "٤   •   الجسر الهش", "٥   •   بوابة المحجر"]
+const TITLES := ["2   •   Mine Cart", "3   •   Leaning Tree", "4   •   Fragile Bridge", "5   •   Quarry Gate"]
 
 func _beam(a: Vector2, b: Vector2, width := 10.0) -> void:
 	var normal := (b-a).normalized().orthogonal()
@@ -336,11 +336,11 @@ func _draw() -> void:
 			var pos := Vector2(gx+elapsed*(i-6)*29,-20-i*15+elapsed*elapsed*490)
 			_beam(pos,pos+Vector2.from_angle(i+elapsed*6)*20,5)
 	if not solved:
-		_sign(Vector2(gx-4,-265),"الزخم ≥ %d" % int(threshold),140,GOLD)
+		_sign(Vector2(gx-4,-265),"Momentum ≥ %d" % int(threshold),140,GOLD)
 	if result != "":
 		_sign(Vector2(gx-100,-167),result,228,Color("#8fefc7") if solved else GOLD)
 	if failed:
-		_sign(Vector2(gx-100,-130),"اضغط «إعادة ↻» للمحاولة",228,PAPER)
+		_sign(Vector2(gx-100,-130),"Press "Retry ↻" to try again",228,PAPER)
 
 
 func _draw_tree() -> void:

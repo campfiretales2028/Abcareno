@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عبقرينو — لعبة ألغاز فيزيائية</title>
+  <title>Abqareno — Physics Puzzle Game</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -14,21 +14,21 @@
     <div id="hud">
       <div class="hud-right">
         <div class="level-badge">
-          <span id="level-num">المرحلة 1 / 5</span>
+          <span id="level-num">Level 1 / 5</span>
           <span class="sep">•</span>
-          <span id="level-title">الميزان والروافع</span>
+          <span id="level-title">Balance &amp; Levers</span>
         </div>
         <div id="level-hint" class="hint-pill"></div>
       </div>
 
       <div class="hud-left">
-        <button id="btn-levels" class="icon-btn" title="اختيار المرحلة (L)">
-          <span>المراحل</span>
+        <button id="btn-levels" class="icon-btn" title="Select Level (L)">
+          <span>Levels</span>
         </button>
-        <button id="btn-restart" class="icon-btn" title="إعادة المرحلة (R)">
-          <span>إعادة ↻</span>
+        <button id="btn-restart" class="icon-btn" title="Restart Level (R)">
+          <span>Retry ↻</span>
         </button>
-        <button id="btn-mute" class="icon-btn" title="كتم/تشغيل الصوت (M)">
+        <button id="btn-mute" class="icon-btn" title="Mute/Unmute Audio (M)">
           <span id="mute-icon">🔊</span>
         </button>
       </div>
@@ -36,11 +36,11 @@
 
     <!-- Bottom Controls Bar -->
     <div id="controls-bar">
-      <span><kbd>A</kbd><kbd>D</kbd> أو <kbd>←</kbd><kbd>→</kbd> حركة</span>
-      <span><kbd>Space</kbd> أو <kbd>W</kbd> قفز</span>
-      <span><kbd>E</kbd> أو <kbd>Shift</kbd> إمساك/سحب الصناديق</span>
-      <span id="gravity-control-hint" class="hidden"><kbd>G</kbd> عكس الجاذبية</span>
-      <span><kbd>R</kbd> إعادة</span>
+      <span><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> Move</span>
+      <span><kbd>Space</kbd> or <kbd>W</kbd> Jump</span>
+      <span><kbd>E</kbd> or <kbd>Shift</kbd> Grab/Pull Crates</span>
+      <span id="gravity-control-hint" class="hidden"><kbd>G</kbd> Flip Gravity</span>
+      <span><kbd>R</kbd> Restart</span>
     </div>
 
     <!-- Start / Title Screen -->
@@ -53,16 +53,16 @@
           </div>
           <div class="mini-scarf"></div>
         </div>
-        <h1>عبقرينو</h1>
-        <p class="subtitle">مغامرة ألغاز فيزيائية مستوحاة من Limbo بأسلوب كرتوني بسيط</p>
+        <h1>Abqareno</h1>
+        <p class="subtitle">A physics puzzle adventure inspired by Limbo in a simple cartoon style</p>
         <div class="mechanics-preview">
-          <span>⚖️ الميزان</span>
-          <span>⛓️ البندول</span>
-          <span>💧 الطفو</span>
-          <span>🏗️ البكرة</span>
-          <span>🔄 الجاذبية</span>
+          <span>⚖️ Levers</span>
+          <span>⛓️ Pendulum</span>
+          <span>💧 Buoyancy</span>
+          <span>🏗️ Pulley</span>
+          <span>🔄 Gravity</span>
         </div>
-        <button id="btn-play" class="primary-btn">ابدأ اللعب</button>
+        <button id="btn-play" class="primary-btn">Play</button>
       </div>
     </div>
 
@@ -70,11 +70,11 @@
     <div id="win-screen" class="overlay hidden">
       <div class="modal-card">
         <div class="badge-icon">✨</div>
-        <h2 id="win-title">أحسنت يا علي!</h2>
-        <p id="win-desc">أكملت التحدي الفيزيائي بنجاح.</p>
+        <h2 id="win-title">Well done, Ali!</h2>
+        <p id="win-desc">You completed the physics challenge.</p>
         <div class="modal-actions">
-          <button id="btn-next-level" class="primary-btn">المرحلة التالية ←</button>
-          <button id="btn-replay-level" class="secondary-btn">إعادة المرحلة</button>
+          <button id="btn-next-level" class="primary-btn">Next Level →</button>
+          <button id="btn-replay-level" class="secondary-btn">Replay Level</button>
         </div>
       </div>
     </div>
@@ -82,9 +82,9 @@
     <!-- Level Select Modal -->
     <div id="level-select-screen" class="overlay hidden">
       <div class="modal-card wide-card">
-        <h2>اختر المرحلة</h2>
+        <h2>Select Level</h2>
         <div id="level-grid" class="level-grid"></div>
-        <button id="btn-close-levels" class="secondary-btn">إغلاق</button>
+        <button id="btn-close-levels" class="secondary-btn">Close</button>
       </div>
     </div>
 

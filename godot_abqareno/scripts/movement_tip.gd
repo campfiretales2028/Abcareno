@@ -4,10 +4,10 @@ var instruction := Label.new()
 var demo := Control.new()
 const DIRECTIONS := [Vector2i.RIGHT, Vector2i.UP, Vector2i(1, -1), Vector2i(-1, -1)]
 const LESSONS := [
-	"جرّب المشي الآن\nاسحب يمينًا وثبّت إصبعك لتواصل المشي.\nاسحب يسارًا للرجوع، وارفع إصبعك لتتوقف.",
-	"أحسنت! جرّب القفز الآن\nاسحب لأعلى وثبّت إصبعك لتقفز عاليًا.\nأفلت مبكرًا لقفزة قصيرة، واسحب لأسفل لتنحني.",
-	"اقفز إلى اليمين\nاسحب لأعلى نحو اليمين بشكل مائل.\nثبّت إصبعك لتقفز لمسافة أطول.",
-	"اقفز إلى اليسار\nاسحب لأعلى نحو اليسار بشكل مائل.\nثبّت إصبعك لتقفز أبعد، وأفلت مبكرًا لتقفز أقرب.",
+	"Try walking now\nSwipe right and hold to keep walking.\nSwipe left to go back, lift to stop.",
+	"Great! Now try jumping\nSwipe up and hold to jump high.\nRelease early for a short hop, swipe down to crouch.",
+	"Jump to the right\nSwipe diagonally up-right.\nHold your finger to jump farther.",
+	"Jump to the left\nSwipe diagonally up-left.\nHold to jump farther, release early for a shorter jump.",
 ]
 var step := 0
 var held_time := 0.0

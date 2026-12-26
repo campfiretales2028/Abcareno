@@ -5,19 +5,19 @@ signal activated(spawn_pos: Vector2, hint_text: String)
 
 enum Reach { LOGS, LOCK, FERRY, ARCH }
 @export var kind: Reach
-const TITLES := ["جسر الجذوع", "هويس الطاحونة", "عبّارة الحبال", "القنطرة المنخفضة"]
+const TITLES := ["Log Bridge", "Mill Lock", "Rope Ferry", "Low Arch"]
 const Handline := preload("res://scripts/handline.gd")
 const HINTS := [
-	"ادفع الطوفين، ثم انحنِ فوق كل طوف لتشدّ حبل الضفة.",
-	"انحنِ عند مقبض لاختيار كتلة. لديك مكان لكتلتين لرفع الماء ٢٤ سم.",
-	"اختر ثقلًا بسحب المقبض، ثم ادفعه من مقدمة العبّارة ليشدّ الحبل.",
-	"اختر حمولةً وادفعها على الطوف. انحنِ لتشدّ الحبل تحت القنطرة.",
+	"Push both rafts, then crouch on each raft to pull the bank rope.",
+	"Crouch at a handle to choose a block. Room for two blocks to raise water 24 cm.",
+	"Choose a weight by pulling the handle, then push it off the ferry bow to tension the cable.",
+	"Choose a load and push it onto the raft. Crouch to pull the rope under the arch.",
 ]
 const HELP := [
-	"القفز يحتاج مسافة للركض. اسحب الحبل حتى يشدّ حبل الربط الخلفي.",
-	"الجسم الغارق يزيح حجمه. قارن أحجام الكتل، لا أوزانها وحدها.",
-	"كل حمولة حجمها لتران. اطرح وزن لترين من الماء من وزن الحمولة.",
-	"الحمولة الخفيفة لا تخفض السطح كفاية. والثقيلة تغمره بالماء.",
+	"Jumping needs a running start. Pull the rope until the rear tether draws tight.",
+	"A submerged body displaces its own volume. Compare sizes, not weight alone.",
+	"Each load is 2 liters. Subtract the weight of 2 L of water from the load's weight.",
+	"A light load will not lower the deck enough. A heavy one will sink it.",
 ]
 const RATIO := 3.6
 const RESISTANCE := 205.0
@@ -77,9 +77,9 @@ func _select(player: AbqarenoPlayer, px: float) -> void:
 			active_handle = i
 			if down and not held:
 				if chosen.size() >= (2 if kind == Reach.LOCK else 1):
-					feedback = "الحمولة مكتملة • أعد المحاولة لتغييرها"
+					feedback = "Load full • Retry to change it"
 				elif not chosen.is_empty() and chosen.back().position.y < 490:
-					feedback = "ادفع الكتلة الأولى إلى الحوض"
+					feedback = "Push the first block into the basin"
 				else:
 					feedback = ""
 					chosen.append(box)
@@ -143,7 +143,7 @@ func _physics_process(dt: float) -> void:
 			finish_x = $Gate.position.x + 24
 		if pos.x > finish_x and player.is_on_floor() and not player.is_dead:
 			solved = true
-			activated.emit(player.global_position, "أحسنت! تابع السير على الضفة.")
+			activated.emit(player.global_position, "Well done! Continue along the bank.")
 	if not solved:
 		_select(player,pos.x)
 	if solved and pos.x > $Shore.position.x + 800:
@@ -181,7 +181,7 @@ func _update_lock(dt: float) -> void:
 		feedback = ""
 		_clunk()
 	elif not released and sunk == 2:
-		feedback = "الحجم المزاح قليل • أعد المحاولة بكتلة أكبر"
+		feedback = "Displaced volume too small • Retry with a larger block"
 	# The float releases a pawl. A pre-raised counterweight then falls.
 	if released:
 		$Gate.position.y = move_toward($Gate.position.y,125,dt*110.0)
@@ -194,7 +194,7 @@ func _update_ferry(dt: float, player: AbqarenoPlayer) -> void:
 			return
 		var weight := chosen[0]
 		if weight.position.x > 462 and weight.position.y > 475 and weight.density < 1.0:
-			feedback = "الخشب يطفو • أعد المحاولة"
+			feedback = "Wood floats • Retry"
 		if weight.position.y < 539 or weight.position.x < 462:
 			return
 		latched = true
@@ -211,7 +211,7 @@ func _update_ferry(dt: float, player: AbqarenoPlayer) -> void:
 	if player._floor_body == raft:
 		load += player.PLAYER_MASS
 	if pull <= RESISTANCE:
-		feedback = "قوة الشدّ لا تتغلّب على الاحتكاك • أعد المحاولة"
+		feedback = "Pull force cannot overcome friction • Retry"
 		return
 	released = true
 	var travel_limit := minf(520.0,(678.0-cable_start)*RATIO)
@@ -236,9 +236,9 @@ func _update_arch(dt: float, player: AbqarenoPlayer) -> void:
 			var draft := raft.get_box_size().y * raft.density * (raft.mass+box.mass+player.PLAYER_MASS)/raft.mass
 			var clearance := initial_surface - (raft.get_box_size().y - draft) - 438.0
 			if clearance < 33:
-				feedback = "السطح مرتفع عن الممر • بدّل الحمولة"
+				feedback = "Deck too high for the arch • Swap the load"
 			elif draft > raft.get_box_size().y-10:
-				feedback = "لا يبقى ارتفاع آمن فوق الماء • خفّف الحمولة"
+				feedback = "Not enough freeboard above water • Lighten the load"
 			elif player.is_crouching:
 				released = true
 				_clunk()
@@ -246,7 +246,7 @@ func _update_arch(dt: float, player: AbqarenoPlayer) -> void:
 	if not arrived:
 		line.pull(raft,player,1080,true)
 		if not player.is_crouching and raft.position.x > 490:
-			feedback = "استمر بالانحناء لشدّ الحبل"
+			feedback = "Keep crouching to pull the rope"
 		else:
 			feedback = ""
 		arrived = raft.position.x >= 1079
@@ -322,7 +322,7 @@ func _draw_rack(span: float) -> void:
 		draw_circle(handle,10,INK)
 		draw_arc(handle,8,0,TAU,24,tint,4,true)
 		if active_handle == i:
-			_plaque(Vector2(handle.x,356),"انحنِ",56,GOLD)
+			_plaque(Vector2(handle.x,356),"Crouch",56,GOLD)
 		var label := "%.1f kg" % box.mass
 		if kind == Reach.LOCK:
 			var size := box.get_box_size()
@@ -343,7 +343,7 @@ func _draw() -> void:
 	match kind:
 		Reach.LOGS:
 			_plaque(Vector2(200,295),TITLES[kind],160)
-			_plaque(Vector2(760,365),"انحنِ على الطوف لشدّ الحبل",220,GOLD)
+			_plaque(Vector2(760,365),"Crouch on the raft to pull the rope",220,GOLD)
 		Reach.LOCK:
 			var gauge := 747
 			_timber(Vector2(gauge,461),Vector2(gauge,617),15)
@@ -371,7 +371,7 @@ func _draw() -> void:
 				var y := foot-i*20-10
 				if y>190:
 					_timber(Vector2(884,y),Vector2(924,y),18)
-			_plaque(Vector2(588,330),"%d سم   •   الهدف 24 سم" % roundi(lift),205,GOLD)
+			_plaque(Vector2(588,330),"%d cm   •   Target 24 cm" % roundi(lift),205,GOLD)
 		Reach.FERRY:
 			var hub := Vector2(524,277)
 			_timber(hub,Vector2(524,710),15)
@@ -387,7 +387,7 @@ func _draw() -> void:
 			_pulley(hub,36,cable_travel/36)
 			_pulley(hub,10,cable_travel/36)
 			_pulley(Vector2(998,276),18,raft.position.x/18)
-			_plaque(Vector2(560,209),"كل ثقل حجمه لتران",174,GOLD)
+			_plaque(Vector2(560,209),"Each weight is 2 liters",174,GOLD)
 		Reach.ARCH:
 			_draw_viaduct()
 			_timber(Vector2(1490,448),Vector2(1490,257),14)
@@ -398,9 +398,9 @@ func _draw() -> void:
 				draw_line(Vector2(i*22-132,-9),Vector2(i*22-132,9),INK,2)
 			draw_set_transform(Vector2.ZERO)
 			if arrived and opening == 0.0:
-				_plaque(Vector2(1110,334),"ادفع الثقل إلى الماء",182,GOLD)
+				_plaque(Vector2(1110,334),"Push the weight into the water",182,GOLD)
 			elif not loaded and not released and feedback.is_empty():
-				_plaque(Vector2(414,367),"الحمولة تخفض الطوف",175,GOLD)
+				_plaque(Vector2(414,367),"Load lowers the raft",175,GOLD)
 
 
 func _stone_row(x: float, y: float, width: float, height: float, row: int) -> void:
@@ -445,4 +445,4 @@ func _draw_viaduct() -> void:
 			draw_line(origin,origin+Vector2(-3,length),LEAF,2)
 			for j in 5:
 				draw_circle(origin+Vector2(-3+3*cos(j*PI),j*length/4),3,Color("#79973f"))
-	_plaque(Vector2(667,408),"انحنِ",70,GOLD)
+	_plaque(Vector2(667,408),"Crouch",70,GOLD)

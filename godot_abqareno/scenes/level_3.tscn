@@ -94,8 +94,8 @@ radius = 46.0
 
 [node name="Level3_Buoyancy" type="Node2D"]
 script = ExtResource("1_main")
-level_title = "المرحلة 3 / 3 • 💧 الطفو والغوص (قوة الطفو = الكثافة × الحجم × الجاذبية)"
-level_hint = "ادفع الطوف والثقل إلى الماء. اقفز على الطوف واسحب لأسفل باستمرار لتشدّ الحبل حتى الضفة الأخرى."
+level_title = "Level 3 / 3 • Buoyancy & Sinking (Buoyant Force = Density × Volume × Gravity)"
+level_hint = "Push the raft and weight into the water. Hop onto the raft and pull down continuously to draw the rope to the far bank."
 next_level_scene = "res://scenes/conductors_1.tscn"
 world_height = 760.0
 
@@ -337,11 +337,11 @@ texture = ExtResource("12_portal")
 shape = SubResource("CircleShape2D_portal")
 
 [node name="FlashbackMentor" parent="." instance=ExtResource("17_mentor")]
-opening_law_title = "قاعدة أرخميدس والطفو"
-opening_formula = "قوة الطفو = الكثافة × الحجم × الجاذبية"
-opening_arabic_text = "خلي بالك قدامك حوض ميه عميق وبوابة مقفولة... وهنا وقت قاعدة أرخميدس للطفو والكثافة!"
+opening_law_title = "Archimedes' Principle & Buoyancy"
+opening_formula = "Buoyant Force = Density × Volume × Gravity"
+opening_arabic_text = "Careful ahead—there is a deep basin of water and a locked gate... it is time for Archimedes' principle of buoyancy!"
 opening_voice = ExtResource("18_voice_buoyancy")
-opening_captions = PackedStringArray("خلي بالك قدامك حوض ميه عميق وبوابة مقفولة... وهنا وقت قاعدة أرخميدس للطفو والكثافة!", "الميه دايماً بتدفع أي جسم ينزل فيها لفوق بقوة طفو... لكن مصير الجسم بيتحدد حسب كثافته مقارنة بالميه.", "الحديد كثافته أكبر بكتير من الميه، فبيغوص لتحت مهما كان... أما الخشب فكثافته أقل، عشان كده بيطفو على السطح.", "وقّع الثقل الحديدي في الميه عشان يغوص ويضغط المفتاح ويفتح البوابة، وبعدها زُق الطوف الخشبي ونُط فوقه للناحية التانية.")
-opening_caption_times = PackedFloat32Array(0.08, 9.65, 22.26, 33.56)
+opening_captions = PackedStringArray("Careful ahead—there is a deep basin of water and a locked gate... it is time for Archimedes' principle of buoyancy!", "Water always pushes upward on any submerged object... yet whether it sinks or floats depends on its density compared to water.", "Iron is much denser than water so it sinks to the bottom... while wood is less dense, so it floats on the surface.", "Drop the iron weight into the water so it sinks and trips the gate, then push the wooden raft and hop across to the far bank.")
+opening_caption_times = PackedFloat32Array(0.08, 12.77, 24.16, 33.68)
 
 [node name="HUD" type="CanvasLayer" parent="."]

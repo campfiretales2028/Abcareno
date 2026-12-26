@@ -65,14 +65,14 @@ func _show_update_panel(info: Dictionary, forced: bool) -> void:
 	_update_panel.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "تحديث إجباري" if forced else "يتوفر تحديث جديد"
+	title.text = "Update Required" if forced else "New Update Available"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", Color("#fef08a"))
 	vbox.add_child(title)
 
 	var msg := Label.new()
-	msg.text = String(info.get("message_ar", "يتوفر تحديث جديد للعبة، يرجى التحديث للمتابعة."))
+	msg.text = String(info.get("message_en", info.get("message_ar", "A new game update is available. Please update to continue.")))
 	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg.add_theme_font_size_override("font_size", 18)
@@ -80,7 +80,7 @@ func _show_update_panel(info: Dictionary, forced: bool) -> void:
 	vbox.add_child(msg)
 
 	var url := String(info.get("update_url", ""))
-	var btn_update := _make_button("تحديث الآن", Color("#f4a261"))
+	var btn_update := _make_button("Update Now", Color("#f4a261"))
 	btn_update.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn_update.pressed.connect(func():
 		if url != "":
@@ -90,7 +90,7 @@ func _show_update_panel(info: Dictionary, forced: bool) -> void:
 	btn_update.grab_focus()
 
 	if not forced:
-		var btn_later := _make_button("لاحقًا", Color(0.16, 0.22, 0.30, 0.92))
+		var btn_later := _make_button("Later", Color(0.16, 0.22, 0.30, 0.92))
 		btn_later.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		btn_later.pressed.connect(_proceed_after_check)
 		vbox.add_child(btn_later)
@@ -148,7 +148,7 @@ func _build_menu() -> void:
 	_menu_panel.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "عبقرينو"
+	title.text = "Abqareno"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 36)
 	title.add_theme_color_override("font_color", Color("#fef08a"))
@@ -164,12 +164,12 @@ func _build_menu() -> void:
 		sub.add_theme_color_override("font_color", Color("#e2e8f0"))
 		vbox.add_child(sub)
 
-	var btn_continue := _make_button("متابعة اللعب", Color("#f4a261"))
+	var btn_continue := _make_button("Continue", Color("#f4a261"))
 	btn_continue.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn_continue.pressed.connect(_continue_game)
 	vbox.add_child(btn_continue)
 
-	var btn_new := _make_button("ابدأ من البداية", Color(0.16, 0.22, 0.30, 0.92))
+	var btn_new := _make_button("Start Over", Color(0.16, 0.22, 0.30, 0.92))
 	btn_new.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn_new.pressed.connect(_new_game)
 	vbox.add_child(btn_new)

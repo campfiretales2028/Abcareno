@@ -16,12 +16,12 @@ const TEAL := Color("#86f9da")
 const INK := Color("#102833")
 # Coordinates of the painted lanterns in the original 2048 × 1152 illustration.
 const LEVELS := [
-	{"scene": LEVEL_ORDER[0], "title": "وادي الروافع", "subtitle": "قانون الرافعة والعزم", "point": Vector2(1187, 674)},
-	{"scene": LEVEL_ORDER[1], "title": "ممرّ الغروب", "subtitle": "الطاقة والزخم", "point": Vector2(1345, 742)},
-	{"scene": LEVEL_ORDER[2], "title": "معبر الطاحونة", "subtitle": "قاعدة أرخميدس والطفو", "point": Vector2(1552, 777)},
-	{"scene": ELECTRIC, "title": "الطريق المقطوع", "subtitle": "الموصلات والعوازل", "point": Vector2(350, 740)},
-	{"scene": SERIES, "title": "إيد واحدة متسقفش", "subtitle": "مفتاحان على التوالي", "point": Vector2(478, 746)},
-	{"scene": MAGNET, "title": "قوة المغناطيس", "subtitle": "المغناطيس الكهربائي", "point": Vector2(606, 766)},
+	{"scene": LEVEL_ORDER[0], "title": "Lever Valley", "subtitle": "Law of Levers & Torque", "point": Vector2(1187, 674)},
+	{"scene": LEVEL_ORDER[1], "title": "Sunset Pass", "subtitle": "Energy & Momentum", "point": Vector2(1345, 742)},
+	{"scene": LEVEL_ORDER[2], "title": "Mill Crossing", "subtitle": "Archimedes' Principle & Buoyancy", "point": Vector2(1552, 777)},
+	{"scene": ELECTRIC, "title": "The Broken Circuit", "subtitle": "Conductors & Insulators", "point": Vector2(350, 740)},
+	{"scene": SERIES, "title": "Better Together", "subtitle": "Switches in Series", "point": Vector2(478, 746)},
+	{"scene": MAGNET, "title": "Magnetic Power", "subtitle": "The Electromagnet", "point": Vector2(606, 766)},
 ]
 
 const ALI_PORTRAIT := preload("res://assets/sprites/kid/idle_1.png")
@@ -232,12 +232,12 @@ func _build_top_bar() -> void:
 	bar.add_child(hbox)
 
 	# Action buttons on the left (RTL visual end)
-	var btn_new := _make_button("ابدأ من البداية", Vector2(148, 46), Color(0.15, 0.22, 0.29, 0.92))
+	var btn_new := _make_button("Start Over", Vector2(148, 46), Color(0.15, 0.22, 0.29, 0.92))
 	btn_new.pressed.connect(_on_new_game_pressed)
 	hbox.add_child(btn_new)
 
 	if _has_resume:
-		var btn_cont := _make_button("متابعة اللعب", Vector2(148, 46), Color("#e69342"), Color("#fef08a"))
+		var btn_cont := _make_button("Continue", Vector2(148, 46), Color("#e69342"), Color("#fef08a"))
 		btn_cont.pressed.connect(_on_continue_pressed)
 		hbox.add_child(btn_cont)
 
@@ -254,16 +254,16 @@ func _build_top_bar() -> void:
 	prog_col.add_child(top_txt)
 
 	var count_lbl := Label.new()
-	count_lbl.text = "اكتملت %d من %d" % [_completed_count, LEVELS.size()]
-	count_lbl.text_direction = Control.TEXT_DIRECTION_RTL
+	count_lbl.text = "%d of %d complete" % [_completed_count, LEVELS.size()]
+	count_lbl.text_direction = Control.TEXT_DIRECTION_LTR
 	count_lbl.add_theme_font_size_override("font_size", 16)
 	count_lbl.add_theme_color_override("font_color", Color("#fef08a"))
 	top_txt.add_child(count_lbl)
 
 	var title_lbl := Label.new()
-	title_lbl.text = "شجرة المعرفة • تقدّم علي"
+	title_lbl.text = "Knowledge Tree • Ali's Progress"
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_lbl.text_direction = Control.TEXT_DIRECTION_RTL
+	title_lbl.text_direction = Control.TEXT_DIRECTION_LTR
 	title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	title_lbl.add_theme_font_size_override("font_size", 21)
 	title_lbl.add_theme_color_override("font_color", Color("#fff5dc"))
@@ -321,8 +321,8 @@ func _branch_label(text: String, color: Color) -> Label:
 
 
 func _build_lanterns() -> void:
-	_physics_label = _branch_label("الفيزياء", GOLD)
-	_electric_label = _branch_label("الكهرباء", TEAL)
+	_physics_label = _branch_label("Physics", GOLD)
+	_electric_label = _branch_label("Electricity", TEAL)
 	for i in LEVELS.size():
 		var level: Dictionary = LEVELS[i]
 		var path: String = level.scene
@@ -384,7 +384,7 @@ func _build_details() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 22)
 	_details.add_child(row)
-	_play = _make_button("ابدأ", Vector2(138, 54), Color("#24795f"))
+	_play = _make_button("Play", Vector2(138, 54), Color("#24795f"))
 	_play.pressed.connect(_play_selected)
 	row.add_child(_play)
 	var text := VBoxContainer.new()
@@ -393,7 +393,7 @@ func _build_details() -> void:
 	_title = Label.new()
 	_description = Label.new()
 	for label in [_title, _description]:
-		label.text_direction = Control.TEXT_DIRECTION_RTL
+		label.text_direction = Control.TEXT_DIRECTION_LTR
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		text.add_child(label)
 	_title.add_theme_font_size_override("font_size", 22)
@@ -413,12 +413,12 @@ func _select(i: int) -> void:
 	_description.text = LEVELS[i].subtitle
 	_play.disabled = entry.status == "locked"
 	if _play.disabled:
-		_play.text = "مغلقة"
-		_description.text = "أكمل «%s» لفتح المرحلة" % LEVELS[i-1].title
+		_play.text = "Locked"
+		_description.text = "Finish "%s" to unlock" % LEVELS[i-1].title
 	elif entry.status == "completed":
-		_play.text = "العب مجددًا"
+		_play.text = "Play Again"
 	else:
-		_play.text = "متابعة" if _has_resume and entry.scene == _current_scene else "ابدأ"
+		_play.text = "Continue" if _has_resume and entry.scene == _current_scene else "Play"
 	_details.show()
 	_details.reset_size()
 	_position_details()
@@ -447,7 +447,7 @@ func _build_toast() -> void:
 	_toast_label = Label.new()
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_toast_label.text_direction = Control.TEXT_DIRECTION_RTL
+	_toast_label.text_direction = Control.TEXT_DIRECTION_LTR
 	_toast_label.add_theme_font_size_override("font_size", 17)
 	_toast_label.add_theme_color_override("font_color", Color("#fef08a"))
 	_toast_panel.add_child(_toast_label)
@@ -471,9 +471,9 @@ func _build_confirm_dialog() -> void:
 	_confirm_panel.add_child(vbox)
 
 	var lbl := Label.new()
-	lbl.text = "هل تريد مسح التقدّم والبدء من جديد؟"
+	lbl.text = "Erase progress and start over?"
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.text_direction = Control.TEXT_DIRECTION_RTL
+	lbl.text_direction = Control.TEXT_DIRECTION_LTR
 	lbl.add_theme_font_size_override("font_size", 19)
 	lbl.add_theme_color_override("font_color", Color("#fff5dc"))
 	vbox.add_child(lbl)
@@ -483,7 +483,7 @@ func _build_confirm_dialog() -> void:
 	row.add_theme_constant_override("separation", 14)
 	vbox.add_child(row)
 
-	var yes_btn := _make_button("نعم، ابدأ", Vector2(130, 44), Color("#c2410c"), Color("#fed7aa"))
+	var yes_btn := _make_button("Yes, Start Over", Vector2(130, 44), Color("#c2410c"), Color("#fed7aa"))
 	yes_btn.pressed.connect(func():
 		_confirm_panel.visible = false
 		SaveGame.clear_save()
@@ -491,7 +491,7 @@ func _build_confirm_dialog() -> void:
 	)
 	row.add_child(yes_btn)
 
-	var no_btn := _make_button("إلغاء", Vector2(120, 44), Color(0.16, 0.24, 0.30, 0.94))
+	var no_btn := _make_button("Cancel", Vector2(120, 44), Color(0.16, 0.24, 0.30, 0.94))
 	no_btn.pressed.connect(func(): _confirm_panel.visible = false)
 	row.add_child(no_btn)
 
@@ -573,7 +573,7 @@ func _launch_level(scene_path: String, resume: bool) -> void:
 	get_tree().root.add_child(overlay)
 	overlay.failed.connect(func():
 		_loading = false
-		_show_toast("تعذّر تحميل المرحلة، حاول مرة أخرى.")
+		_show_toast("Level failed to load. Try again.")
 	)
 	overlay.start(scene_path)
 

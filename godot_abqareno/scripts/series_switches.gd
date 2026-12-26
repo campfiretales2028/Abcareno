@@ -5,11 +5,11 @@ const HALF_WIDTH := 64.0
 const FLOOR_Y := 545.0
 const GOLD := Color("#ffcf70")
 const LIVE := Color("#63ffe0")
-const OFFER := preload("res://assets/conductors/voice/salim_offer.wav")
-const EVEN := preload("res://assets/conductors/voice/salim_even.wav")
-const ANSWER := preload("res://assets/conductors/voice/salim_ok.wav")
-const DOOR_HALF := preload("res://assets/conductors/voice/salim_door_half.wav")
-const USE_CRATE := preload("res://assets/conductors/voice/ali_use_crate.wav")
+const OFFER: AudioStream = null
+const EVEN: AudioStream = null
+const ANSWER: AudioStream = null
+const DOOR_HALF: AudioStream = null
+const USE_CRATE: AudioStream = null
 
 @onready var ali: CharacterBody2D = $"../Player"
 @onready var salim = $"../Salim"
@@ -83,20 +83,21 @@ func _tap(point: Vector2) -> void:
 		for i in PADS.size():
 			if absf(point.x - PADS[i]) <= HALF_WIDTH + 12:
 				if i == 2 and first_gate.position.y > 260.0:
-					_hint("الباب مقفول. اختار زر قبل الباب.")
+					_hint("The gate is closed. Pick a switch on this side.")
 					return
 				idle_time = 0
 				destination = i
 				mentor.dismiss()
-				sfx.play_voice(ANSWER)
+				if ANSWER != null:
+					sfx.play_voice(ANSWER)
 				salim.command(PADS[i])
 				selected = false
 				salim.speaking = false
 				_offer_left = 0.0
 				if i == 1:
-					_hint("ممتاز! زُقّ الصندوق على الزر ١ عشان الباب الأول يفضل مفتوح، وبعدين امشِ للزر ٣.")
+					_hint("Great! Push the crate onto switch 1 to hold the first gate open, then walk to switch 3.")
 				else:
-					_hint("خلّي الصندوق أو علي يضغط الزر التاني عشان التيار يعدّي.")
+					_hint("Use the crate or Ali to press the other switch so current flows.")
 				return
 	if Rect2(salim.position - Vector2(53, 76), Vector2(106, 141)).has_point(point):
 		if salim.speaking:
@@ -107,7 +108,7 @@ func _tap(point: Vector2) -> void:
 		_offer_left = 0.0
 		salim.speaking = false
 		sfx.play("climb_grab", -15.0, 1.15)
-		_hint("المس الزر اللي عايز سليم يقف عليه." if selected else "المس سليم وبعدين المس زر في الدايرة.")
+		_hint("Tap the switch you want Salim to stand on." if selected else "Tap Salim, then tap a switch in the circuit.")
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
@@ -152,10 +153,10 @@ func _physics_process(delta: float) -> void:
 
 	if not _gate1_hinted and first_gate.position.y <= GATE_OPEN_Y + 25.0:
 		_gate1_hinted = true
-		_hint("الباب الأول اتفتح! لو الكهرباء فصلت هينزل ببطء… سيب الصندوق على الزر ١ وامشِ للزر ٣.")
+		_hint("First gate open! It lowers slowly without power... leave the crate on 1 and walk to 3.")
 	if _gate1_hinted and not _gate1_dropped_hinted and not gate1_powered and first_gate.position.y > GATE_OPEN_Y + 35.0 and not salim_escaping and not latched:
 		_gate1_dropped_hinted = true
-		_hint("الكهرباء فصلت فالباب الأول بينزل ببطء! زُقّ الصندوق على الزر ١ وخلّي سليم على الزر ٢.")
+		_hint("Power lost, so the first gate is lowering! Put the crate on 1 and Salim on 2.")
 
 	# When BOTH Gate 1 and Gate 2 are open, Salim sprints right behind Ali toward the exit before the last door closes!
 	if not salim_escaping and not latched and first_gate.position.y <= GATE_OPEN_Y + 35.0 and door.position.y <= GATE_OPEN_Y + 35.0:
@@ -165,8 +166,9 @@ func _physics_process(delta: float) -> void:
 		mentor.dismiss()
 		portal.monitoring = true
 		salim.run_to(1150.0)
-		sfx.play_voice(EVEN)
-		_hint("علي • البابين مفتوحين! اجري ورايا يا سليم قبل ما الباب الأخير يقفل!")
+		if EVEN != null:
+			sfx.play_voice(EVEN)
+		_hint("Ali • Both gates are open! Run after me, Salim, before the last gate closes!")
 
 	if salim_escaping:
 		# Salim keeps following Ali toward the gate while the door is still passable.
@@ -176,7 +178,7 @@ func _physics_process(delta: float) -> void:
 			# Missed the closing window: reset cleanly so player can reopen without soft-lock.
 			salim_escaping = false
 			portal.monitoring = false
-			_hint("الباب الأخير قفل قبل ما نلحق! نرجع نفتحهم تاني ونجري سوا قبل ما يقفل.")
+			_hint("The last gate closed too soon! Open them again and run together before it shuts.")
 		elif salim.feet.x >= 1120.0:
 			latched = true
 			salim.celebrate()
@@ -187,7 +189,7 @@ func _physics_process(delta: float) -> void:
 			_teach(delta)
 		if idle_time >= 30 and not selected and stage != _hinted_stage:
 			_hinted_stage = stage
-			_hint("زُقّ الصندوق الخشب على الزر ١، وخلّي سليم على الزر ٢، وامشِ للزر ٣ عشان البابين يفتحوا وسليم يجري!")
+			_hint("Push the wooden crate onto switch 1, put Salim on switch 2, and walk to switch 3 so both gates open!")
 			idle_time = 0
 			if not mentor.is_showing() and not _reminded:
 				mentor.replay_current()
@@ -195,17 +197,18 @@ func _physics_process(delta: float) -> void:
 
 
 func _finish_celebration() -> void:
-	_hint("علي • شوفت يا سليم؟ لولاك ولولا الصندوق مكنتش هعرف أعدّي!")
+	_hint("Ali • See, Salim? Without you and that crate I never would have made it!")
 	var t := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	t.tween_interval(1.2)
 	t.tween_callback(func():
 		mentor.dismiss()
 		salim.celebrate()
 		salim.speaking = true
-		sfx.play_voice(EVEN)
-		_hint("سليم • كده بقينا خالصين! يلا نطلع من الباب يا علي!")
+		if EVEN != null:
+			sfx.play_voice(EVEN)
+		_hint("Salim • Now we're even! Let's head out the door, Ali!")
 	)
-	t.tween_interval(EVEN.get_length() + 0.35)
+	t.tween_interval((EVEN.get_length() + 0.35 if EVEN != null else 2.4))
 	t.tween_callback(func():
 		salim.speaking = false
 		portal.monitoring = true
@@ -215,14 +218,15 @@ func _teach(delta: float) -> void:
 	if not _tried and pressed.has(true) and not mentor.is_showing():
 		_tried = true
 		salim.speaking = true
-		_offer_left = OFFER.get_length() + 0.25
-		sfx.play_voice(OFFER)
-		_hint("سليم • طب ما أنا واقف بتفرج عليك ليه؟ قولّي أعمل إيه!")
+		_offer_left = (OFFER.get_length() + 0.25 if OFFER != null else 2.4)
+		if OFFER != null:
+			sfx.play_voice(OFFER)
+		_hint("Salim • Why am I just standing here watching? Tell me how to help!")
 	if _offer_left > 0:
 		_offer_left -= delta
 		if _offer_left <= 0:
 			salim.speaking = false
-			_hint("المس سليم، وبعدين المس الزر اللي عايزه يقف عليه.")
+			_hint("Tap Salim, then tap the switch you want him to stand on.")
 			if not _reminded:
 				mentor.replay_current()
 
@@ -238,13 +242,14 @@ func _unlock() -> void:
 	salim.speaking = false
 	salim.listening = false
 	if stage == 0:
-		_hint("الباب الأول اتفتح واتثبّت. راقب الأسلاك تحت رجليك.")
+		_hint("The first gate is locked open. Watch the wires under your feet.")
 	elif stage == 1:
 		salim.speaking = true
-		sfx.play_voice(DOOR_HALF)
-		_hint("سليم • إيه ده! الباب اترفع حتة ووقف… القفل الأخير متوصّل بالـ ٣ زراير مع بعض!")
+		if DOOR_HALF != null:
+			sfx.play_voice(DOOR_HALF)
+		_hint("Salim • What?! The gate stopped halfway... the last lock is wired to all 3 switches together!")
 	else:
-		_hint("علي • إنت أهم جزء في الدايرة يا سليم!")
+		_hint("Ali • You're the most important part of this circuit, Salim!")
 	var lift := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	lift.tween_interval(0.26)
 	lift.tween_callback(func():
@@ -259,31 +264,33 @@ func _unlock() -> void:
 		elif stage == 0:
 			stage = 1
 			idle_time = 0
-			_hint("الباب التاني له دايرة تانية. إيه الزرّين اللي متوصلين بيه؟")
+			_hint("The second gate has its own circuit. Which two switches connect to it?")
 		else:
 			stage = 2
 			idle_time = 0
 			salim.speaking = false
-			sfx.play_voice(USE_CRATE)
-			_hint("علي • ٣ زراير وإحنا اتنين بس؟ زُقّ الصندوق الخشب على زر، وسليم على زر، وإنت على التالت!")
+			if USE_CRATE != null:
+				sfx.play_voice(USE_CRATE)
+			_hint("Ali • Three switches and only two of us? Push the crate onto one, put Salim on another, and stand on the third!")
 	)
 	if not latched:
 		return
 	lift.tween_callback(func():
-		_hint("علي • شوفت يا سليم؟ لولاك ولولا الصندوق مكنتش هعرف أعدّي!")
+		_hint("Ali • See, Salim? Without you and that crate I never would have made it!")
 	)
 	lift.tween_interval(2.9)
 	lift.tween_callback(func():
 		mentor.dismiss()
 		salim.celebrate()
 		salim.speaking = true
-		sfx.play_voice(EVEN)
-		_hint("سليم • كده بقينا خالصين يا عبقري! إيد لوحدها متسقفش!")
+		if EVEN != null:
+			sfx.play_voice(EVEN)
+		_hint("Salim • Now we're even, genius! One hand can't clap alone!")
 	)
-	lift.tween_interval(EVEN.get_length() + 0.15)
+	lift.tween_interval((EVEN.get_length() + 0.15 if EVEN != null else 2.2))
 	lift.tween_callback(func():
 		salim.speaking = false
-		_hint("الباب اتثبّت مفتوح. عدّي من البوابة يا علي!")
+		_hint("The gate is locked open. Walk through, Ali!")
 		portal.set_deferred("monitoring", true)
 	)
 

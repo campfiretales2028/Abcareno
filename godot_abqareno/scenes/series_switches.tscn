@@ -12,7 +12,6 @@
 [ext_resource type="SpriteFrames" path="res://assets/conductors/salim_frames.tres" id="13_salim"]
 [ext_resource type="Script" path="res://scripts/series_salim.gd" id="14_salim_motion"]
 [ext_resource type="AudioStream" path="res://assets/sfx/series_coil.wav" id="15_coil"]
-[ext_resource type="AudioStream" path="res://assets/conductors/voice/grandpa_series.wav" id="16_hakim"]
 [ext_resource type="Script" path="res://scripts/series_lighting.gd" id="18_light"]
 [ext_resource type="Shader" path="res://scripts/series_ali.gdshader" id="19_ali"]
 [ext_resource type="Texture2D" path="res://assets/conductors/workshop_light.png" id="20_light_map"]
@@ -56,8 +55,8 @@ bounce = 0.0
 
 [node name="SeriesSwitches" type="Node2D"]
 script = ExtResource("1_main")
-level_title = "الكهرباء • إيد واحدة متسقفش"
-level_hint = "اسحب يمين أو شمال واثبت بإصبعك علشان تمشي. جرّب تقف على زر."
+level_title = "Electricity • Better Together"
+level_hint = "Swipe left or right and hold to walk. Try standing on a switch."
 next_level_scene = ""
 world_height = 760.0
 auto_explain_law = false
@@ -201,9 +200,8 @@ script = ExtResource("10_guide")
 script = ExtResource("18_light")
 
 [node name="FlashbackMentor" parent="." instance=ExtResource("9_mentor")]
-opening_law_title = "ذكرى الجد حكيم • المفاتيح على التوالي"
-opening_voice = ExtResource("16_hakim")
-opening_arabic_text = "يا علي، المفتاحين دول على التوالي. لازم الاتنين يتقفلوا في نفس الوقت علشان التيار يعدّي."
+opening_law_title = "Grandpa Hakim • Switches in Series"
+opening_arabic_text = "Ali, these switches are in series. Both must close together for current to flow."
 
 head_offset = Vector2(-215, -203)
 auto_play_on_start = true
