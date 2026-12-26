@@ -1,0 +1,49 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/conductors/grandpa_sheet.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="Atlas_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 440, 720)
+
+[sub_resource type="AtlasTexture" id="Atlas_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(440, 0, 440, 720)
+
+[sub_resource type="AtlasTexture" id="Atlas_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(880, 0, 440, 720)
+
+[sub_resource type="AtlasTexture" id="Atlas_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1320, 0, 440, 720)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 4.0,
+"texture": SubResource("Atlas_0")
+}, {
+"duration": 0.7,
+"texture": SubResource("Atlas_1")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_3")
+}, {
+"duration": 1.2,
+"texture": SubResource("Atlas_2")
+}, {
+"duration": 0.9,
+"texture": SubResource("Atlas_3")
+}],
+"loop": true,
+"name": &"talk",
+"speed": 3.5
+}]

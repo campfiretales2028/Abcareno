@@ -878,6 +878,20 @@ def gen_ambient_music() -> None:
     write_wav(OUT_DIR / "ambient_music.wav", norm_peak(stereo, 0.55), SR_AMB, loop=True)
 
 
+def gen_series_coil() -> None:
+    """Two 450 ms pulses per loop, matching the cable highlights."""
+    sr = SR_AMB
+    t = np.arange(round(0.9 * sr)) / sr
+    phase = 2 * np.pi * 120 * t
+    hum = np.tanh(1.8 * np.sin(phase)) + 0.3 * np.sin(phase * 2)
+    pulse = (0.5 + 0.5 * np.cos(2 * np.pi * (t - 0.075) / 0.45)) ** 6
+    noise = np.random.default_rng(729).normal(size=len(t))
+    air = np.mean([np.roll(noise, k) for k in range(12)], axis=0)
+    buzz = np.sin(phase * 5 + 2.5 * np.sin(phase))
+    signal = 0.20 * hum + pulse * (0.11 * buzz + 0.20 * air + 0.12 * hum)
+    write_wav(OUT_DIR / "series_coil.wav", signal, sr, loop=True)
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     gen_steps()
@@ -894,6 +908,7 @@ def main() -> None:
     gen_shatter()
     gen_splashes()
     gen_switch_lock()
+    gen_series_coil()
     gen_checkpoint_ignite()
     gen_bird_chirps()
     gen_win_chime()
