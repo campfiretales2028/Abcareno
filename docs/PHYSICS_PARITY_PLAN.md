@@ -4,7 +4,7 @@ Decision (Ahmed): continue the game the electricity way; bring physics 1–3 up 
 
 ## Tasks
 1. [x] Plan written, broken into small tasks (this file).
-2. [x] Salim companion in physics 1–3: follows Ali, idle/talk/surprise/cheer
+2. [ ] Salim companion in physics 1–3 — REMOVED 2026-12-26 at Ahmed's call (not smart enough yet); revisit later: follows Ali, idle/talk/surprise/cheer
        animations (exact salim_frames.tres), speech bubble, Egyptian lines:
        opening (he caused the problem), mid-level reaction, win celebration.
        Spawned from main.gd only in level_1/2/3; electricity untouched.
