@@ -15,10 +15,48 @@ var _saved_data: Dictionary = {}
 
 func _ready() -> void:
 	retry.pressed.connect(func(): _launch(_target_scene))
+	_show_splash()
+	await get_tree().create_timer(1.6).timeout
 	var checker := UpdateChecker.new()
 	add_child(checker)
 	checker.finished.connect(_on_update_checked)
 	checker.start_check(version_check_url)
+
+
+func _show_splash() -> void:
+	var logo := TextureRect.new()
+	logo.texture = preload("res://assets/brand/logo.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.set_anchors_preset(Control.PRESET_CENTER)
+	logo.offset_left = -170
+	logo.offset_top = -260
+	logo.offset_right = 170
+	logo.offset_bottom = 80
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(logo)
+	var title := Label.new()
+	title.text = "عبقرينو"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.set_anchors_preset(Control.PRESET_CENTER)
+	title.offset_left = -300
+	title.offset_top = 90
+	title.offset_right = 300
+	title.offset_bottom = 170
+	title.add_theme_font_size_override("font_size", 64)
+	title.add_theme_color_override("font_color", Color("#f4c24d"))
+	add_child(title)
+	var studio := Label.new()
+	studio.text = "Abcareno Studios"
+	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	studio.set_anchors_preset(Control.PRESET_CENTER)
+	studio.offset_left = -300
+	studio.offset_top = 175
+	studio.offset_right = 300
+	studio.offset_bottom = 220
+	studio.add_theme_font_size_override("font_size", 28)
+	studio.add_theme_color_override("font_color", Color(1, 0.96, 0.85, 0.85))
+	add_child(studio)
 
 
 func _on_update_checked(info: Dictionary) -> void:

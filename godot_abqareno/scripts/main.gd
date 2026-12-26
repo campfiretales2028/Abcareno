@@ -1,6 +1,6 @@
 extends Node2D
 
-@export var level_title: String = "المرحلة 1 • قانون الرافعة (العزم = القوة × المسافة)"
+@export var level_title: String = "الفيزياء • وادي الروافع"
 @export var level_hint: String = "ادفع الصندوق على الطرف الأيسر للرافعة لترفع الطرف الأيمن وتقفز نحو المخرج."
 @export var next_level_scene: String = ""
 @export var standalone_practice := false

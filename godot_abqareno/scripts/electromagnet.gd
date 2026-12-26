@@ -528,7 +528,7 @@ func _build_hud() -> void:
 	var b_n := _make_btn("قطب N أحمر", Vector2(-330, -162), 146.0, func(): _press_pole(1), true, Color("#992622"))
 	var b_s := _make_btn("قطب S أزرق", Vector2(-174, -162), 146.0, func(): _press_pole(-1), true, Color("#1c5b99"))
 	var b_boost := _make_btn("شدة التيار: 0", Vector2(-210, -162), 190.0, func(): set_booster((booster_level + 1) % 3), true, Color(0.18, 0.36, 0.30, 0.92))
-	var b_salim := _make_btn("نادي سليم  E", Vector2(18, -162), 160.0, func(): _tap(PAD1_POS if selected else salim.position), false, Color(0.18, 0.36, 0.30, 0.92))
+	var b_salim := _make_btn("نادي سليم", Vector2(18, -162), 160.0, func(): _tap(PAD1_POS if selected else salim.position), false, Color(0.18, 0.36, 0.30, 0.92))
 	_btns = [b_left, b_right, b_crane, b_n, b_s, b_boost, b_salim]
 
 
@@ -582,7 +582,7 @@ func _update_hud_buttons() -> void:
 
 	var show_salim := not pad1_down and not latch1_hit and _on_left_platform()
 	_btns[6].visible = show_salim
-	_btns[6].text = "المفتاح الأرضي  E" if selected else "نادي سليم  E"
+	_btns[6].text = "المفتاح الأرضي" if selected else "نادي سليم"
 
 
 # --- Drawing: Sprites, Pole Badges (N Red / S Blue), Magnetic Field Lines, Bridges ---

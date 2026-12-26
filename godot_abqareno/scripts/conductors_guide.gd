@@ -113,7 +113,7 @@ func _bind_controls() -> void:
 	if _place_button != null:
 		hud.button_zones.append(_place_button)
 		if not OS.has_feature("mobile"):
-			_place_button.text = "ضع القطعة  E"
+			_place_button.text = "ضع القطعة"
 	$"../ExitPortal".player_reached.connect(_finish)
 
 
@@ -425,9 +425,9 @@ func _process(delta: float) -> void:
 		var can_place := not busy and not door_open and held_material != "" and st != 0
 		_place_button.disabled = not can_place
 		if st == 2 and can_place:
-			_place_button.text = "افرش العازل" if OS.has_feature("mobile") else "افرش هنا  E"
+			_place_button.text = "افرش العازل هنا"
 		else:
-			_place_button.text = "ضع القطعة" if OS.has_feature("mobile") else "ضع القطعة  E"
+			_place_button.text = "ضع القطعة"
 	for i in range(_sparks.size() - 1, -1, -1):
 		var sp: Dictionary = _sparks[i]
 		sp["life"] = float(sp["life"]) - delta
@@ -498,13 +498,7 @@ func _build_hud() -> void:
 	_dialogue_text.add_theme_color_override("font_color", Color("#fff5dc"))
 	vbox.add_child(_dialogue_text)
 
-	# 4 material pick buttons (bottom-left) + Place button (bottom-right).
-	for i in MATERIALS.size():
-		var m := MATERIALS[i]
-		var kind := String(m["kind"])
-		var label := String(m["label"])
-		var btn := _make_button(layer, label, Vector2(18.0 + i * 94.0, -168.0), 86.0, func() -> void: pick_material(kind), false)
-		_pick_buttons.append(btn)
+	# Materials are picked by tapping the rack itself; only the Place button remains.
 	_place_button = _make_button(layer, "ضع القطعة", Vector2(-188.0, -168.0), 170.0, func() -> void: place_at_nearest(), true)
 
 
@@ -640,8 +634,9 @@ func _draw_rack_items() -> void:
 		var sy := float(m["rack_y"])
 		var kind := String(m["kind"])
 		if not is_material_installed(kind) and held_material != kind:
-			_draw_bar(Vector2(RACK_X, sy), 96.0, kind, 16.0)
-			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 42, sy + 5), String(m["label"]), HORIZONTAL_ALIGNMENT_CENTER, 84, 13, Color(1, 0.96, 0.85, 0.95), TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+			_draw_bar(Vector2(RACK_X, sy), 112.0, kind, 18.0)
+			draw_string_outline(ThemeDB.fallback_font, Vector2(RACK_X - 56, sy + 6), String(m["label"]), HORIZONTAL_ALIGNMENT_CENTER, 112, 17, 6, Color(0.05, 0.08, 0.1, 0.9), TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
+			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 56, sy + 6), String(m["label"]), HORIZONTAL_ALIGNMENT_CENTER, 112, 17, Color(1, 0.96, 0.85, 0.98), TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
 		elif held_material == kind:
 			draw_string(ThemeDB.fallback_font, Vector2(RACK_X - 42, sy + 4), "في يدك", HORIZONTAL_ALIGNMENT_CENTER, 84, 12, LIVE, TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_RTL)
 		else:

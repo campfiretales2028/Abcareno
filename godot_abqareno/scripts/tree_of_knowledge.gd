@@ -16,9 +16,9 @@ const TEAL := Color("#86f9da")
 const INK := Color("#102833")
 # Coordinates of the painted lanterns in the original 2048 × 1152 illustration.
 const LEVELS := [
-	{"scene": LEVEL_ORDER[0], "title": "وادي الروافع", "subtitle": "قانون الرافعة والعزم", "point": Vector2(1187, 674)},
-	{"scene": LEVEL_ORDER[1], "title": "ممرّ الغروب", "subtitle": "الطاقة والزخم", "point": Vector2(1345, 742)},
-	{"scene": LEVEL_ORDER[2], "title": "معبر الطاحونة", "subtitle": "قاعدة أرخميدس والطفو", "point": Vector2(1552, 777)},
+	{"scene": LEVEL_ORDER[0], "title": "وادي الروافع", "subtitle": "ارفع الحجر بعصاية!", "point": Vector2(1187, 674)},
+	{"scene": LEVEL_ORDER[1], "title": "ممرّ الغروب", "subtitle": "الكورة التقيلة بتكسب", "point": Vector2(1345, 742)},
+	{"scene": LEVEL_ORDER[2], "title": "معبر الطاحونة", "subtitle": "إيه اللي بيطفو وإيه بيغرق؟", "point": Vector2(1552, 777)},
 	{"scene": ELECTRIC, "title": "الطريق المقطوع", "subtitle": "الموصلات والعوازل", "point": Vector2(350, 740)},
 	{"scene": SERIES, "title": "إيد واحدة متسقفش", "subtitle": "مفتاحان على التوالي", "point": Vector2(478, 746)},
 	{"scene": MAGNET, "title": "قوة المغناطيس", "subtitle": "المغناطيس الكهربائي", "point": Vector2(606, 766)},
@@ -63,6 +63,18 @@ func _ready() -> void:
 	_init_falling_leaves()
 	_build_overlay()
 	_build_ali()
+	var soon := Label.new()
+	soon.text = "فرع جديد قريبًا ✨"
+	soon.position = Vector2(215, 205)
+	soon.size = Vector2(280, 44)
+	soon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	soon.text_direction = Control.TEXT_DIRECTION_RTL
+	soon.add_theme_font_size_override("font_size", 26)
+	soon.add_theme_color_override("font_color", Color("#e9d5ff"))
+	soon.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.16, 0.9))
+	soon.add_theme_constant_override("outline_size", 8)
+	soon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(soon)
 	_build_top_bar()
 	_build_lanterns()
 	_build_details()
