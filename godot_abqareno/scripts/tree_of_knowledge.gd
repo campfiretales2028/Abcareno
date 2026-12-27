@@ -82,20 +82,11 @@ func _ready() -> void:
 	_build_confirm_dialog()
 	_layout_elements()
 	resized.connect(_layout_elements)
-	var breeze: AudioStreamPlayer = $Breeze
-	var wind := breeze.stream.duplicate() as AudioStreamWAV
-	wind.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	wind.loop_end = roundi(wind.get_length() * wind.mix_rate)
-	breeze.stream = wind
-	breeze.play()
-	create_tween().tween_property(breeze, "volume_db", -15.0, 1.2)
+	# Background breeze/bird ambience removed at Ahmed's request (2026-12-27).
+	$BirdTimer.stop()
 
 func _play_bird() -> void:
-	var birds: AudioStreamPlayer = $Birds
-	birds.stream = BIRDS.pick_random()
-	birds.pitch_scale = randf_range(0.92, 1.06)
-	birds.play()
-	$BirdTimer.start(randf_range(7.0, 15.0))
+	pass
 
 
 func _load_state() -> void:
