@@ -312,6 +312,7 @@ func _setup_physics_loops() -> void:
 func _setup_ambience_and_music() -> void:
 	# Background music removed at Ahmed's request (2026-12-23) and background
 	# ambience removed at his request (2026-12-27): gameplay sounds only.
+	pass
 
 
 func _setup_voice_player() -> void:
