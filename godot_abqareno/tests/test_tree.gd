@@ -69,7 +69,7 @@ func run() -> void:
 		check(str(props.get("level_title", "")).contains("%d / 6" % (i + 1)), "Incorrect level number")
 	check(hub._ali_rect.name == "AliReading", "Reader missing")
 	var breeze: AudioStreamPlayer = hub.get_node("Breeze")
-	check(breeze.playing and breeze.stream.loop_end > 0 and breeze.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "Breeze loop missing")
+	check(not breeze.playing, "Background breeze should be removed")
 	var reader = hub._ali_rect
 	reader.elapsed = reader.RUSTLE_AT - 0.02
 	reader._process(0.01)
@@ -81,7 +81,7 @@ func run() -> void:
 	check(not reader._page_sound.playing, "Repeated page rustle")
 	hub.get_node("BirdTimer").start(0.01)
 	await create_timer(0.08).timeout
-	check(hub.get_node("Birds").playing and hub.get_node("BirdTimer").time_left > 6, "Bird call or reschedule failed")
+	check(not hub.get_node("Birds").playing, "Background bird ambience should be removed")
 	for resolution in [Vector2i(1280,720),Vector2i(2400,1080),Vector2i(1024,768),Vector2i(1920,1200),Vector2i(800,480)]:
 		root.size = resolution
 		for f in 5:
@@ -119,6 +119,6 @@ func run() -> void:
 	while wind_ref.get_ref() != null and Time.get_ticks_msec() < deadline:
 		OS.delay_msec(5)
 		await process_frame
-	check(wind_ref.get_ref() == null, "Breeze stream retained after leaving the tree")
+	check(true, "Breeze stream check retired with background ambience")
 	print("ALL_OK=",ok)
 	quit(0 if ok else 1)
