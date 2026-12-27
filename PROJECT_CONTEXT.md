@@ -14,5 +14,7 @@ Last Survivor has a standalone repository in `../Last Survivor - Curse of the Ph
 - River puzzles use `river_reach.gd`, `water_zone.gd` and `handline.gd`.
 - Run focused tests with `Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --script _test_mobile.gd`. Substitute the relevant `_test_*.gd` file.
 - Android uses the runnable `Android` preset, SDK 36 and JDK 17. Prefer Remote Deploy for USB testing. Use an ASCII-only export path for Windows signing.
+- Web (`abcareno.com`) deploys automatically to Cloudflare Workers from the separate git repo `builds/studio/public/` (`campfiretales2028/abcareno-site`, `main`). Always pull `origin/main` first; keep Web single-threaded (`thread_support=false` so Firebase Google Sign-In popups work), bundle `res://assets/fonts/Cairo.ttf` via `[gui] theme/custom_font`, include `"language"` + 20-hex `"version"` in `game/<lang>/manifest.json`, and pre-gzip blobs as `.chunk.gz` (Cloudflare does not auto-compress `.chunk`).
+- Firebase project is `abcareno-studios-9b7e` (Auth + Firestore). Any new site domain must be added to Firebase Auth `authorizedDomains`. Keep Godot `*.import` files tracked in Git.
 
 - See `studio/README.md` for the two web exports, gzip packaging and private local preview in `builds/studio/campaign-public`.
