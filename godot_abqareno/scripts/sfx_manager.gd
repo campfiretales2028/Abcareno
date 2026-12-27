@@ -310,15 +310,8 @@ func _setup_physics_loops() -> void:
 
 
 func _setup_ambience_and_music() -> void:
-	if ambient_meadow_loop != null:
-		_ambient_wind_player = AudioStreamPlayer.new()
-		_ambient_wind_player.stream = _ensure_loop(ambient_meadow_loop)
-		_ambient_wind_player.bus = _resolve_bus("Ambience")
-		_ambient_wind_player.volume_db = ambience_volume_db
-		add_child(_ambient_wind_player)
-		_ambient_wind_player.play()
-
-	# Background music removed at Ahmed's request (2026-12-23); ambience only.
+	# Background music removed at Ahmed's request (2026-12-23) and background
+	# ambience removed at his request (2026-12-27): gameplay sounds only.
 
 
 func _setup_voice_player() -> void:
