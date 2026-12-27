@@ -1,10 +1,19 @@
 extends Control
 
 # InputEventScreenDrag positions are already in the stretched viewport's units.
-const PAD_SIZE := 104
-const PAD_GAP := 18
-const PAD_MARGIN := 20
-const PAD_WIDTH := PAD_SIZE * 2 + PAD_GAP
+const JOY_SIZE := 136
+const JOY_RADIUS := 64.0
+const JOY_KNOB_RADIUS := 26.0
+const JOY_MAX_TRAVEL := 38.0
+const JOY_DEADZONE := 13.0
+const JOY_VERT_DEADZONE := 28.0
+const JOY_MARGIN_X := 28
+const JOY_MARGIN_Y := 22
+const JUMP_SIZE := 114
+const SEC_SIZE := 72
+const ACT_GAP := 12
+const ACT_MARGIN_X := 28
+const ACT_MARGIN_Y := 22
 const ENGAGE := 40.0
 const RELEASE := 18.0
 const CONFIRM_SECONDS := 0.05
@@ -20,71 +29,109 @@ var _btn_left := false
 var _btn_right := false
 var _btn_up := false
 var _btn_down := false
-var _pad_left: HBoxContainer
-var _pad_right: HBoxContainer
-
-func _is_mobile_touch_device() -> bool:
-	if OS.has_feature("web"):
-		return bool(JavaScriptBridge.eval("window.matchMedia('(hover: none) and (pointer: coarse)').matches", true))
-	return OS.has_feature("mobile")
+var _joy_up := false
+var _joy_down := false
+var _dpad_touch_idx := -1
+var _joy_offset := Vector2.ZERO
+var _pad_left: Control
+var _pad_right: VBoxContainer
 
 func _ready() -> void:
 	arrows.z_index = 1
 	arrows.draw.connect(_draw_arrows)
 	add_child(arrows, false, Node.INTERNAL_MODE_BACK)
-	if _is_mobile_touch_device():
-		_build_touch_buttons()
+	_build_touch_buttons()
 	process_physics_priority = -1 # Resolve held touches before player movement.
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
-func _make_pad_btn(direction: Vector2, label: String, on_down: Callable, on_up: Callable) -> Button:
+func _make_circle_btn(direction: Vector2, btn_size: int, label: String, on_down: Callable, on_up: Callable) -> Button:
 	var b := Button.new()
 	b.accessibility_name = label
 	b.draw.connect(func():
 		var center := b.size * 0.5
-		var tail := center - direction * 14.0
-		var side := direction.orthogonal() * 20.0
-		b.draw_colored_polygon(PackedVector2Array([center + direction * 20.0, tail + side, tail - side]), Color("#fff6dc"))
+		var r := minf(b.size.x, b.size.y) * 0.5 - 3.0
+		var scale_f := float(btn_size) / 114.0
+		# Subtle cyan inner halo matching the Last Survivor action button
+		b.draw_circle(center, r - 3.0, Color(0.06, 0.56, 0.68, 0.22))
+		# Crisp white double-chevron icon
+		for offset_i: float in [-6.5, 5.5]:
+			var c: Vector2 = center + direction * (offset_i * scale_f)
+			var tip: Vector2 = c + direction * (10.0 * scale_f)
+			var back: Vector2 = c - direction * (4.0 * scale_f)
+			var side: Vector2 = direction.orthogonal() * (13.0 * scale_f)
+			b.draw_polyline(PackedVector2Array([back - side, tip, back + side]), Color.WHITE, maxf(3.0, 4.2 * scale_f), false)
 	)
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2.ONE * PAD_SIZE
+	b.custom_minimum_size = Vector2.ONE * btn_size
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.16, 0.22, 0.52)
-	sb.border_color = Color(1.0, 0.89, 0.48, 0.65)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(PAD_SIZE / 2)
+	sb.bg_color = Color(0.03, 0.16, 0.23, 0.86)
+	sb.border_color = Color(0.98, 0.82, 0.36, 0.95)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(btn_size / 2)
 	b.add_theme_stylebox_override("normal", sb)
 	b.add_theme_stylebox_override("hover", sb)
 	var sb_down := sb.duplicate()
-	sb_down.bg_color = Color(0.95, 0.72, 0.22, 0.75)
+	sb_down.bg_color = Color(0.09, 0.42, 0.52, 0.92)
+	sb_down.border_color = Color(1.0, 0.92, 0.58, 1.0)
 	b.add_theme_stylebox_override("pressed", sb_down)
 	b.button_down.connect(on_down)
 	b.button_up.connect(on_up)
 	return b
 
+func _draw_dpad() -> void:
+	if _pad_left == null:
+		return
+	var center := _pad_left.size * 0.5
+	var active := _dpad_touch_idx != -1
+	# Translucent circular joystick base + crisp frosted ring
+	_pad_left.draw_circle(center, JOY_RADIUS, Color(0.05, 0.12, 0.18, 0.30 if active else 0.22))
+	_pad_left.draw_arc(center, JOY_RADIUS, 0.0, TAU, 48, Color(1.0, 1.0, 1.0, 0.72 if active else 0.50), 2.2, true)
+	# Floating frosted thumb knob
+	var knob_pos := center + _joy_offset
+	_pad_left.draw_circle(knob_pos, JOY_KNOB_RADIUS, Color(1.0, 1.0, 1.0, 0.74 if active else 0.62))
+	_pad_left.draw_arc(knob_pos, JOY_KNOB_RADIUS, 0.0, TAU, 36, Color(1.0, 1.0, 1.0, 0.94), 1.8, true)
+
+func _update_dpad_pos(global_pos: Vector2) -> void:
+	if _pad_left == null:
+		return
+	var center := _pad_left.get_global_rect().get_center()
+	var delta := global_pos - center
+	if delta.length() > JOY_MAX_TRAVEL:
+		delta = delta.normalized() * JOY_MAX_TRAVEL
+	_joy_offset = delta
+	_btn_left = delta.x < -JOY_DEADZONE
+	_btn_right = delta.x > JOY_DEADZONE
+	_joy_up = delta.y < -JOY_VERT_DEADZONE and absf(delta.y) > absf(delta.x) * 0.85
+	_joy_down = delta.y > JOY_VERT_DEADZONE and absf(delta.y) > absf(delta.x) * 0.75
+	_pad_left.queue_redraw()
+	_merge()
+
 func _build_touch_buttons() -> void:
-	_pad_left = HBoxContainer.new()
+	# Bottom-left floating virtual joystick
+	_pad_left = Control.new()
+	_pad_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pad_left.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_pad_left.offset_left = PAD_MARGIN
-	_pad_left.offset_top = -PAD_MARGIN - PAD_SIZE
-	_pad_left.offset_right = PAD_MARGIN + PAD_WIDTH
-	_pad_left.offset_bottom = -PAD_MARGIN
-	_pad_left.add_theme_constant_override("separation", PAD_GAP)
-	_pad_left.add_child(_make_pad_btn(Vector2.LEFT, LocaleManager.tr_pair("شمال", "Left"), func(): _btn_left = true; _merge(), func(): _btn_left = false; _merge()))
-	_pad_left.add_child(_make_pad_btn(Vector2.RIGHT, LocaleManager.tr_pair("يمين", "Right"), func(): _btn_right = true; _merge(), func(): _btn_right = false; _merge()))
+	_pad_left.offset_left = JOY_MARGIN_X
+	_pad_left.offset_top = -JOY_MARGIN_Y - JOY_SIZE
+	_pad_left.offset_right = JOY_MARGIN_X + JOY_SIZE
+	_pad_left.offset_bottom = -JOY_MARGIN_Y
+	_pad_left.draw.connect(_draw_dpad)
 	add_child(_pad_left)
 	button_zones.append(_pad_left)
 
-	_pad_right = HBoxContainer.new()
+	# Bottom-right stacked secondary (Down/Crouch) above primary (JUMP)
+	_pad_right = VBoxContainer.new()
+	_pad_right.alignment = BoxContainer.ALIGNMENT_END
 	_pad_right.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_pad_right.offset_left = -PAD_MARGIN - PAD_WIDTH
-	_pad_right.offset_top = -PAD_MARGIN - PAD_SIZE
-	_pad_right.offset_right = -PAD_MARGIN
-	_pad_right.offset_bottom = -PAD_MARGIN
-	_pad_right.add_theme_constant_override("separation", PAD_GAP)
-	_pad_right.add_child(_make_pad_btn(Vector2.DOWN, LocaleManager.tr_pair("تحت", "Down"), func(): _btn_down = true; _merge(), func(): _btn_down = false; _merge()))
-	_pad_right.add_child(_make_pad_btn(Vector2.UP, LocaleManager.tr_pair("نط", "Jump"), func(): _btn_up = true; _merge(), func(): _btn_up = false; _merge()))
+	_pad_right.offset_left = -ACT_MARGIN_X - JUMP_SIZE
+	_pad_right.offset_top = -ACT_MARGIN_Y - JUMP_SIZE - ACT_GAP - SEC_SIZE
+	_pad_right.offset_right = -ACT_MARGIN_X
+	_pad_right.offset_bottom = -ACT_MARGIN_Y
+	_pad_right.add_theme_constant_override("separation", ACT_GAP)
+	_pad_right.add_child(_make_circle_btn(Vector2.DOWN, SEC_SIZE, LocaleManager.tr_pair("تحت", "Down"), func(): _btn_down = true; _merge(), func(): _btn_down = false; _merge()))
+	_pad_right.add_child(_make_circle_btn(Vector2.UP, JUMP_SIZE, LocaleManager.tr_pair("نط", "Jump"), func(): _btn_up = true; _merge(), func(): _btn_up = false; _merge()))
 	add_child(_pad_right)
 	button_zones.append(_pad_right)
 
@@ -117,6 +164,12 @@ func _clear() -> void:
 	_btn_right = false
 	_btn_up = false
 	_btn_down = false
+	_joy_up = false
+	_joy_down = false
+	_dpad_touch_idx = -1
+	_joy_offset = Vector2.ZERO
+	if _pad_left != null:
+		_pad_left.queue_redraw()
 	if is_instance_valid(player):
 		player.swipe = Vector2i.ZERO
 
@@ -126,6 +179,17 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		if not event.pressed or event.canceled:
+			if event.index == _dpad_touch_idx:
+				_dpad_touch_idx = -1
+				_btn_left = false
+				_btn_right = false
+				_joy_up = false
+				_joy_down = false
+				_joy_offset = Vector2.ZERO
+				if _pad_left != null:
+					_pad_left.queue_redraw()
+				_merge()
+				return
 			origins.erase(event.index)
 			arrows.visible = not origins.is_empty()
 			arrows.queue_redraw()
@@ -133,6 +197,10 @@ func _input(event: InputEvent) -> void:
 			offsets.erase(event.index)
 			pending_time.erase(event.index)
 			_merge()
+			return
+		if _pad_left != null and _pad_left.is_visible_in_tree() and _pad_left.get_global_rect().grow(16.0).has_point(event.position):
+			_dpad_touch_idx = event.index
+			_update_dpad_pos(event.position)
 			return
 		for zone in button_zones:
 			if zone.is_visible_in_tree() and zone.get_global_rect().has_point(event.position):
@@ -143,7 +211,12 @@ func _input(event: InputEvent) -> void:
 		axes[event.index] = Vector2i.ZERO
 		offsets[event.index] = Vector2.ZERO
 		pending_time[event.index] = 0.0
-	elif event is InputEventScreenDrag and origins.has(event.index):
+	elif event is InputEventScreenDrag:
+		if event.index == _dpad_touch_idx:
+			_update_dpad_pos(event.position)
+			return
+		if not origins.has(event.index):
+			return
 		var delta: Vector2 = event.position - origins[event.index]
 		offsets[event.index] = delta
 		arrows.queue_redraw()
@@ -205,9 +278,9 @@ func _merge() -> void:
 		combined.x -= 1
 	if _btn_right:
 		combined.x += 1
-	if _btn_up:
+	if _btn_up or _joy_up:
 		combined.y -= 1
-	if _btn_down:
+	if _btn_down or _joy_down:
 		combined.y += 1
 	combined = combined.sign()
 	if combined.y < 0 and player.swipe.y >= 0:

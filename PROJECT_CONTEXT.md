@@ -2,6 +2,8 @@
 
 The active game is in `godot_abqareno/`. Run Godot commands there. The root HTML and JavaScript are separate.
 
+Last Survivor has a standalone repository in `../Last Survivor - Curse of the Pharaohs/` (`npm start`, port 8792). The separate website copy in `../studio/site/survivor/` does not sync automatically. From here run `python -X utf8 ../studio/tools/build.py --pages-only` and `python ../studio/tools/preview.py` for `/{en,ar}/games/last-survivor/`. Both Studio copies share the local build output. Deploy the sibling site's Firestore rules for account sync.
+
 - Godot 4.8, GDScript, Arabic by default, bilingual Studio Web exports. `scenes/tree_of_knowledge.tscn` unlocks physics 1–3 followed by electricity 4–6 (`conductors_1.tscn`, `series_switches.tscn`, `electromagnet.tscn`). Map positions use the original 2048 × 1152 background. Test with `tests/test_tree.gd`.
 - `scripts/electromagnet.gd` routes power between two lifts and deploys both bridges, sharing Salim's movement with the series puzzle. Test with `tests/test_magnet.gd`.
 - `scenes/level_1.tscn` covers levers and balance. Level 2 covers momentum and quarry machinery. Level 3 covers buoyancy, cargo and handlines.

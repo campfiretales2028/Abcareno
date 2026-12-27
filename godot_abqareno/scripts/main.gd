@@ -35,6 +35,8 @@ var _shake_timer: float = 0.0
 var _shake_strength: float = 0.0
 var _progress_bar: ProgressBar
 var _start_x: float = 0.0
+var _guide_arrow: Control
+var _guide_time: float = 0.0
 
 
 func _ready() -> void:
@@ -232,9 +234,12 @@ func _build_hud() -> void:
 	util_box.add_child(_mute_btn)
 
 	root.button_zones.append(util_box)
-	if teach_gestures:
-		_move_tip = preload("res://scripts/movement_tip.gd").new()
-		root.add_child(_move_tip)
+	# Touch-gesture tutorial popup removed (mobile now uses on-screen D-pad & Jump buttons).
+	_guide_arrow = Control.new()
+	_guide_arrow.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_guide_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_guide_arrow.draw.connect(_draw_guide_arrow)
+	root.add_child(_guide_arrow)
 	# Win Overlay
 	_win_panel = PanelContainer.new()
 	_win_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -434,6 +439,64 @@ func _on_level_complete() -> void:
 	_win_panel.create_tween().tween_property(_win_panel,"modulate:a",1.0,0.22)
 	_next_button.focus_mode = Control.FOCUS_ALL
 	_next_button.grab_focus()
+
+
+func _process(delta: float) -> void:
+	_guide_time += delta
+	if _guide_arrow != null and is_instance_valid(_guide_arrow):
+		_guide_arrow.queue_redraw()
+
+
+func _draw_guide_arrow() -> void:
+	if _guide_arrow == null or _level_won or _loading or portal == null or player == null:
+		return
+	if not is_instance_valid(portal) or not is_instance_valid(player):
+		return
+	var dist_world := player.global_position.distance_to(portal.global_position)
+	if dist_world < 110.0:
+		return
+	var alpha := clampf((dist_world - 110.0) / 140.0, 0.0, 1.0)
+	var vp := get_viewport().get_visible_rect().size
+	if vp.x < 100.0 or vp.y < 100.0:
+		return
+	var target_screen := get_viewport().get_canvas_transform() * portal.global_position
+	var bob := sin(_guide_time * 4.5) * 6.0
+	var gold := Color(1.0, 0.85, 0.42, alpha)
+	var ink := Color(0.05, 0.13, 0.19, 0.84 * alpha)
+	var glow := Color(1.0, 0.82, 0.35, 0.24 * alpha)
+
+	var on_screen := target_screen.x >= 64.0 and target_screen.x <= vp.x - 64.0 and target_screen.y >= 110.0 and target_screen.y <= vp.y - 120.0
+	var pos: Vector2
+	var dir: Vector2
+	if on_screen:
+		dir = Vector2.DOWN
+		pos = target_screen + Vector2(0.0, -78.0 + bob)
+	else:
+		var center := vp * 0.5
+		var vec := target_screen - center
+		if vec.length_squared() < 1.0:
+			vec = Vector2.RIGHT
+		dir = vec.normalized()
+		var min_x := 56.0
+		var max_x := vp.x - 56.0
+		var min_y := 108.0
+		var max_y := vp.y - 135.0
+		var tx := INF
+		var ty := INF
+		if absf(dir.x) > 0.001:
+			tx = ((max_x if dir.x > 0.0 else min_x) - center.x) / dir.x
+		if absf(dir.y) > 0.001:
+			ty = ((max_y if dir.y > 0.0 else min_y) - center.y) / dir.y
+		var edge_dist := minf(tx, ty)
+		pos = center + dir * maxf(0.0, edge_dist) + dir * (bob * 0.6)
+
+	var side := dir.orthogonal()
+	_guide_arrow.draw_circle(pos, 26.0, glow)
+	_guide_arrow.draw_circle(pos, 21.0, ink)
+	_guide_arrow.draw_arc(pos, 21.0, 0.0, TAU, 32, gold, 2.5, true)
+	var tip := pos + dir * 12.0
+	var tail := pos - dir * 8.0
+	_guide_arrow.draw_colored_polygon(PackedVector2Array([tip, tail + side * 11.0, tail - side * 11.0]), gold)
 
 
 func _physics_process(delta: float) -> void:
