@@ -129,8 +129,8 @@ floor_max_angle = 0.872665
 script = ExtResource("3_player")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player"]
-position = Vector2(0, -44)
-scale = Vector2(0.5, 0.5)
+position = Vector2(0, -29)
+scale = Vector2(0.42, 0.42)
 sprite_frames = ExtResource("15_kid_frames")
 animation = &"idle"
 

@@ -169,8 +169,8 @@ floor_snap_length = 10.0
 script = ExtResource("3_player")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player" unique_id=841521007]
-position = Vector2(0, -44)
-scale = Vector2(0.5, 0.5)
+position = Vector2(0, -29)
+scale = Vector2(0.42, 0.42)
 sprite_frames = ExtResource("15_kid_frames")
 animation = &"idle"
 frame_progress = 0.9762731
