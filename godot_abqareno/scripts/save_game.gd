@@ -19,6 +19,8 @@ static func save_progress(scene_path: String, checkpoint_pos: Vector2 = Vector2.
 	cfg.set_value(SECTION, "checkpoint_y", checkpoint_pos.y)
 	cfg.set_value(SECTION, "section_title", section_title)
 	cfg.save(SAVE_PATH)
+	if has_checkpoint:
+		_notify_analytics("on_checkpoint", scene_path.get_file().get_basename(), get_completed_levels().size())
 	web_publish()
 
 
@@ -28,11 +30,23 @@ static func mark_level_completed(scene_path: String) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SAVE_PATH)
 	var completed: Array = _read_completed_array(cfg)
-	if not completed.has(scene_path):
+	var was_new := not completed.has(scene_path)
+	if was_new:
 		completed.append(scene_path)
 	cfg.set_value(SECTION, "completed_levels", completed)
 	cfg.save(SAVE_PATH)
+	if was_new:
+		_notify_analytics("on_level_complete", scene_path.get_file().get_basename(), completed.size())
 	web_publish()
+
+
+static func _notify_analytics(method: String, level_id: String, done_count: int) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	var node := tree.root.get_node_or_null("MobileAnalytics")
+	if node != null and node.has_method(method):
+		node.call(method, level_id, done_count)
 
 
 static func get_completed_levels() -> Array[String]:
