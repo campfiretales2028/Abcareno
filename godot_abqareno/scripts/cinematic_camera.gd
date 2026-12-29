@@ -4,11 +4,11 @@ extends Camera2D
 @export var target_path: NodePath = NodePath("../Player")
 
 @export_group("Framing & Zoom")
-@export var base_zoom: Vector2 = Vector2(1.42, 1.42)
-@export var run_zoom_out: float = 0.10
-@export var crouch_zoom_in: float = 0.06
-@export var vertical_composition_offset: float = -38.0
-@export var crouch_vertical_shift: float = 16.0
+@export var base_zoom: Vector2 = Vector2(1.18, 1.18)
+@export var run_zoom_out: float = 0.08
+@export var crouch_zoom_in: float = 0.05
+@export var vertical_composition_offset: float = -52.0
+@export var crouch_vertical_shift: float = 18.0
 
 @export_group("Look-Ahead & Deadzone")
 @export var deadzone_x: float = 14.0

@@ -68,14 +68,14 @@ friction = 0.35
 bounce = 0.02
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_raft"]
-size = Vector2(88, 40)
+size = Vector2(108, 44)
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_iron"]
 friction = 0.45
 bounce = 0.05
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_iron"]
-size = Vector2(56, 56)
+size = Vector2(66, 66)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_switch"]
 size = Vector2(120, 36)
@@ -90,7 +90,7 @@ size = Vector2(400, 180)
 size = Vector2(46, 150)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_portal"]
-radius = 46.0
+radius = 54.0
 
 [node name="Level3_Buoyancy" type="Node2D"]
 script = ExtResource("1_main")
@@ -111,7 +111,7 @@ bg_texture = ExtResource("13_bg_river")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(95, 435)
-zoom = Vector2(1.42, 1.42)
+zoom = Vector2(1.18, 1.18)
 process_callback = 0
 limit_left = 0
 limit_top = 0
@@ -218,7 +218,7 @@ script = ExtResource("4_platform")
 shape = SubResource("RectangleShape2D_gate_ceil")
 
 [node name="CedarWoodRaft" type="RigidBody2D" parent="."]
-position = Vector2(225, 458)
+position = Vector2(225, 456)
 collision_layer = 4
 collision_mask = 13
 mass = 1.55
@@ -235,14 +235,14 @@ density = 0.45
 
 [node name="Sprite2D" type="Sprite2D" parent="CedarWoodRaft"]
 modulate = Color(1.06, 1, 0.92, 1)
-scale = Vector2(0.344, 0.157)
+scale = Vector2(0.422, 0.173)
 texture = ExtResource("10_crate")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CedarWoodRaft"]
 shape = SubResource("RectangleShape2D_raft")
 
 [node name="CastIronWeight" type="RigidBody2D" parent="."]
-position = Vector2(345, 451)
+position = Vector2(345, 446)
 collision_layer = 4
 collision_mask = 13
 mass = 5.5
@@ -257,7 +257,7 @@ crate_kind = "iron"
 density = 2.6
 
 [node name="Sprite2D" type="Sprite2D" parent="CastIronWeight"]
-scale = Vector2(0.225, 0.219)
+scale = Vector2(0.265, 0.258)
 texture = ExtResource("11_iron")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CastIronWeight"]
@@ -329,8 +329,8 @@ collision_mask = 2
 script = ExtResource("8_portal")
 
 [node name="Sprite2D" type="Sprite2D" parent="ExitPortal"]
-position = Vector2(0, -38.2)
-scale = Vector2(0.435, 0.435)
+position = Vector2(0, -56)
+scale = Vector2(0.62, 0.62)
 texture = ExtResource("12_portal")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitPortal"]

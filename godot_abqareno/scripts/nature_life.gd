@@ -85,7 +85,7 @@ func _populate_scene() -> void:
 		var pos := Vector2(sx, float(info["y"]) - 1.5)
 		var ang := atan(float(info["slope"])) + rng.randf_range(-0.08, 0.08)
 		var dir := Vector2(cos(ang), sin(ang))
-		var half_len := rng.randf_range(18.0, 34.0) * 0.5
+		var half_len := rng.randf_range(26.0, 46.0) * 0.5
 		var has_fork := rng.randf() > 0.4
 		_sticks.append({
 			"x": sx,
@@ -108,7 +108,7 @@ func _populate_scene() -> void:
 		_reeds.append({
 			"x": rx,
 			"y": float(info["y"]) + 2.0,
-			"h": rng.randf_range(18.0, 32.0),
+			"h": rng.randf_range(28.0, 48.0),
 			"has_flower": rng.randf() > 0.35,
 			"flower_col": Color("#fef9c3") if rng.randf() > 0.45 else Color("#ffffff"),
 			"phase": rng.randf_range(0.0, TAU),
@@ -124,7 +124,7 @@ func _populate_scene() -> void:
 			"vx": rng.randf_range(14.0, 32.0),
 			"vy": rng.randf_range(10.0, 22.0),
 			"phase": rng.randf_range(0.0, TAU),
-			"size": rng.randf_range(3.5, 5.5),
+			"size": rng.randf_range(4.5, 7.0),
 			"col": Color("#d99b38") if i % 3 == 0 else (Color("#8ca843") if i % 3 == 1 else Color("#c96f32"))
 		})
 
@@ -315,7 +315,7 @@ func _draw() -> void:
 			continue
 		var rp := Vector2(rbx, float(rb["y"]))
 		var rf := float(rb["facing"])
-		draw_set_transform(rp, 0.0, Vector2(rf, 1.0))
+		draw_set_transform(rp, 0.0, Vector2(rf * 1.35, 1.35))
 		# Ground shadow
 		draw_circle(Vector2(0.0, 0.5), 7.5, Color(0.08, 0.12, 0.06, 0.28))
 		# Soft fluffy cotton tail
@@ -342,7 +342,7 @@ func _draw() -> void:
 			continue
 		var bf := float(b["facing"])
 		var bob := absf(sin(float(b["phase"]))) * -1.4 if not b["flying"] else 0.0
-		draw_set_transform(bp + Vector2(0.0, bob), -0.15 if b["flying"] else 0.0, Vector2(bf, 1.0))
+		draw_set_transform(bp + Vector2(0.0, bob), -0.15 if b["flying"] else 0.0, Vector2(bf * 1.35, 1.35))
 		if not b["flying"]:
 			# Tiny perched legs
 			draw_line(Vector2(-1.5, 0.0), Vector2(-1.5, -4.0), Color("#3b281c"), 1.3, false)

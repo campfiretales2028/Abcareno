@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aqua Rush • Coral Arch Sprint</title>
+<style>
+*{box-sizing:border-box;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#021732;color:white;font:800 2cqw system-ui,sans-serif}
+main{position:absolute;inset:0;margin:auto;aspect-ratio:16/9;width:min(100vw,177.77vh);container-type:inline-size;overflow:hidden;background:url(reef.png) center/cover}
+canvas,#panel,#pad{position:absolute;width:100%;height:100%;inset:0}
+button{font:900 1.7cqw system-ui;color:white;cursor:pointer;border:.22cqw solid #d8ffff;background:linear-gradient(#174e82,#061d49);border-radius:5cqw;box-shadow:0 .35cqw #052752,0 .45cqw 1cqw #00264d88,inset 0 .2cqw .4cqw #fff4;padding:.8cqw 2.2cqw}
+button:active{transform:translateY(.24cqw)}
+#panel{display:grid;align-items:center;padding-left:6%;background:linear-gradient(90deg,#021a42f5,#032550cd 34%,transparent 76%)}
+[hidden]{display:none!important}
+article{width:50cqw}
+h1{margin:1.2cqw 0;font:1000 italic 8cqw/.88 system-ui;letter-spacing:-.55cqw;color:#affaff;text-shadow:0 .45cqw #1289c8,0 .9cqw #081e55}
+h1 b{color:#ffdb53;text-shadow:0 .45cqw #ea6d15,0 .9cqw #081e55}
+small{font-size:1.45cqw;letter-spacing:.21cqw;color:#91ffff;text-transform:uppercase}
+h2{font-size:3.25cqw;margin:2cqw 0 .6cqw;letter-spacing:-.12cqw}
+p{font-size:1.62cqw;line-height:1.5;font-weight:600;margin:.8cqw 0 1.8cqw;color:#e0faff}
+#go{color:#45220b;background:linear-gradient(#fff69e,#ffb024);box-shadow:0 .4cqw #e37613,0 .7cqw 1cqw #00143399;border-color:#fff8be;font-size:2.15cqw;min-width:17cqw}
+#again{margin-left:1cqw}
+#pad button{position:absolute;padding:0;width:8cqw;height:8cqw;bottom:4%;font-size:2cqw}
+#pad #pause{right:2%;top:3%;width:5cqw;height:5cqw}
+#pad #boost{right:3%;width:11cqw;height:11cqw;background:radial-gradient(#06b4c7,#045796);box-shadow:0 0 1cqw #00ffff,inset 0 0 1cqw cyan;font-size:2.1cqw}
+#pad #guard{right:16%;background:radial-gradient(#bc89ff,#491ba9)}
+#pad #up,#pad #down{left:3%;height:6.5cqw;width:11cqw;background:#102958bb;font-size:3cqw}
+#pad #up{bottom:17%}
+#tip{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font:700 1.5cqw system-ui;padding:.65cqw 1.6cqw;border-radius:4cqw;background:#031939cb;white-space:nowrap}
+@media(orientation:portrait){main{width:min(100vh,177.77vw);transform:rotate(90deg);inset:50% auto auto 50%;translate:-50% -50%}}
+</style>
+<main><canvas width="1200" height="675"></canvas>
+<div id="pad" hidden><button id="pause" aria-label="Pause">Ⅱ</button><button id="up" aria-label="Up">▲</button><button id="down" aria-label="Down">▼</button><button id="guard">Shield</button><button id="boost">Boost</button><div id="tip"></div></div>
+<div id="panel"><article><small>Level 01　/　Coral Reef</small>
+<h1>AQUA <b>RUSH</b></h1><h2>Coral Arch Sprint</h2>
+<p>Beat seven rivals to the arch. Grab shells and<br>ride the glowing gates for extra speed.<br><br>↑ ↓ Swim　 ·　Space Boost　 ·　S Shield</p>
+<button id="go">Race now ›</button><button id="again" hidden>Restart</button></article></div>
+</main>
+<script src="side.js"></script></html>
+

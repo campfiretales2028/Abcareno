@@ -90,8 +90,8 @@ func _rebuild_visual_cache() -> void:
 	uvs.resize(segs * 6)
 	cols.resize(segs * 6)
 
-	var tex_tile_w := 560.0
-	var strip_h := 215.0
+	var tex_tile_w := 680.0
+	var strip_h := 250.0
 	var vi := 0
 	for i in segs:
 		var a := _top_curve[i]

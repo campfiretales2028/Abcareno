@@ -39,7 +39,14 @@ var _guide_arrow: Control
 var _guide_time: float = 0.0
 
 
+func _report_play(stage: String) -> void:
+	if OS.has_feature("studio") and OS.has_feature("web"):
+		var event := {"level": scene_file_path.get_file().get_basename(), "stage": stage}
+		JavaScriptBridge.eval("window.studioSave?.report?.(" + JSON.stringify(event) + ")", true)
+
+
 func _ready() -> void:
+	_report_play("entered")
 	_wire_scene_nodes(self)
 	player.died.connect(_on_player_died)
 	portal.player_reached.connect(_on_level_complete)
@@ -218,6 +225,7 @@ func _build_hud() -> void:
 		var btn_mentor := _make_touch_button(LocaleManager.tr_pair("الجد", "Hint"), Vector2(96, 46), Color(0.55, 0.36, 0.10, 0.86))
 		btn_mentor.pressed.connect(func():
 			if mentor != null and mentor.has_method("toggle_or_replay"):
+				_report_play("hint")
 				mentor.toggle_or_replay()
 		)
 		util_box.add_child(btn_mentor)
@@ -323,6 +331,7 @@ func _build_hud() -> void:
 func _restart_scene() -> void:
 	if _level_won or _loading:
 		return
+	_report_play("retry")
 	if _retry_panel != null:
 		_retry_panel.visible = false
 	for child in get_children():
@@ -388,6 +397,8 @@ func _on_checkpoint_flashback(law_title: String, formula: String, arabic_text: S
 
 
 func _show_retry_prompt() -> void:
+	if _retry_panel == null or not _retry_panel.visible:
+		_report_play("failed")
 	if _hint_label != null:
 		_hint_label.text = LocaleManager.tr_pair("اضغط «إعادة» للمحاولة من جديد", "Press \"Retry\" to try again")
 	if _retry_panel != null:
