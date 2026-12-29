@@ -22,6 +22,7 @@ obj/
 
 # Android builds & signing keys
 android_build/
+godot_abqareno/android/
 *.apk
 *.aab
 *.idsig
