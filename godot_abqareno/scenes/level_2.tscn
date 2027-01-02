@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/flashback_mentor.tscn" id="16_mentor"]
 [ext_resource type="AudioStream" uid="uid://chppof4t8077y" path="res://assets/sfx/voice/voice_l2_momentum.wav" id="17_voice_momentum"]
 [ext_resource type="PackedScene" uid="uid://bxuyobjyfeqtu" path="res://scenes/quarry_crossing.tscn" id="crossing"]
+[ext_resource type="Script" path="res://scripts/level2_tips.gd" id="level2_tips"]
 [ext_resource type="PackedScene" path="res://scenes/quarry_escape.tscn" id="escape"]
 [ext_resource type="PackedScene" path="res://scenes/quarry_loading.tscn" id="loading"]
 [ext_resource type="Script" uid="uid://bt2el4ney71hc" path="res://scripts/mass_labels.gd" id="mass_labels"]
@@ -84,7 +85,7 @@ radius = 54.0
 [node name="Level2_Momentum" type="Node2D" unique_id=1987812982]
 script = ExtResource("1_main")
 level_title = "المرحلة 2 / 6 • ممرّ الغروب"
-level_hint = "قرّب الصندوق من الحاجز، وبعدين زُق الصخرة التقيلة عشان دفعتها تكسّره!"
+level_hint = "١) نُط فوق الصخرة التقيلة الأول، وزُق الصندوق اللي قدّامها لحد تحت جنب الحاجز!"
 next_level_scene = "res://scenes/level_3.tscn"
 world_height = 760.0
 
@@ -343,3 +344,6 @@ opening_captions = PackedStringArray("المرحلة دي بتفكرني بتج�
 opening_caption_times = PackedFloat32Array(0.08, 9.98, 20.56, 31.38)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1737611775]
+
+[node name="Level2Tips" type="Node2D" parent="."]
+script = ExtResource("level2_tips")

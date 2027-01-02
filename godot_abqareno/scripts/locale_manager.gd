@@ -277,6 +277,7 @@ const AR_TO_EN := {
 	"زُق الصندوق على طرف الجذع الشمال، عشان الطرف التاني يرفعك وتعدّي الوادي!": "Push the crate onto the left end of the log to lift the other end and cross the valley!",
 	"المرحلة 2 / 6 • ممرّ الغروب": "Level 2 / 6 • Sunset Pass",
 	"قرّب الصندوق من الحاجز، وبعدين زُق الصخرة التقيلة عشان دفعتها تكسّره!": "Move the crate near the barrier, then push the heavy boulder to smash through it!",
+	"١) نُط فوق الصخرة التقيلة الأول، وزُق الصندوق اللي قدّامها لحد تحت جنب الحاجز!": "1) Jump OVER the boulder first, then push the upper block all the way down to the barricade!",
 	"المرحلة 3 / 6 • معبر الطاحونة": "Level 3 / 6 • Mill Crossing",
 	"نزّل الطوف في المية، واقف عليه وشد الحبل لتحت عشان توصّل للضفة التانية.": "Push the raft into the water, stand on it and pull the rope down to reach the far bank.",
 	"اسحب يمين عشان علي يمشي، وسيب صباعك عشان يقف.": "Swipe right to walk. Release to stop.",

@@ -10,7 +10,11 @@ config_version=5
 
 [application]
 
-config/name="عبقرينو - Abqareno"
+config/name="Knowledge Tree"
+config/name_localized={
+"ar": "شجرة المعرفة",
+"en": "Knowledge Tree"
+}
 config/description="لعبة ألغاز فيزيائية مستوحاة من Limbo بأسلوب كرتوني بسيط"
 config/version="1.0.0"
 run/main_scene="res://scenes/boot.tscn"
